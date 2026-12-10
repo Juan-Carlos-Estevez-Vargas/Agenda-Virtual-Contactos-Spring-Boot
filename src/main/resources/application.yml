@@ -1,0 +1,99 @@
+# Configuración común. Los valores secretos llegan por variables de entorno
+# (ver .env.example y docs/DESPLIEGUE.md); aquí nunca va una contraseña real.
+spring:
+  application:
+    name: agenda-virtual-contactos
+  profiles:
+    # Sin perfil, arranca en desarrollo con H2. En producción: SPRING_PROFILES_ACTIVE=prod.
+    default: dev
+  jpa:
+    open-in-view: false
+    show-sql: false
+    hibernate:
+      # El esquema lo maneja Flyway (src/main/resources/db/migration).
+      ddl-auto: none
+  flyway:
+    enabled: true
+  thymeleaf:
+    cache: true
+  servlet:
+    multipart:
+      max-file-size: 1MB
+      max-request-size: 1MB
+  mvc:
+    problemdetails:
+      enabled: false
+  web:
+    locale: es_CO
+    locale-resolver: fixed
+
+server:
+  port: ${PORT:9090}
+  error:
+    # Nunca mostrar trazas ni mensajes internos a la persona.
+    include-stacktrace: never
+    include-message: never
+    include-exception: false
+    include-binding-errors: never
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        name: AGENDA_SESION
+        http-only: true
+        same-site: lax
+        secure: ${COOKIE_SEGURA:false}
+  # Respeta X-Forwarded-* del proxy (HTTPS detrás de un balanceador).
+  forward-headers-strategy: native
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+app:
+  zona-horaria: ${ZONA_HORARIA:America/Bogota}
+  login:
+    max-intentos: 5
+    bloqueo: 15m
+  legal:
+    # Cambia la versión cuando cambien la política de privacidad o los términos.
+    version-terminos: "2026-12-10"
+  seguridad:
+    forzar-https: false
+
+logging:
+  level:
+    root: INFO
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+  datasource:
+    url: jdbc:h2:file:./data/agenda;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    username: sa
+    password: ""
+  thymeleaf:
+    cache: false
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USUARIO}
+    password: ${DB_PASSWORD}
+server:
+  servlet:
+    session:
+      cookie:
+        secure: true
+app:
+  seguridad:
+    forzar-https: ${FORZAR_HTTPS:true}
