@@ -56,9 +56,14 @@ un issue. Al participar aceptas el [código de conducta](CODE_OF_CONDUCT.md).
   en los secretos del proveedor. CI revisa también el historial.
 - Toda entrada del usuario se valida en el servidor y las consultas a la base
   van siempre parametrizadas.
-- Cada cambio de base de datos es una migración nueva, con fecha posterior a
-  las ya fusionadas.
+- Cada cambio de base de datos es una migración nueva de Flyway
+  (`src/main/resources/db/migration/V<n>__descripcion.sql`) con el número
+  siguiente al último fusionado. Nunca se edita una migración ya publicada.
+- Toda consulta de datos de una persona filtra por su id de usuario
+  (`findByIdAndUsuarioId`), y cada ruta nueva trae una prueba que intenta
+  usarla con otra cuenta y espera un 404.
 - Interfaz accesible: etiquetas en los campos, foco visible, `alt` en las
   imágenes y nada que dependa solo del color.
-- Interfaz en varios idiomas: ningún texto visible escrito a mano en el código;
-  cada texto nuevo va en todos los diccionarios (ver [docs/IDIOMAS.md](docs/IDIOMAS.md)).
+- Sin scripts ni estilos en línea: la CSP solo permite archivos propios. El
+  JavaScript va en `static/js/app.js` y los estilos en `static/css/app.css`.
+- Antes de subir: `./mvnw spotless:apply verify` (formato, pruebas y cobertura).

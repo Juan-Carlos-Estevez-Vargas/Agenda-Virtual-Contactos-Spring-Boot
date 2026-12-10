@@ -25,5 +25,6 @@
 - [ ] Si es una decisión importante, agregué su ADR en `docs/adr/`
 - [ ] Las migraciones nuevas tienen fecha posterior a las ya fusionadas y sus pruebas
 - [ ] La interfaz sigue siendo accesible (teclado, foco, contraste, `alt`)
-- [ ] Los textos nuevos están en todos los idiomas (sin textos escritos a mano en la interfaz)
+- [ ] Las rutas nuevas filtran por el dueño y tienen su prueba con otra cuenta
+- [ ] Sin scripts ni estilos en línea (CSP)
 - [ ] No incluye claves, contraseñas ni datos personales

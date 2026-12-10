@@ -17,3 +17,5 @@ se descartó. Así, dentro de un año, se entiende por qué el proyecto es como 
 | N.º | Decisión | Estado |
 | --- | --- | --- |
 | [0001](0001-partir-de-la-plantilla.md) | Partir de la plantilla de proyectos | Aceptada |
+| [0002](0002-spring-boot-4-y-flyway.md) | Spring Boot 4.2, Java 21 y Flyway | Aceptada |
+| [0003](0003-autorizacion-por-dueno.md) | Autorización por dueño en cada consulta | Aceptada |

@@ -1,45 +1,56 @@
 # Seguridad
 
-Estado de cada punto del plan general. Leyenda: ✅ cumplido · 🟡 parcial · ❌ pendiente · ➖ no aplica.
+Estado de cada punto del plan general para la versión 2. Leyenda: ✅ cumplido ·
+🟡 parcial · ❌ pendiente · ➖ no aplica. Diagrama en
+[DIAGRAMAS.md](DIAGRAMAS.md#capas-de-seguridad).
 
 | Punto | Estado | Cómo se cumple | Prueba |
 | --- | --- | --- | --- |
-| Ocultar API keys | ❌ | | |
-| Eliminar secretos de git | 🟡 | `scripts/check-secrets.mjs --history` en CI | CI |
-| Row level security / autorización por fila | ❌ | | |
-| Encriptar datos sensibles | ❌ | | |
-| Bloquear manipulación de campos | ❌ | | |
-| Proteger sesión y cookies | ❌ | | |
-| Hashear contraseñas | ❌ | | |
-| Rate limiting | ❌ | | |
-| Protección contra bots | ❌ | | |
-| Parametrizar queries | ❌ | | |
-| Tokens CSRF en formularios | ❌ | | |
-| Control de acceso en cada ruta | ❌ | | |
-| Recuperación de cuenta segura | ❌ | | |
-| Errores sin detalles internos | ❌ | | |
-| Validar inputs | ❌ | | |
-| Sanitizar contenido | ❌ | | |
-| Restringir archivos | ❌ | | |
-| Forzar HTTPS | ❌ | | |
-| Cabeceras de seguridad | ❌ | | |
-| Auditoría de acciones de administración | ❌ | | |
-| Escanear dependencias | 🟡 | Dependabot + auditoría en CI | CI |
-| Análisis de código | ✅ | CodeQL en cada PR y cada semana; en PHP, Semgrep en CI (CodeQL no lo soporta) | `codeql.yml`, `ci.yml` |
+| Ocultar API keys | ➖ | La app no usa claves de terceros | — |
+| Eliminar secretos de git | ✅ | Configuración por variables de entorno; `.env` ignorado; `scripts/check-secrets.mjs --history` y sobre el `.jar` en CI | `ci.yml` |
+| Autorización por fila (dueño) | ✅ | Toda consulta filtra por `usuario_id` (`findByIdAndUsuarioId`); el perfil no lleva id en la URL; lo ajeno responde 404 | `SeguridadTest` |
+| Encriptar datos sensibles | 🟡 | Contraseñas con bcrypt; el cifrado en reposo depende de MySQL o del disco del proveedor | — |
+| Bloquear manipulación de campos | ✅ | Formularios con DTO: id, dueño, rol, usuario y fechas los pone el servidor; `username` y dueño con `updatable = false` | `AutenticacionTest.registroNoPermiteElegirRol`, `PerfilTest` |
+| Proteger sesión y cookies | ✅ | `HttpOnly`, `SameSite=Lax`, `Secure` en prod, 30 min, nuevo id de sesión al entrar, logout por `POST`, el hash se borra de la sesión | `SeguridadTest.elLogoutEsPorPost` |
+| Hashear contraseñas | ✅ | `DelegatingPasswordEncoder` (bcrypt), mínimo 8 caracteres; cambio y borrado de cuenta piden la actual | `AutenticacionTest`, `PerfilTest` |
+| Rate limiting | 🟡 | Login: 5 fallos por usuario e IP o 20 por IP bloquean 15 min. Falta en registro | `IntentosLoginServiceTest`, `AutenticacionTest.bloqueaTrasCincoIntentosFallidos` |
+| Protección contra bots | ❌ | Pendiente: Cloudflare Turnstile en registro y login (necesita claves) | — |
+| Parametrizar queries | ✅ | Spring Data JPA con parámetros; `LIKE` con comodines escapados | `ContactosTest.buscarFiltrarYOrdenar` |
+| Tokens CSRF en formularios | ✅ | CSRF de Spring Security; todo cambio va por `POST` | `SeguridadTest.sinTokenCsrfSeRechaza` |
+| Control de acceso en cada ruta | ✅ | Todo exige sesión salvo la lista pública de `SeguridadConfig` | `SeguridadTest.paginasPrivadasPidenSesion` |
+| Recuperación de cuenta segura | ❌ | Pendiente: enlace por correo con token de un solo uso (necesita proveedor de correo) | — |
+| Errores sin detalles internos | ✅ | `error.html` propio; `include-stacktrace: never`; sin SQL en el log; el login fallido no registra usuario ni IP | — |
+| Validar inputs | ✅ | Bean Validation en todos los formularios y en la importación; longitudes y `NOT NULL` también en la base | `ContactosTest.validaElFormulario` |
+| Sanitizar contenido | ✅ | Solo `th:text` (escapa HTML), ningún `th:utext` | `ContactosTest.crearDesdeElFormularioYVerDetalle` |
+| Restringir archivos | ✅ | Importación: solo `.csv`, UTF-8, 1 MB, 1.000 filas; el archivo no se guarda | `ContactosTest.importarRechazaArchivosNoCsvOVacios` |
+| Inyección en CSV | ✅ | La exportación antepone `'` a valores que empiezan con `= + - @` (salvo teléfonos) | `CsvTest.neutralizaFormulas` |
+| Redirección abierta | ✅ | `volver` solo acepta rutas internas | `ContactosTest.favoritoDesdeElListadoVuelveAlListado` |
+| Forzar HTTPS | ✅ | HSTS de un año y redirección a HTTPS en `prod` (`FORZAR_HTTPS`) | — |
+| Cabeceras de seguridad | ✅ | CSP solo `'self'`, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy` | `SeguridadTest.cabecerasDeSeguridad` |
+| Auditoría de acciones de administración | ➖ | No hay pantallas de administración | — |
+| Escanear dependencias | ✅ | Spring Boot 4.2 al día; Dependabot semanal para Maven y mensual para acciones | `dependabot.yml` |
+| Análisis de código | ✅ | CodeQL `java-kotlin` y `actions` en cada PR y cada lunes | `codeql.yml` |
 | Puntaje de prácticas del repo | ✅ | OpenSSF Scorecard | `scorecard.yml` |
 | Mínimo privilegio en CI | ✅ | `permissions: contents: read` por defecto; escritura solo en el job que la necesita | `.github/workflows/` |
+| Mínimo privilegio en la app | ✅ | Actuator solo expone `health`; usuario de MySQL propio, no `root` | `application.yml`, `DESPLIEGUE.md` |
 | Acciones fijadas por SHA | ✅ | `uses: accion@<sha> # vX`, al día con Dependabot | `.github/workflows/` |
 | Revisión obligatoria | 🟡 | CODEOWNERS pide revisión; falta la regla de rama protegida | `.github/CODEOWNERS` |
 
 ## Lo que se activa a mano
 
 - GitHub → Settings → Code security: Secret scanning, Push protection, Dependabot alerts, Private vulnerability reporting.
-- GitHub → Settings → Rules: rama principal protegida (PR obligatorio, CI en verde, sin force push).
-- 2FA en GitHub y en cada proveedor.
+- GitHub → Settings → Rules: rama `master` protegida (PR obligatorio, CI en verde, sin force push).
+- GitHub → Settings → General: solo *squash merge* y borrar ramas al fusionar.
+- 2FA en GitHub y en el proveedor donde se despliegue.
 
-## Qué significa cada punto nuevo
+## Hallazgos de la versión 1 (cerrados en la 2)
 
-- **Tokens CSRF**: todo formulario que cambia datos lleva un token de la sesión y el servidor lo revisa. Borrar o editar nunca va por GET.
-- **Control de acceso en cada ruta**: un middleware revisa sesión y rol antes de cada página o endpoint; abrir una URL directa no salta el login.
-- **Recuperación de cuenta segura**: enlace por correo con token aleatorio, de un solo uso y con expiración. Nada de preguntas de seguridad.
-- **Errores sin detalles internos**: la persona ve un mensaje claro; la traza va al log. Nunca `die($e->getMessage())` ni modo debug en producción.
+| Hallazgo | Riesgo | Arreglo |
+| --- | --- | --- |
+| Editar, borrar o mover de grupo contactos ajenos y borrar cuentas ajenas cambiando el id de la URL | Crítico | Autorización por dueño en cada consulta |
+| CSRF desactivado y edición de perfil por `GET` | Alto | CSRF activo y todo cambio por `POST` |
+| Los grupos eran globales: un grupo mostraba contactos de todas las personas | Alto | Grupos por usuario |
+| El hash de la contraseña se imprimía en el formulario de perfil | Alto | DTO de perfil sin contraseña |
+| Registro roto por una condición al revés del rol | Medio | Corregido, con prueba |
+| Spring Boot 3.0.2 sin parches | Medio | Spring Boot 4.2 y Dependabot |
+| Base con `root` sin contraseña en el repo | Medio | Variables de entorno |

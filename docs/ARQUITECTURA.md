@@ -1,49 +1,55 @@
 # Arquitectura
 
-## 1. Visión general
-
-Qué hace el sistema y cuáles son sus piezas principales. El diagrama está en
+AgendeX es un monolito web en Spring Boot 4.2 que pinta HTML en el servidor
+con Thymeleaf. No hay API pública ni frontend separado: cada pantalla es una
+petición al servidor, lo que mantiene la sesión en una cookie `HttpOnly` y
+deja la protección CSRF en manos de Spring Security. Diagrama en
 [DIAGRAMAS.md](DIAGRAMAS.md#arquitectura-general).
 
-## 2. Tecnologías y por qué
+## Paquetes
 
-| Pieza | Tecnología | Por qué |
+| Paquete | Qué hace | Regla |
 | --- | --- | --- |
-| | | |
+| `dominio` | Entidades JPA (`Usuario`, `Rol`, `Grupo`, `Contacto`) y excepciones de negocio | Sin dependencias de la web |
+| `repositorio` | Interfaces de Spring Data JPA | Toda consulta de datos personales recibe el id del dueño |
+| `servicio` | Reglas: registro, perfil, contactos, grupos, importación y exportación | Cada método recibe el id del usuario de la sesión |
+| `formulario` | DTO de los formularios, con Bean Validation | Nunca se enlaza una entidad a un formulario |
+| `seguridad` | Configuración de Spring Security, usuario en sesión, bloqueo de login | Las rutas privadas piden sesión por defecto |
+| `web` | Controladores y manejo de errores | Solo reciben, llaman al servicio y eligen la vista |
 
-## 3. Estructura de carpetas
+Las plantillas están en `src/main/resources/templates`. Todas usan los
+fragmentos de `layout/base.html` (cabecera, menú, mensajes, pie, scripts y
+paginación). No hay scripts ni estilos en línea: la CSP solo permite archivos
+propios (`static/js/app.js`, `static/css/app.css` y `static/vendor/`).
 
-```
-src/        código de la aplicación
-docs/       documentación, diagramas y decisiones (adr/)
-extras/     piezas opcionales para copiar (i18n-react: base de idiomas)
-scripts/    utilidades de CI y mantenimiento, con sus pruebas
-.github/    CI, CodeQL, Scorecard, release, Dependabot, CODEOWNERS y plantillas
-```
+## Decisiones principales
 
-## 4. Capas
+- **Autorización por dueño en el servicio y en la consulta.** No existe un
+  método que lea un contacto o un grupo solo por su id. Lo ajeno y lo que no
+  existe responden igual (404), para no revelar qué ids existen.
+  ([ADR 0003](adr/0003-autorizacion-por-dueno.md))
+- **Flyway para el esquema.** Hibernate no crea tablas (`ddl-auto: none`); en
+  las pruebas valida que las entidades coincidan con las migraciones
+  (`ddl-auto: validate`). ([ADR 0002](adr/0002-spring-boot-4-y-flyway.md))
+- **Grupos por usuario.** En la versión 1 los grupos eran globales y
+  mezclaban contactos de varias personas. Ahora cada cuenta empieza con
+  Familia, Amigos, Trabajo y Estudio y puede crear, renombrar y borrar los
+  suyos (hasta 50).
+- **Sin servicios externos.** Materialize y Material Icons se sirven desde
+  la app. Así la CSP es estricta y ningún tercero recibe la IP de quien usa
+  la agenda.
+- **Fechas en la zona de la app.** Un `Clock` con `app.zona-horaria`
+  (por defecto `America/Bogota`) da la fecha de hoy para los cumpleaños y
+  las fechas de auditoría; las pruebas pueden fijarlo.
+- **Bloqueo de login en memoria.** Sirve para una sola instancia. Con varias
+  réplicas hay que moverlo a Redis o a la base.
 
-Interfaz, lógica de dominio y acceso a datos separados; la interfaz no habla
-directo con la base de datos.
+## Límites
 
-## 5. Idiomas
-
-La app arranca en el idioma del dispositivo, se cambia con el selector 🌐 y
-recuerda la elección. Los textos salen de diccionarios tipados (el idioma base
-define el tipo). Las reglas y la estructura están en [IDIOMAS.md](IDIOMAS.md).
-
-## 6. Seguridad
-
-Resumen y enlace a [SEGURIDAD_OWASP.md](SEGURIDAD_OWASP.md).
-
-Las decisiones importantes (stack, base de datos, hosting) tienen su ADR en
-[adr/](adr/README.md).
-
-## 7. Integración y despliegue continuos
-
-- **CI** (`.github/workflows/ci.yml`): secretos, enlaces de la documentación, pruebas de los scripts, pruebas del proyecto, auditoría de dependencias y build en cada push y PR.
-- **CodeQL** (`.github/workflows/codeql.yml`): análisis de seguridad del código en cada PR y cada semana.
-- **Scorecard** (`.github/workflows/scorecard.yml`): puntaje de prácticas del repo en cada merge y cada semana.
-- **Release** (`.github/workflows/release.yml`): publica el release con notas automáticas al subir un tag `vX.Y.Z`.
-
-El camino completo está en [DIAGRAMAS.md](DIAGRAMAS.md#integración-y-despliegue).
+| Límite | Valor | Dónde |
+| --- | --- | --- |
+| Contactos por cuenta | 5.000 | `ContactoService.MAX_CONTACTOS` |
+| Grupos por cuenta | 50 | `GrupoService.MAX_GRUPOS` |
+| Archivo de importación | 1 MB y 1.000 filas | `application.yml`, `ImportacionService.MAX_FILAS` |
+| Intentos de login | 5 por usuario e IP, 20 por IP, bloqueo de 15 min | `app.login.*` |
+| Sesión | 30 min sin actividad | `server.servlet.session.timeout` |

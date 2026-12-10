@@ -1,7 +1,7 @@
 # 0001. Partir de la plantilla de proyectos
 
 - **Estado:** Aceptada
-- **Fecha:** 2026-11-05
+- **Fecha:** 2026-12-10
 
 ## Contexto
 
