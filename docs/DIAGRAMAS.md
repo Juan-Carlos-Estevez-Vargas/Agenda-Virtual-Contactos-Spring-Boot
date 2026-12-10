@@ -248,9 +248,9 @@ flowchart LR
   PR --> CQ["CodeQL<br/>java-kotlin + actions"]
   CI -- "verde" --> M["Squash merge"]
   CQ -- "sin alertas" --> M
-  M --> T["Tag vX.Y.Z"]
-  T --> R["Release con notas<br/>(release.yml)"]
-  R --> D["Despliegue del .jar o de la imagen Docker<br/>(DESPLIEGUE.md)"]
+  M --> CIM["CI en master<br/>guarda el .jar"]
+  CIM -- "verde" --> R["release.yml<br/>tag vX.Y.Z + release con notas y .jar"]
+  M --> D["Despliegue de la imagen Docker<br/>(DESPLIEGUE.md)"]
   M --> SC["Scorecard"]
   DB["Dependabot<br/>maven + actions + docker + compose"] -. "PR de dependencias" .-> PR
   CI -- "verde, de Dependabot<br/>y no es versión mayor" --> AM["dependabot-auto-merge.yml"]
@@ -261,13 +261,14 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  C["Commits en Conventional Commits"] --> Q{"¿Qué tipo?"}
-  Q -- "feat! / BREAKING CHANGE" --> MA["Sube la mayor<br/>2.0.0"]
+  F["Squash merge a master"] --> CI["CI en verde"]
+  CI --> WF["release.yml<br/>scripts/siguiente-version.mjs"]
+  C["Commits desde el último tag<br/>(Conventional Commits)"] --> WF
+  WF --> Q{"¿Qué tipo?"}
+  Q -- "feat! / BREAKING CHANGE" --> MA["Sube la mayor<br/>3.0.0"]
   Q -- "feat" --> MI["Sube la menor<br/>2.1.0"]
   Q -- "fix, docs, chore…" --> PA["Sube el parche<br/>2.0.1"]
-  MA & MI & PA --> V["Versión en pom.xml"]
-  V --> TAG["git tag vX.Y.Z<br/>git push origin vX.Y.Z"]
-  TAG --> WF["release.yml"]
-  WF --> REL["Release con notas agrupadas<br/>(.github/release.yml)"]
-  REL --> CL["Línea en CHANGELOG.md"]
+  MA & MI & PA --> TAG["Tag vX.Y.Z<br/>(el primero usa la versión del pom.xml)"]
+  TAG --> REL["Release con notas agrupadas<br/>y el .jar probado"]
+  REL --> CL["Resumen en CHANGELOG.md"]
 ```
