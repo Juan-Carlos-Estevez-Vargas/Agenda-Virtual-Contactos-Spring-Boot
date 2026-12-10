@@ -29,15 +29,23 @@ updates:
         patterns: ["*"]
         update-types: [minor, patch]
   # Imágenes base del Dockerfile y de compose.yaml (fijadas por digest).
+  # Los saltos mayores (Java 21 -> 25, MySQL...) se hacen a mano: la imagen de
+  # Java debe coincidir con <java.version> del pom y con el CI.
   - package-ecosystem: docker
     directory: /
     schedule:
       interval: weekly
     cooldown:
       default-days: 7
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: docker-compose
     directory: /
     schedule:
       interval: weekly
     cooldown:
       default-days: 7
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]

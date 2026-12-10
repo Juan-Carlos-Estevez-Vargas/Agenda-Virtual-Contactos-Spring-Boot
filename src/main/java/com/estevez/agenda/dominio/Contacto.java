@@ -61,6 +61,10 @@ public class Contacto {
     @Column(nullable = false)
     private boolean favorito;
 
+    /** Si tiene foto en {@code fotos_contacto}; evita consultarla en cada listado. */
+    @Column(name = "con_foto", nullable = false)
+    private boolean conFoto;
+
     @CreatedDate
     @Column(name = "creado_en", nullable = false, updatable = false)
     private LocalDateTime creadoEn;

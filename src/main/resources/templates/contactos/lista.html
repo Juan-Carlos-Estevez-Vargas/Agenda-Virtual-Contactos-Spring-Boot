@@ -59,7 +59,9 @@
 
     <ul class="collection" th:unless="${contactos.isEmpty()}">
       <li class="collection-item avatar" th:each="c : ${contactos}">
-        <span class="avatar-iniciales" aria-hidden="true" th:text="${c.iniciales}">AN</span>
+        <img th:if="${c.conFoto}" class="avatar-foto" loading="lazy" width="42" height="42" alt=""
+          th:src="@{/contactos/{id}/foto(id=${c.id})}" />
+        <span th:unless="${c.conFoto}" class="avatar-iniciales" aria-hidden="true" th:text="${c.iniciales}">AN</span>
         <a class="title" th:href="@{/contactos/{id}(id=${c.id})}" th:text="${c.nombre}">Ana</a>
         <i th:if="${c.favorito}" class="material-icons tiny estrella" title="Favorito" aria-label="Favorito">star</i>
         <p>

@@ -125,14 +125,15 @@ public class RecuperacionService {
         return buscarVigente(token).isPresent();
     }
 
-    /** Cambia la contraseña y gasta el enlace. */
+    /** Cambia la contraseña, gasta el enlace y devuelve el id de la cuenta. */
     @Transactional
-    public void restablecer(String token, String nueva) {
+    public Long restablecer(String token, String nueva) {
         TokenRecuperacion t = buscarVigente(token)
                 .orElseThrow(() -> new ReglaNegocioException(
                         null, "El enlace ya no sirve. Pide uno nuevo desde la página de recuperación."));
         t.getUsuario().setPassword(passwordEncoder.encode(nueva));
         t.marcarUsado(LocalDateTime.now(reloj));
+        return t.getUsuario().getId();
     }
 
     private Optional<TokenRecuperacion> buscarVigente(String token) {

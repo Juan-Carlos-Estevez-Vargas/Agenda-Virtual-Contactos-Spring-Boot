@@ -5,6 +5,8 @@ document.addEventListener("DOMContentLoaded", function () {
     M.Sidenav.init(document.querySelectorAll(".sidenav"));
     M.Modal.init(document.querySelectorAll(".modal"));
     M.CharacterCounter.init(document.querySelectorAll("[data-length]"));
+    // Sube las etiquetas de los campos que ya traen valor (perfil, editar contacto).
+    M.updateTextFields();
   }
 
   // Formularios con data-confirmar piden confirmación antes de enviarse.

@@ -102,6 +102,15 @@ nav .form-en-linea button {
   left: 15px;
 }
 
+.avatar-foto {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+  position: absolute;
+  left: 15px;
+}
+
 .avatar-grande {
   width: 96px;
   height: 96px;
