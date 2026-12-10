@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{layout/base :: head('Política de privacidad', true)}"></head>
+
+<body>
+  <a th:replace="~{layout/base :: saltar}"></a>
+  <header th:replace="~{layout/base :: navbar}"></header>
+
+  <main id="contenido" class="container">
+    <div th:replace="~{layout/base :: mensajes}"></div>
+
+    <article class="texto-legal">
+      <h1>Política de privacidad</h1>
+      <p class="ayuda">Versión <span th:text="${@environment.getProperty('app.legal.version-terminos')}">2026-12-10</span>.
+        Cumple la Ley 1581 de 2012 de Colombia (protección de datos personales).</p>
+      <h2>Responsable</h2>
+      <p>Juan Carlos Estevez Vargas, responsable del tratamiento. Para ejercer tus derechos escribe por el
+        <a href="https://github.com/Juan-Carlos-Estevez-Vargas/Agenda-Virtual-Contactos-Spring-Boot/security/advisories/new" rel="noopener">canal privado del repositorio</a>
+        o por el correo que figura en el perfil de GitHub del responsable.</p>
+      <h2>Qué datos guardamos y para qué</h2>
+      <ul class="browser-default">
+        <li>De tu cuenta: nombre, apellido, usuario, correo, teléfono (opcional) y tu contraseña cifrada con bcrypt.
+          Sirven para que inicies sesión y para identificarte.</li>
+        <li>De tus contactos: lo que tú escribas (nombre, teléfono, correo, dirección, cumpleaños, notas y grupo).
+          Solo se usan para mostrártelos a ti.</li>
+        <li>La fecha y versión en que aceptaste esta política, como prueba de tu consentimiento.</li>
+      </ul>
+      <p>No vendemos ni compartimos datos con terceros, no usamos cookies de rastreo ni analítica, y la app no carga
+        archivos de otros sitios. La única cookie es la de sesión, necesaria para que inicies sesión.</p>
+      <h2>Datos de terceros</h2>
+      <p>Al guardar datos de otras personas en tu agenda, declaras que tienes permiso para hacerlo y que los usarás
+        solo para fines personales.</p>
+      <h2>Cuánto tiempo</h2>
+      <p>Mientras tengas la cuenta. Al eliminarla desde tu perfil se borran de inmediato tu cuenta, tus contactos y tus grupos.</p>
+      <h2>Tus derechos</h2>
+      <p>Puedes conocer, actualizar, rectificar y suprimir tus datos desde tu perfil, exportarlos en CSV o vCard,
+        y revocar tu consentimiento borrando la cuenta.</p>
+    </article>
+  </main>
+
+  <footer th:replace="~{layout/base :: footer}"></footer>
+  <th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+
+</html>

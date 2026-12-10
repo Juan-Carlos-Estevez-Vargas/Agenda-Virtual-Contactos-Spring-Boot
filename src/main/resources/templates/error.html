@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{layout/base :: head('Error', false)}"></head>
+
+<body>
+  <a th:replace="~{layout/base :: saltar}"></a>
+  <header th:replace="~{layout/base :: navbar}"></header>
+
+  <main id="contenido" class="container">
+    <div th:replace="~{layout/base :: mensajes}"></div>
+
+    <div class="center-align mt-2">
+      <h1 th:switch="${status}">
+        <span th:case="404">No encontramos esa página</span>
+        <span th:case="403">No tienes permiso para ver esto</span>
+        <span th:case="*">Algo salió mal</span>
+      </h1>
+      <p class="flow-text" th:switch="${status}">
+        <span th:case="404">Puede que el enlace esté mal o que el contenido ya no exista.</span>
+        <span th:case="403">Si crees que es un error, vuelve a iniciar sesión.</span>
+        <span th:case="*">Inténtalo de nuevo en un momento.</span>
+      </p>
+      <p class="ayuda" th:text="'Código ' + ${status}">Código 500</p>
+      <a th:href="@{/}" class="btn indigo">Ir al inicio</a>
+    </div>
+  </main>
+
+  <footer th:replace="~{layout/base :: footer}"></footer>
+  <th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+
+</html>

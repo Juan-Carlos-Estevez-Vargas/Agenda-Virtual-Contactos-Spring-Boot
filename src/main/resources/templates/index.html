@@ -1,79 +1,48 @@
 <!DOCTYPE html>
-<html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <title>AgendeX</title>
-    <!-- Compiled and minified CSS -->
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css"
-    />
-    <link
-      href="https://fonts.googleapis.com/icon?family=Material+Icons"
-      rel="stylesheet"
-    />
-  </head>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
-  <body>
-    <header th:replace="layout/header-index :: header-index"></header>
+<head th:replace="~{layout/base :: head('Tu agenda de contactos', true)}"></head>
 
-    <div class="row container">
-      <div class="col s12 m10 offset-m1">
-        <h2 class="header center indigo-text">AgendeX</h2>
-        <p class="grey-text text-darken-3 lighten-3 center">
-          Agendex es un sitio web de gestión de contactos, interactivo,
-          intuitivo y divertido, en el cual podrás disfrutar d euna experiencia
-          acorde a tu personnalidad.
-        </p>
+<body>
+  <a th:replace="~{layout/base :: saltar}"></a>
+  <header th:replace="~{layout/base :: navbar}"></header>
 
-        <div class="card horizontal">
-          <div class="card-stacked">
-            <div class="card-content">
-              <blockquote>
-                Agrupa tu amigos, familiares o compañeros de trabajo y/o estudio
-                en diferentes grupos autogestionables; administra tu perfil y el
-                de tus contactos
-              </blockquote>
-              <blockquote>
-                Agrupa tu amigos, familiares o compañeros de trabajo y/o estudio
-                en diferentes grupos autogestionables; administra tu perfil y el
-                de tus contactos
-              </blockquote>
-            </div>
-            <div class="card-action center">
-              <a
-                class="btn waves-effect waves-light blue"
-                type="submit"
-                name="action"
-                th:href="@{/login}"
-                >Inicia Sesión
-                <i class="material-icons right">touch_app</i>
-              </a>
-              <a
-                class="btn waves-effect waves-light light-blue"
-                type="submit"
-                name="action"
-                th:href="@{/registro}"
-                >Registrate
-                <i class="material-icons right">touch_app</i>
-              </a>
-            </div>
-          </div>
-          <div class="card-image">
-            <img
-              src="#"
-              th:src="@{/images/contactos-home.png}"
-              alt=""
-              class="circle"
-              width="210"
-              height="210"
-              style="margin: 8% 0 0 0"
-            />
-          </div>
+  <main id="contenido" class="container">
+    <div th:replace="~{layout/base :: mensajes}"></div>
+
+    <section class="row hero">
+      <div class="col s12 m7">
+        <h1 class="indigo-text text-darken-3">Tus contactos, ordenados y en privado</h1>
+        <p class="flow-text">Guarda teléfonos, correos y cumpleaños. Organízalos en tus propios grupos, búscalos
+          al instante y llévalos a tu celular en formato vCard.</p>
+        <div class="acciones">
+          <a th:href="@{/registro}" class="btn-large indigo">Crear cuenta gratis</a>
+          <a th:href="@{/login}" class="btn-large btn-flat">Ya tengo cuenta</a>
         </div>
       </div>
-    </div>
+      <div class="col s12 m5 center-align">
+        <img th:src="@{/images/contactos-home.png}" width="360" height="360"
+          alt="Ilustración de una libreta de contactos con varias personas" />
+      </div>
+    </section>
+    <section class="row">
+      <div class="col s12 m4">
+        <h2 class="h5"><i class="material-icons left indigo-text" aria-hidden="true">search</i>Búsqueda rápida</h2>
+        <p>Encuentra a cualquiera por nombre, teléfono o correo, y filtra por grupo o favoritos.</p>
+      </div>
+      <div class="col s12 m4">
+        <h2 class="h5"><i class="material-icons left indigo-text" aria-hidden="true">cake</i>Cumpleaños</h2>
+        <p>El inicio te muestra los cumpleaños de los próximos 30 días para que no se te pase ninguno.</p>
+      </div>
+      <div class="col s12 m4">
+        <h2 class="h5"><i class="material-icons left indigo-text" aria-hidden="true">lock</i>Privada y segura</h2>
+        <p>Solo tú ves tus contactos. Puedes exportarlos o borrar tu cuenta cuando quieras.</p>
+      </div>
+    </section>
+  </main>
 
-    <footer th:replace="layout/footer :: footer"></footer>
-  </body>
+  <footer th:replace="~{layout/base :: footer}"></footer>
+  <th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+
 </html>

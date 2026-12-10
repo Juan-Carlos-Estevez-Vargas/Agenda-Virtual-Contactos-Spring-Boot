@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{layout/base :: head(${contactoId} ? 'Editar contacto' : 'Nuevo contacto', false)}"></head>
+
+<body>
+  <a th:replace="~{layout/base :: saltar}"></a>
+  <header th:replace="~{layout/base :: navbar}"></header>
+
+  <main id="contenido" class="container">
+    <div th:replace="~{layout/base :: mensajes}"></div>
+
+    <div class="row">
+      <div class="col s12 m10 offset-m1 l8 offset-l2">
+        <h1 th:text="${contactoId} ? 'Editar contacto' : 'Nuevo contacto'">Nuevo contacto</h1>
+        <form th:action="${contactoId} ? @{/contactos/{id}(id=${contactoId})} : @{/contactos}" th:object="${contacto}"
+          method="post" novalidate>
+          <div class="card-panel red lighten-4" th:if="${#fields.hasGlobalErrors()}" role="alert">
+            <p class="sin-margen" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></p>
+          </div>
+          <div class="input-field">
+            <i class="material-icons prefix" aria-hidden="true">account_circle</i>
+            <input id="nombre" type="text" th:field="*{nombre}" maxlength="80" required autofocus
+              th:attrappend="aria-invalid=${#fields.hasErrors('nombre')} ? 'true' : null" />
+            <label for="nombre">Nombre</label>
+            <div class="error-campo" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></div>
+          </div>
+
+          <div class="input-field">
+            <i class="material-icons prefix" aria-hidden="true">phone</i>
+            <input id="telefono" type="tel" th:field="*{telefono}" maxlength="20"
+              th:attrappend="aria-invalid=${#fields.hasErrors('telefono')} ? 'true' : null" />
+            <label for="telefono">Teléfono</label>
+            <div class="error-campo" th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}"></div>
+          </div>
+
+          <div class="input-field">
+            <i class="material-icons prefix" aria-hidden="true">email</i>
+            <input id="email" type="email" th:field="*{email}" maxlength="120"
+              th:attrappend="aria-invalid=${#fields.hasErrors('email')} ? 'true' : null" />
+            <label for="email">Correo electrónico</label>
+            <div class="error-campo" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+          </div>
+
+          <div class="input-field">
+            <i class="material-icons prefix" aria-hidden="true">cake</i>
+            <input id="fechaNacimiento" type="date" th:field="*{fechaNacimiento}" 
+              th:attrappend="aria-invalid=${#fields.hasErrors('fechaNacimiento')} ? 'true' : null" />
+            <label for="fechaNacimiento">Fecha de nacimiento</label>
+            <div class="error-campo" th:if="${#fields.hasErrors('fechaNacimiento')}" th:errors="*{fechaNacimiento}"></div>
+          </div>
+
+          <div class="input-field">
+            <i class="material-icons prefix" aria-hidden="true">home</i>
+            <input id="direccion" type="text" th:field="*{direccion}" maxlength="150"
+              th:attrappend="aria-invalid=${#fields.hasErrors('direccion')} ? 'true' : null" />
+            <label for="direccion">Dirección</label>
+            <div class="error-campo" th:if="${#fields.hasErrors('direccion')}" th:errors="*{direccion}"></div>
+          </div>
+
+          <div class="input-field">
+            <i class="material-icons prefix" aria-hidden="true">notes</i>
+            <textarea id="notas" class="materialize-textarea" th:field="*{notas}" data-length="500" maxlength="500"></textarea>
+            <label for="notas">Notas</label>
+            <div class="error-campo" th:if="${#fields.hasErrors('notas')}" th:errors="*{notas}"></div>
+          </div>
+          <div class="row">
+            <div class="col s12 m6">
+              <label for="grupoId">Grupo</label>
+              <select id="grupoId" th:field="*{grupoId}" class="browser-default">
+                <option value="">Sin grupo</option>
+                <option th:each="g : ${grupos}" th:value="${g.id}" th:text="${g.nombre}">Familia</option>
+              </select>
+              <a th:href="@{/grupos}" class="ayuda">Crear o editar grupos</a>
+            </div>
+            <div class="col s12 m6">
+              <p>
+                <label>
+                  <input type="checkbox" th:field="*{favorito}" />
+                  <span>Favorito</span>
+                </label>
+              </p>
+            </div>
+          </div>
+          <div class="center-align mt-2">
+            <a th:href="${contactoId} ? @{/contactos/{id}(id=${contactoId})} : @{/contactos}" class="btn-flat">Cancelar</a>
+            <button class="btn indigo" type="submit"><i class="material-icons left" aria-hidden="true">save</i>Guardar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer th:replace="~{layout/base :: footer}"></footer>
+  <th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+
+</html>

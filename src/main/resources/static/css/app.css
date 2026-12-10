@@ -1,0 +1,217 @@
+/* Estilos propios de AgendeX, encima de Materialize. Sin estilos en línea (CSP). */
+body {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+}
+
+main {
+  flex: 1 0 auto;
+  padding-bottom: 2rem;
+}
+
+/* Accesibilidad: foco siempre visible y enlace para saltar al contenido. */
+:focus-visible {
+  outline: 3px solid #ffab00;
+  outline-offset: 2px;
+}
+
+.saltar-contenido {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 1000;
+  background: #fff;
+  color: #1a237e;
+  padding: 0.5rem 1rem;
+}
+
+.saltar-contenido:focus {
+  left: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.form-en-linea {
+  display: inline;
+}
+
+nav .form-en-linea button {
+  height: 64px;
+  line-height: 64px;
+  text-transform: none;
+  font-size: 1rem;
+}
+
+.sidenav form button {
+  width: 100%;
+  text-align: left;
+  padding: 0 32px;
+  height: 48px;
+  text-transform: none;
+}
+
+.titulo-pie {
+  font-size: 1.5rem;
+  margin: 0.5rem 0;
+}
+
+.mensajes {
+  margin-top: 1rem;
+}
+
+.encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 1.5rem 0 1rem;
+}
+
+.encabezado h1 {
+  font-size: 2.2rem;
+  margin: 0;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.avatar-iniciales {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #3949ab;
+  color: #fff;
+  font-weight: 600;
+  position: absolute;
+  left: 15px;
+}
+
+.avatar-grande {
+  width: 96px;
+  height: 96px;
+  font-size: 2.2rem;
+  position: static;
+}
+
+.collection .collection-item.avatar {
+  min-height: 72px;
+}
+
+.collection-item .secondary-content {
+  display: flex;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+.boton-icono {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  color: #3949ab;
+}
+
+.boton-icono.peligro {
+  color: #c62828;
+}
+
+.estrella {
+  color: #f9a825;
+}
+
+.filtros .input-field {
+  margin-top: 0.5rem;
+}
+
+.chip-grupo {
+  background: #e8eaf6;
+}
+
+.tarjeta-numero {
+  text-align: center;
+}
+
+.tarjeta-numero .numero {
+  font-size: 2.5rem;
+  font-weight: 600;
+  color: #283593;
+  display: block;
+}
+
+.hero {
+  padding: 3rem 0 2rem;
+}
+
+.hero img {
+  max-width: 100%;
+  height: auto;
+}
+
+.texto-legal h2 {
+  font-size: 1.6rem;
+}
+
+.ayuda {
+  color: #555;
+  font-size: 0.9rem;
+}
+
+.error-campo {
+  color: #c62828;
+  font-size: 0.85rem;
+}
+
+.sin-margen {
+  margin: 0;
+}
+
+.peligro-zona {
+  border: 1px solid #ef9a9a;
+}
+
+.oculto {
+  display: none;
+}
+
+.mt-2 {
+  margin-top: 2rem;
+}
+
+.h5 {
+  font-size: 1.5rem;
+  margin: 1rem 0 0.75rem;
+}
+
+a.card-panel {
+  display: block;
+}
+
+.collection-item p {
+  overflow-wrap: anywhere;
+}
+
+/* En celular las acciones van debajo del contacto, no encima del texto. */
+@media (max-width: 600px) {
+  .collection .collection-item.avatar .secondary-content {
+    position: static;
+    float: none;
+    justify-content: flex-end;
+    margin-top: 0.25rem;
+  }
+}

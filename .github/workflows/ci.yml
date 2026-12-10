@@ -1,0 +1,49 @@
+# CI: corre en cada push a la rama principal y en cada PR.
+#
+#   1. Busca secretos en los archivos y en todo el historial de git.
+#   2. Revisa que los enlaces internos de la documentación no estén rotos.
+#   3. Corre las pruebas de los scripts (scripts/*.test.mjs).
+#   4. Compila con Java 21 (la misma versión del pom.xml), revisa el formato,
+#      corre las pruebas con cobertura mínima (JaCoCo) y arma el .jar.
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      # Java fijado: la misma versión que <java.version> en pom.xml.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Sin secretos en el repo ni en el historial
+        run: node scripts/check-secrets.mjs --history
+      - name: Enlaces internos de la documentación
+        run: node scripts/check-links.mjs
+      - name: Pruebas de los scripts
+        run: node --test "scripts/*.test.mjs"
+      - name: Formato, pruebas, cobertura y build
+        run: ./mvnw -B -ntp verify
+      - name: Sin secretos en el .jar
+        run: node scripts/check-secrets.mjs target/classes

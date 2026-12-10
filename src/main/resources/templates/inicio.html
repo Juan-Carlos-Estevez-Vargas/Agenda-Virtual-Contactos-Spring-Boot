@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{layout/base :: head('Inicio', false)}"></head>
+
+<body>
+  <a th:replace="~{layout/base :: saltar}"></a>
+  <header th:replace="~{layout/base :: navbar}"></header>
+
+  <main id="contenido" class="container">
+    <div th:replace="~{layout/base :: mensajes}"></div>
+
+    <div class="encabezado">
+      <h1>Hola, <span th:text="${#authentication.principal.nombre}">Ana</span></h1>
+      <div class="acciones">
+        <a th:href="@{/contactos/nuevo}" class="btn indigo"><i class="material-icons left" aria-hidden="true">person_add</i>Nuevo contacto</a>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col s12 m4">
+        <a th:href="@{/contactos}" class="card-panel tarjeta-numero">
+          <span class="numero" th:text="${resumen.totalContactos}">0</span> contactos</a>
+      </div>
+      <div class="col s12 m4">
+        <a th:href="@{/contactos(favoritos=true)}" class="card-panel tarjeta-numero">
+          <span class="numero" th:text="${resumen.totalFavoritos}">0</span> favoritos</a>
+      </div>
+      <div class="col s12 m4">
+        <a th:href="@{/grupos}" class="card-panel tarjeta-numero">
+          <span class="numero" th:text="${resumen.totalGrupos}">0</span> grupos</a>
+      </div>
+    </div>
+    <div class="row">
+      <section class="col s12 m6">
+        <h2 class="h5"><i class="material-icons left estrella" aria-hidden="true">cake</i>Cumpleaños de los próximos 30 días</h2>
+        <p th:if="${resumen.cumpleanos.isEmpty()}">No hay cumpleaños cerca. Agrega la fecha de nacimiento a tus contactos para verlos aquí.</p>
+        <ul class="collection" th:unless="${resumen.cumpleanos.isEmpty()}">
+          <li class="collection-item" th:each="c : ${resumen.cumpleanos}">
+            <a th:href="@{/contactos/{id}(id=${c.contacto.id})}" th:text="${c.contacto.nombre}">Ana</a>
+            cumple <span th:text="${c.edad}">30</span> años
+            <span th:if="${c.dias == 0}" class="new badge amber darken-2" data-badge-caption="">¡hoy!</span>
+            <span th:if="${c.dias > 0}" class="secondary-content grey-text text-darken-2"
+              th:text="${#temporals.format(c.fecha, 'd MMM')} + ' · en ' + ${c.dias} + (${c.dias == 1} ? ' día' : ' días')">en 3 días</span>
+          </li>
+        </ul>
+      </section>
+      <section class="col s12 m6">
+        <h2 class="h5"><i class="material-icons left estrella" aria-hidden="true">star</i>Favoritos</h2>
+        <p th:if="${resumen.favoritos.isEmpty()}">Marca contactos con la estrella para tenerlos a mano.</p>
+        <ul class="collection" th:unless="${resumen.favoritos.isEmpty()}">
+          <li class="collection-item" th:each="c : ${resumen.favoritos}">
+            <a th:href="@{/contactos/{id}(id=${c.id})}" th:text="${c.nombre}">Ana</a>
+            <a th:if="${c.telefono}" class="secondary-content" th:href="'tel:' + ${c.telefono}" th:text="${c.telefono}">300</a>
+          </li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer th:replace="~{layout/base :: footer}"></footer>
+  <th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+
+</html>

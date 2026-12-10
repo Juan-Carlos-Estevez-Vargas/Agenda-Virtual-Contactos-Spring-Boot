@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<!--/* Fragmentos comunes. Cada página los incluye con th:replace. */-->
+
+<head th:fragment="head(titulo, indexar)">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title th:text="${titulo} + ' | AgendeX'">AgendeX</title>
+  <meta name="description"
+    content="AgendeX: agenda web para guardar, organizar y exportar tus contactos de forma privada y segura." />
+  <!--/* Las páginas privadas no se indexan. */-->
+  <meta name="robots" th:content="${indexar} ? 'index, follow' : 'noindex, nofollow'" />
+  <meta property="og:title" th:content="${titulo} + ' | AgendeX'" />
+  <meta property="og:description" content="Guarda, organiza y exporta tus contactos de forma privada." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" th:content="@{/images/contactos-home.png}" />
+  <meta name="twitter:card" content="summary" />
+  <link rel="icon" th:href="@{/images/contactos.png}" />
+  <link rel="stylesheet" th:href="@{/vendor/materialize/materialize.min.css}" />
+  <link rel="stylesheet" th:href="@{/vendor/material-icons/material-icons.css}" />
+  <link rel="stylesheet" th:href="@{/css/app.css}" />
+</head>
+
+<body>
+  <a th:fragment="saltar" class="saltar-contenido" href="#contenido">Saltar al contenido</a>
+
+  <header th:fragment="navbar">
+    <nav class="indigo darken-1" aria-label="Menú principal">
+      <div class="nav-wrapper container">
+        <a th:href="@{/}" class="brand-logo">AgendeX</a>
+        <a href="#" data-target="menu-movil" class="sidenav-trigger" aria-label="Abrir menú">
+          <i class="material-icons" aria-hidden="true">menu</i>
+        </a>
+        <ul class="right hide-on-med-and-down">
+          <th:block sec:authorize="isAuthenticated()">
+            <li><a th:href="@{/inicio}">Inicio</a></li>
+            <li><a th:href="@{/contactos}">Contactos</a></li>
+            <li><a th:href="@{/grupos}">Grupos</a></li>
+            <li><a th:href="@{/perfil}">Perfil</a></li>
+            <li>
+              <form th:action="@{/logout}" method="post" class="form-en-linea">
+                <button type="submit" class="btn-flat white-text">Salir</button>
+              </form>
+            </li>
+          </th:block>
+          <th:block sec:authorize="!isAuthenticated()">
+            <li><a th:href="@{/acerca}">Acerca de</a></li>
+            <li><a th:href="@{/login}">Inicia sesión</a></li>
+            <li><a th:href="@{/registro}" class="btn white indigo-text">Regístrate</a></li>
+          </th:block>
+        </ul>
+      </div>
+    </nav>
+    <ul class="sidenav" id="menu-movil">
+      <th:block sec:authorize="isAuthenticated()">
+        <li><a th:href="@{/inicio}"><i class="material-icons" aria-hidden="true">home</i>Inicio</a></li>
+        <li><a th:href="@{/contactos}"><i class="material-icons" aria-hidden="true">contacts</i>Contactos</a></li>
+        <li><a th:href="@{/grupos}"><i class="material-icons" aria-hidden="true">folder</i>Grupos</a></li>
+        <li><a th:href="@{/perfil}"><i class="material-icons" aria-hidden="true">person</i>Perfil</a></li>
+        <li>
+          <form th:action="@{/logout}" method="post">
+            <button type="submit" class="btn-flat"><i class="material-icons left" aria-hidden="true">logout</i>Salir</button>
+          </form>
+        </li>
+      </th:block>
+      <th:block sec:authorize="!isAuthenticated()">
+        <li><a th:href="@{/acerca}">Acerca de</a></li>
+        <li><a th:href="@{/login}">Inicia sesión</a></li>
+        <li><a th:href="@{/registro}">Regístrate</a></li>
+      </th:block>
+    </ul>
+  </header>
+
+  <div th:fragment="mensajes" class="mensajes" role="status" aria-live="polite">
+    <div class="card-panel green lighten-4 green-text text-darken-4" th:if="${msgExito}" th:text="${msgExito}"></div>
+    <div class="card-panel red lighten-4 red-text text-darken-4" th:if="${msgError}" th:text="${msgError}"></div>
+  </div>
+
+  <footer th:fragment="footer" class="page-footer indigo darken-1">
+    <div class="container">
+      <div class="row">
+        <div class="col l8 s12">
+          <p class="white-text titulo-pie">AgendeX</p>
+          <p class="grey-text text-lighten-4">Agenda web para guardar, organizar y exportar tus contactos.
+            Tus datos son solo tuyos: nadie más puede verlos.</p>
+        </div>
+        <div class="col l4 s12">
+          <ul>
+            <li><a class="grey-text text-lighten-3" th:href="@{/acerca}">Acerca de</a></li>
+            <li><a class="grey-text text-lighten-3" th:href="@{/privacidad}">Política de privacidad</a></li>
+            <li><a class="grey-text text-lighten-3" th:href="@{/terminos}">Términos de uso</a></li>
+            <li><a class="grey-text text-lighten-3"
+                href="https://github.com/Juan-Carlos-Estevez-Vargas/Agenda-Virtual-Contactos-Spring-Boot"
+                rel="noopener">Código fuente</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer-copyright">
+      <div class="container">© 2023–2026 Juan Carlos Estevez Vargas · Licencia MIT</div>
+    </div>
+  </footer>
+
+  <th:block th:fragment="scripts">
+    <script th:src="@{/vendor/materialize/materialize.min.js}"></script>
+    <script th:src="@{/js/app.js}"></script>
+  </th:block>
+
+  <!--/* Paginación: necesita ${pagina} (Page) y ${urlBase}. */-->
+  <nav th:fragment="paginacion(pagina)" th:if="${pagina.totalPages > 1}" aria-label="Paginación">
+    <ul class="pagination center">
+      <li th:class="${pagina.first} ? 'disabled' : 'waves-effect'">
+        <a th:href="${pagina.first} ? null : @{${urlBase}(page=${pagina.number - 1})}" aria-label="Página anterior">
+          <i class="material-icons" aria-hidden="true">chevron_left</i></a>
+      </li>
+      <li th:each="i : ${#numbers.sequence(T(java.lang.Math).max(0, pagina.number - 2), T(java.lang.Math).min(pagina.totalPages - 1, pagina.number + 2))}"
+        th:class="${i == pagina.number} ? 'active indigo' : 'waves-effect'">
+        <a th:href="@{${urlBase}(page=${i})}" th:text="${i + 1}"
+          th:attr="aria-current=${i == pagina.number} ? 'page' : null">1</a>
+      </li>
+      <li th:class="${pagina.last} ? 'disabled' : 'waves-effect'">
+        <a th:href="${pagina.last} ? null : @{${urlBase}(page=${pagina.number + 1})}" aria-label="Página siguiente">
+          <i class="material-icons" aria-hidden="true">chevron_right</i></a>
+      </li>
+    </ul>
+  </nav>
+</body>
+
+</html>

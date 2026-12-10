@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{layout/base :: head(${contacto.nombre}, false)}"></head>
+
+<body>
+  <a th:replace="~{layout/base :: saltar}"></a>
+  <header th:replace="~{layout/base :: navbar}"></header>
+
+  <main id="contenido" class="container">
+    <div th:replace="~{layout/base :: mensajes}"></div>
+
+    <div class="encabezado">
+      <h1>
+        <span class="avatar-iniciales avatar-grande" aria-hidden="true" th:text="${contacto.iniciales}">AN</span>
+        <span th:text="${contacto.nombre}">Ana</span>
+        <i th:if="${contacto.favorito}" class="material-icons estrella" title="Favorito" aria-label="Favorito">star</i>
+      </h1>
+      <div class="acciones">
+        <form th:action="@{/contactos/{id}/favorito(id=${contacto.id})}" method="post" class="form-en-linea">
+          <button type="submit" class="btn-flat">
+            <i class="material-icons left estrella" aria-hidden="true" th:text="${contacto.favorito} ? 'star' : 'star_border'">star</i>
+            <span th:text="${contacto.favorito} ? 'Quitar de favoritos' : 'Marcar favorito'">Favorito</span>
+          </button>
+        </form>
+        <a th:href="@{/contactos/{id}/editar(id=${contacto.id})}" class="btn indigo"><i class="material-icons left" aria-hidden="true">edit</i>Editar</a>
+        <form th:action="@{/contactos/{id}/eliminar(id=${contacto.id})}" method="post" class="form-en-linea"
+          th:attr="data-confirmar='¿Eliminar a ' + ${contacto.nombre} + '? No se puede deshacer.'">
+          <button type="submit" class="btn red darken-2"><i class="material-icons left" aria-hidden="true">delete</i>Eliminar</button>
+        </form>
+      </div>
+    </div>
+    <ul class="collection">
+      <li class="collection-item" th:if="${contacto.telefono}"><i class="material-icons left" aria-hidden="true">phone</i>
+        <a th:href="'tel:' + ${contacto.telefono}" th:text="${contacto.telefono}">300</a></li>
+      <li class="collection-item" th:if="${contacto.email}"><i class="material-icons left" aria-hidden="true">email</i>
+        <a th:href="'mailto:' + ${contacto.email}" th:text="${contacto.email}">ana@correo.com</a></li>
+      <li class="collection-item" th:if="${contacto.fechaNacimiento}"><i class="material-icons left" aria-hidden="true">cake</i>
+        <span th:text="${#temporals.format(contacto.fechaNacimiento, 'd ''de'' MMMM ''de'' yyyy')}">1 de enero</span></li>
+      <li class="collection-item" th:if="${contacto.direccion}"><i class="material-icons left" aria-hidden="true">home</i>
+        <span th:text="${contacto.direccion}">Calle</span></li>
+      <li class="collection-item" th:if="${contacto.grupo}"><i class="material-icons left" aria-hidden="true">folder</i>
+        <a th:href="@{/contactos(grupo=${contacto.grupo.id})}" th:text="${contacto.grupo.nombre}">Familia</a></li>
+      <li class="collection-item" th:if="${contacto.notas}"><i class="material-icons left" aria-hidden="true">notes</i>
+        <span th:text="${contacto.notas}">Notas</span></li>
+    </ul>
+    <p class="ayuda">Creado el <span th:text="${#temporals.format(contacto.creadoEn, 'd/MM/yyyy HH:mm')}"></span>
+      · actualizado el <span th:text="${#temporals.format(contacto.actualizadoEn, 'd/MM/yyyy HH:mm')}"></span></p>
+    <a th:href="@{/contactos}" class="btn-flat"><i class="material-icons left" aria-hidden="true">arrow_back</i>Volver a contactos</a>
+  </main>
+
+  <footer th:replace="~{layout/base :: footer}"></footer>
+  <th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+
+</html>
