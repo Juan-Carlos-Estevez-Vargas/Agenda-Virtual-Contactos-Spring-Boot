@@ -12,7 +12,9 @@
 
     <div class="encabezado">
       <h1>
-        <span class="avatar-iniciales avatar-grande" aria-hidden="true" th:text="${contacto.iniciales}">AN</span>
+        <img th:if="${contacto.conFoto}" class="avatar-foto avatar-grande" th:src="@{/contactos/{id}/foto(id=${contacto.id})}"
+          th:alt="'Foto de ' + ${contacto.nombre}" width="96" height="96" />
+        <span th:unless="${contacto.conFoto}" class="avatar-iniciales avatar-grande" aria-hidden="true" th:text="${contacto.iniciales}">AN</span>
         <span th:text="${contacto.nombre}">Ana</span>
         <i th:if="${contacto.favorito}" class="material-icons estrella" title="Favorito" aria-label="Favorito">star</i>
       </h1>
@@ -44,6 +46,27 @@
       <li class="collection-item" th:if="${contacto.notas}"><i class="material-icons left" aria-hidden="true">notes</i>
         <span th:text="${contacto.notas}">Notas</span></li>
     </ul>
+    <div class="card-panel">
+      <h2 class="h5">Foto</h2>
+      <p class="ayuda">JPEG o PNG de hasta 1 MB. Se recorta al centro, se reduce a 256 × 256 y se le quitan los datos
+        ocultos (como la ubicación). Solo tú puedes verla.</p>
+      <form th:action="@{/contactos/{id}/foto(id=${contacto.id})}" method="post" enctype="multipart/form-data">
+        <div class="file-field input-field">
+          <div class="btn indigo">
+            <span th:text="${contacto.conFoto} ? 'Cambiar foto' : 'Elegir foto'">Elegir foto</span>
+            <input type="file" id="foto" name="foto" accept="image/jpeg,image/png" required aria-label="Foto del contacto" />
+          </div>
+          <div class="file-path-wrapper">
+            <input class="file-path" type="text" placeholder="foto.jpg" aria-hidden="true" tabindex="-1" />
+          </div>
+        </div>
+        <button type="submit" class="btn indigo"><i class="material-icons left" aria-hidden="true">upload</i>Guardar foto</button>
+      </form>
+      <form th:if="${contacto.conFoto}" th:action="@{/contactos/{id}/foto/eliminar(id=${contacto.id})}" method="post"
+        class="mt-2" data-confirmar="¿Quitar la foto?">
+        <button type="submit" class="btn-flat"><i class="material-icons left" aria-hidden="true">no_photography</i>Quitar foto</button>
+      </form>
+    </div>
     <p class="ayuda">Creado el <span th:text="${#temporals.format(contacto.creadoEn, 'd/MM/yyyy HH:mm')}"></span>
       · actualizado el <span th:text="${#temporals.format(contacto.actualizadoEn, 'd/MM/yyyy HH:mm')}"></span></p>
     <a th:href="@{/contactos}" class="btn-flat"><i class="material-icons left" aria-hidden="true">arrow_back</i>Volver a contactos</a>
