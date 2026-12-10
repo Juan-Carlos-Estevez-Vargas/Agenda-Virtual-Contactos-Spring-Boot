@@ -52,7 +52,8 @@ public class ContactoService {
         }
 
         public static Orden desde(String valor) {
-            return "recientes".equalsIgnoreCase(valor) ? RECIENTES : NOMBRE;
+            // Comparación exacta: el enlace del listado siempre manda el valor en minúsculas.
+            return "recientes".equals(valor) ? RECIENTES : NOMBRE;
         }
     }
 

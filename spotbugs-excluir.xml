@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Hallazgos de SpotBugs y Find Security Bugs que no aplican, cada uno con su
+  razón. Todo lo demás hace fallar `./mvnw verify`.
+-->
+<FindBugsFilter
+    xmlns="https://github.com/spotbugs/filter/3.0.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="https://github.com/spotbugs/filter/3.0.0 https://raw.githubusercontent.com/spotbugs/spotbugs/3.1.0/spotbugs/etc/findbugsfilter.xsd">
+
+  <!-- Solo informa que la clase es un controlador; la autorización se prueba
+       en SeguridadTest y en cada prueba con otra cuenta. -->
+  <Match>
+    <Bug pattern="SPRING_ENDPOINT"/>
+  </Match>
+
+  <!-- Entidades JPA, beans de Spring y records de vista comparten referencias
+       a propósito (Hibernate y la inyección de dependencias lo necesitan). -->
+  <Match>
+    <Bug pattern="EI_EXPOSE_REP,EI_EXPOSE_REP2"/>
+  </Match>
+
+  <!-- Solo leen el parámetro para contar intentos; no lo devuelven ni lo
+       usan para redirigir. -->
+  <Match>
+    <Class name="com.estevez.agenda.seguridad.FiltroBloqueoLogin"/>
+    <Bug pattern="SERVLET_PARAMETER"/>
+  </Match>
+
+  <!-- Redirigen a una ruta fija de la app (contextPath + constante), nunca a
+       un valor que mande el cliente. Las redirecciones con `volver` se
+       validan en ContactoController.volverSeguro y tienen su prueba. -->
+  <Match>
+    <Or>
+      <Class name="com.estevez.agenda.seguridad.FiltroBloqueoLogin"/>
+      <Class name="com.estevez.agenda.web.InterceptorTerminos"/>
+    </Or>
+    <Bug pattern="UNVALIDATED_REDIRECT"/>
+  </Match>
+
+  <!-- HttpSecurity.build() declara `throws Exception`. -->
+  <Match>
+    <Class name="com.estevez.agenda.seguridad.SeguridadConfig"/>
+    <Bug pattern="THROWS_METHOD_THROWS_CLAUSE_BASIC_EXCEPTION"/>
+  </Match>
+</FindBugsFilter>

@@ -90,8 +90,8 @@ public class FotoService {
         }
         BufferedImage original = leerConLimites(archivo);
         BufferedImage cuadrada = recortarYReducir(original);
-        for (float calidad = 0.85f; calidad >= 0.3f; calidad -= 0.15f) {
-            byte[] jpeg = jpeg(cuadrada, calidad);
+        for (int calidad = 85; calidad >= 30; calidad -= 15) {
+            byte[] jpeg = jpeg(cuadrada, calidad / 100f);
             if (jpeg.length <= FotoContacto.MAX_BYTES) {
                 return jpeg;
             }
