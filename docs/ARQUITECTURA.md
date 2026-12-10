@@ -41,7 +41,11 @@ propios (`static/js/app.js`, `static/css/app.css` y `static/vendor/`).
 - **Fechas en la zona de la app.** Un `Clock` con `app.zona-horaria`
   (por defecto `America/Bogota`) da la fecha de hoy para los cumpleaños y
   las fechas de auditoría; las pruebas pueden fijarlo.
-- **Bloqueo de login y límites en memoria.** Sirven para una sola instancia.
+- **Fotos en la base, no en disco.** Son miniaturas pequeñas: así no hay
+  carpetas públicas, entran en las copias de la base y se borran en cascada.
+- **Registro de sesiones.** `SessionRegistry` de Spring Security permite
+  cerrar las demás sesiones de una cuenta al cambiar la contraseña.
+- **Bloqueo de login, límites y sesiones en memoria.** Sirven para una sola instancia.
   Con varias réplicas hay que moverlos a Redis o a la base.
 - **Funciones que se encienden con variables.** El CAPTCHA (Turnstile) y la
   recuperación por correo solo se activan si están sus variables; sin ellas
@@ -60,4 +64,5 @@ propios (`static/js/app.js`, `static/css/app.css` y `static/vendor/`).
 | Intentos de login | 5 por usuario e IP, 20 por IP, bloqueo de 15 min | `app.login.*` |
 | Registros y recuperaciones | 5 por IP cada hora | `app.limites.*` |
 | Enlace de recuperación | 30 min, un solo uso | `RecuperacionService.VIGENCIA` |
+| Foto de contacto | 1 MB al subir, 6.000 px por lado; se guarda a 256 × 256 y ≤ 60 KB | `FotoService`, `FotoContacto.MAX_BYTES` |
 | Sesión | 30 min sin actividad | `server.servlet.session.timeout` |

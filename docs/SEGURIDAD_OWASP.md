@@ -11,24 +11,26 @@ Estado de cada punto del plan general para la versión 2. Leyenda: ✅ cumplido 
 | Autorización por fila (dueño) | ✅ | Toda consulta filtra por `usuario_id` (`findByIdAndUsuarioId`); el perfil no lleva id en la URL; lo ajeno responde 404 | `SeguridadTest` |
 | Encriptar datos sensibles | 🟡 | Contraseñas con bcrypt; el cifrado en reposo depende de MySQL o del disco del proveedor | — |
 | Bloquear manipulación de campos | ✅ | Formularios con DTO: id, dueño, rol, usuario y fechas los pone el servidor; `username` y dueño con `updatable = false` | `AutenticacionTest.registroNoPermiteElegirRol`, `PerfilTest` |
-| Proteger sesión y cookies | ✅ | `HttpOnly`, `SameSite=Lax`, `Secure` en prod, 30 min, nuevo id de sesión al entrar, logout por `POST`, el hash se borra de la sesión | `SeguridadTest.elLogoutEsPorPost` |
+| Proteger sesión y cookies | ✅ | `HttpOnly`, `SameSite=Lax`, `Secure` en prod, 30 min, nuevo id de sesión al entrar, logout por `POST`, el hash se borra de la sesión; registro de sesiones: cambiar o recuperar la contraseña cierra las demás y el perfil permite cerrarlas todas | `SeguridadTest.elLogoutEsPorPost` |
 | Hashear contraseñas | ✅ | `DelegatingPasswordEncoder` (bcrypt), mínimo 8 caracteres; cambio y borrado de cuenta piden la actual | `AutenticacionTest`, `PerfilTest` |
 | Rate limiting | ✅ | Login: 5 fallos por usuario e IP o 20 por IP bloquean 15 min. Registro y recuperación: 5 por IP cada hora (`app.limites.*`). En memoria: una sola instancia | `IntentosLoginServiceTest`, `LimitadorSolicitudesTest`, `TerminosYLimitesTest.registroConLimitePorIp` |
 | Protección contra bots | ✅ | Cloudflare Turnstile en registro y recuperación cuando están `TURNSTILE_SITE_KEY` y `TURNSTILE_SECRET_KEY`; el token se valida en el servidor y, si Cloudflare no responde, se rechaza. La CSP solo abre `challenges.cloudflare.com` con el CAPTCHA activo | `VerificadorCaptchaTest`, `RecuperacionTest.captchaRechazadoNoEnviaNiRegistra` |
 | Parametrizar queries | ✅ | Spring Data JPA con parámetros; `LIKE` con comodines escapados | `ContactosTest.buscarFiltrarYOrdenar` |
 | Tokens CSRF en formularios | ✅ | CSRF de Spring Security; todo cambio va por `POST` | `SeguridadTest.sinTokenCsrfSeRechaza` |
 | Control de acceso en cada ruta | ✅ | Todo exige sesión salvo la lista pública de `SeguridadConfig` | `SeguridadTest.paginasPrivadasPidenSesion` |
-| Recuperación de cuenta segura | ✅ | Token de 256 bits, se guarda solo su SHA-256, vence en 30 min, un solo uso, pedir otro anula el anterior; misma respuesta exista o no el correo; el enlace usa `URL_BASE`, no la cabecera `Host`. Se apaga sola sin correo. Pendiente: cerrar las sesiones abiertas al cambiar la contraseña | `RecuperacionTest` |
+| Recuperación de cuenta segura | ✅ | Token de 256 bits, se guarda solo su SHA-256, vence en 30 min, un solo uso, pedir otro anula el anterior; misma respuesta exista o no el correo; el enlace usa `URL_BASE`, no la cabecera `Host`. Se apaga sola sin correo. Al cambiarla se cierran las sesiones abiertas | `RecuperacionTest` |
 | Errores sin detalles internos | ✅ | `error.html` propio; `include-stacktrace: never`; sin SQL en el log; el login fallido no registra usuario ni IP | — |
 | Validar inputs | ✅ | Bean Validation en todos los formularios y en la importación; longitudes y `NOT NULL` también en la base | `ContactosTest.validaElFormulario` |
 | Sanitizar contenido | ✅ | Solo `th:text` (escapa HTML), ningún `th:utext` | `ContactosTest.crearDesdeElFormularioYVerDetalle` |
-| Restringir archivos | ✅ | Importación: solo `.csv`, UTF-8, 1 MB, 1.000 filas; el archivo no se guarda | `ContactosTest.importarRechazaArchivosNoCsvOVacios` |
+| Restringir archivos | ✅ | Importación: solo `.csv`, UTF-8, 1 MB, 1.000 filas; el archivo no se guarda. Fotos: solo JPEG o PNG por sus bytes, máximo 6.000 px por lado antes de decodificar, se vuelven a dibujar a 256 × 256 sin metadatos y se guardan en la base (privadas, 404 para otras cuentas) | `ContactosTest.importarRechazaArchivosNoCsvOVacios`, `FotoServiceTest`, `FotosTest` |
 | Inyección en CSV | ✅ | La exportación antepone `'` a valores que empiezan con `= + - @` (salvo teléfonos) | `CsvTest.neutralizaFormulas` |
 | Redirección abierta | ✅ | `volver` solo acepta rutas internas | `ContactosTest.favoritoDesdeElListadoVuelveAlListado` |
 | Forzar HTTPS | ✅ | HSTS de un año y redirección a HTTPS en `prod` (`FORZAR_HTTPS`) | — |
 | Cabeceras de seguridad | ✅ | CSP solo `'self'`, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy` | `SeguridadTest.cabecerasDeSeguridad` |
 | Auditoría de acciones de administración | ➖ | No hay pantallas de administración | — |
-| Escanear dependencias | ✅ | Spring Boot 4.2 al día; Dependabot semanal para Maven y Docker y mensual para acciones. Sus PR se fusionan solos (squash) cuando el CI de ese PR pasa, salvo los saltos de versión mayor | `dependabot.yml`, `dependabot-auto-merge.yml` |
+| Escanear dependencias | ✅ | Spring Boot 4.2 al día; cada PR falla si agrega una dependencia con vulnerabilidad alta o crítica; Dependabot semanal para Maven y Docker y mensual para acciones. Sus PR se fusionan solos (squash) cuando el CI pasa y Dependabot los marca como menores o de parche | `dependabot.yml`, `dependabot-auto-merge.yml` |
+| Linter de seguridad | ✅ | SpotBugs + Find Security Bugs en `verify`; cada excepción está justificada en `spotbugs-excluir.xml` | `ci.yml` |
+| Pruebas contra la base real | ✅ | Testcontainers con la imagen de MySQL de `compose.yaml`: migraciones, validación del esquema, `LIKE` escapado y borrado en cascada | `MySqlRealTest` |
 | Análisis de código | ✅ | CodeQL `java-kotlin` y `actions` en cada PR y cada lunes | `codeql.yml` |
 | Puntaje de prácticas del repo | ✅ | OpenSSF Scorecard | `scorecard.yml` |
 | Mínimo privilegio en CI | ✅ | `permissions: contents: read` por defecto; escritura solo en el job que la necesita | `.github/workflows/` |

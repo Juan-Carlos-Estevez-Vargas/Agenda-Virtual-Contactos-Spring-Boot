@@ -60,10 +60,11 @@ Más pantallas en [`docs/capturas/`](docs/capturas/).
 | Panel: totales, favoritos y cumpleaños de los próximos 30 días | `/inicio` | Con sesión |
 | Contactos: buscar, filtrar por grupo o favoritos, ordenar, paginar | `/contactos` | Con sesión, solo los propios |
 | Crear, ver, editar, borrar y marcar favorito | `/contactos/nuevo`, `/contactos/{id}` | Con sesión, solo los propios |
+| Foto del contacto (JPEG o PNG, guardada en privado) | `/contactos/{id}/foto` | Con sesión, solo los propios |
 | Exportar a CSV o vCard | `/contactos/exportar.csv`, `/contactos/exportar.vcf` | Con sesión, solo los propios |
 | Importar CSV (1 MB, 1.000 filas, validación por fila) | `/contactos/importar` | Con sesión |
 | Grupos propios: crear, renombrar y borrar | `/grupos` | Con sesión, solo los propios |
-| Perfil, cambio de contraseña y borrado de cuenta | `/perfil` | Con sesión, solo la propia |
+| Perfil, cambio de contraseña, cerrar sesión en los demás dispositivos y borrado de cuenta | `/perfil` | Con sesión, solo la propia |
 
 ## Tecnologías
 
@@ -72,8 +73,8 @@ Más pantallas en [`docs/capturas/`](docs/capturas/).
 | Interfaz | Thymeleaf 3.1, Materialize 1.0 y Material Icons servidos desde la app |
 | Backend | Java 21, Spring Boot 4.2, Spring MVC, Spring Security 7, Spring Data JPA (Hibernate 7) |
 | Base de datos | MySQL 8 en producción, H2 en desarrollo y pruebas; migraciones con Flyway |
-| Pruebas | JUnit 5, MockMvc, Spring Security Test, JaCoCo (mínimo 70 %) |
-| Calidad | Spotless (palantir-java-format), `-Xlint -Werror`, CodeQL, Dependabot con fusión automática si el CI pasa |
+| Pruebas | JUnit 5, MockMvc, Spring Security Test, Testcontainers (MySQL real), JaCoCo (mínimo 70 %) |
+| Calidad | Spotless (palantir-java-format), `-Xlint -Werror`, SpotBugs + Find Security Bugs, CodeQL, Dependabot con fusión automática si el CI pasa |
 | Seguridad opcional | Cloudflare Turnstile (CAPTCHA) y correo SMTP para recuperar la contraseña |
 | Publicación | `.jar` ejecutable o imagen Docker; release automático al subir un tag `vX.Y.Z` |
 
@@ -98,7 +99,7 @@ perfil `prod` (paso a paso en [DESPLIEGUE.md](docs/DESPLIEGUE.md)).
 | Comando | Qué hace |
 | --- | --- |
 | `./mvnw spring-boot:run` | Arranca en local con H2 (perfil `dev`) |
-| `./mvnw verify` | Formato, compilación estricta, pruebas y cobertura mínima |
+| `./mvnw verify` | Formato, compilación estricta, linter (SpotBugs), pruebas (con MySQL real si hay Docker) y cobertura mínima |
 | `./mvnw spotless:apply` | Arregla el formato del código |
 | `./mvnw package` | Arma `target/agenda-virtual-contactos-<versión>.jar` |
 | `docker compose up --build` | App + MySQL 8.4 en local |
@@ -124,6 +125,8 @@ detalle está en [ARQUITECTURA.md](docs/ARQUITECTURA.md) y los diagramas en
   registros y 5 solicitudes de recuperación por IP cada hora.
 - CAPTCHA de Cloudflare Turnstile opcional en el registro y la recuperación.
 - Recuperación de contraseña con enlace de un solo uso que vence en 30 minutos.
+- Cambiar o recuperar la contraseña cierra las demás sesiones abiertas.
+- Fotos revisadas por sus bytes, redibujadas sin metadatos y visibles solo para su dueño.
 - Si la política o los términos cambian, cada cuenta los acepta de nuevo.
 - CSP estricta (solo archivos propios), HSTS, `X-Frame-Options`,
   `Referrer-Policy` y `Permissions-Policy`.

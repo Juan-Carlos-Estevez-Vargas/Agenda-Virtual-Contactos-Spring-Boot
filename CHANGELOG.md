@@ -35,7 +35,10 @@ y se publican en los
 - Política de privacidad y términos, con consentimiento guardado; si cambian
   de versión, cada cuenta los acepta de nuevo antes de seguir.
 - Recuperar la contraseña por correo con un enlace de un solo uso (opcional).
-- `Dockerfile` y `compose.yaml` con MySQL 8.4 para probarla en local.
+- `Dockerfile` y `compose.yaml` con MySQL para probarla en local.
+- Foto de cada contacto, guardada en privado en la base.
+- Cambiar o recuperar la contraseña cierra las demás sesiones; el perfil
+  muestra cuántas hay y permite cerrarlas.
 - Diseño adaptable a celular y mejoras de accesibilidad.
 
 ### Correcciones
@@ -47,8 +50,12 @@ y se publican en los
 
 - Base de la plantilla de proyectos: CI con Java fijado, CodeQL, Scorecard,
   Dependabot, release por tag, licencia MIT, guías y plantillas.
-- 70 pruebas automáticas y cobertura mínima de 70 %.
-- Los PR de Dependabot se fusionan solos cuando su CI pasa (salvo versiones mayores).
+- 80 pruebas automáticas (una contra MySQL real con Testcontainers) y cobertura mínima de 70 %.
+- SpotBugs con Find Security Bugs como linter; cada PR falla si agrega una
+  dependencia con una vulnerabilidad alta o crítica.
+- Los PR de Dependabot se fusionan solos cuando su CI pasa y son menores o de
+  parche (antes entraba un salto de imagen Docker sin ese dato: Java 21 -> 24,
+  ya revertido).
 
 ## [1.0] - 2023
 

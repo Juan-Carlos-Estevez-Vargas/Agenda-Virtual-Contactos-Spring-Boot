@@ -12,6 +12,7 @@ terceros (sus contactos). No hace cobros.
 | Cookies y banner | ✅ | Solo la cookie de sesión, que es necesaria: no requiere banner. Sin analítica ni rastreo. Turnstile, si se activa, es una medida de seguridad necesaria y solo carga en registro y recuperación |
 | Borrado de cuenta | ✅ | Perfil → Eliminar cuenta (pide contraseña; borra contactos y grupos en cascada) |
 | Portabilidad | ✅ | Exportación a CSV y vCard |
+| Fotos de terceros | ✅ | Opcionales; los términos piden tener permiso de la persona. Se guardan reducidas, sin metadatos (EXIF, GPS) y solo las ve el dueño de la agenda |
 | Logs sin datos personales | ✅ | El login fallido no registra usuario ni IP |
 | Cobros claros y reembolsos | ➖ | No hay cobros |
 | Texto alternativo en imágenes | ✅ | Todas las `<img>` tienen `alt`; los iconos decorativos llevan `aria-hidden` |

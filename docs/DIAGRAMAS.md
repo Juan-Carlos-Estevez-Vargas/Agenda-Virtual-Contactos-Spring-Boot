@@ -10,6 +10,8 @@ cambio en la app actualiza aquí el diagrama afectado o agrega uno nuevo.
 - [Recuperar la contraseña](#recuperar-la-contraseña)
 - [Aceptar términos nuevos](#aceptar-términos-nuevos)
 - [Importar contactos](#importar-contactos)
+- [Subir una foto](#subir-una-foto)
+- [Cerrar sesiones](#cerrar-sesiones)
 - [Integración y despliegue](#integración-y-despliegue)
 - [Versiones y releases](#versiones-y-releases)
 
@@ -74,6 +76,12 @@ erDiagram
     varchar nombre "único por usuario"
     datetime creado_en
   }
+  CONTACTOS ||--o| FOTOS_CONTACTO : "tiene"
+  FOTOS_CONTACTO {
+    bigint contacto_id PK "FK ON DELETE CASCADE"
+    varbinary contenido "JPEG 256x256 sin metadatos"
+    datetime actualizado_en
+  }
   CONTACTOS {
     bigint id PK
     bigint usuario_id FK "ON DELETE CASCADE"
@@ -85,6 +93,7 @@ erDiagram
     varchar direccion
     varchar notas
     boolean favorito
+    boolean con_foto
     datetime creado_en
     datetime actualizado_en
   }
@@ -124,9 +133,9 @@ sequenceDiagram
 flowchart TB
   A["1. Transporte<br/>HTTPS + HSTS · redirección a HTTPS en prod"] --> B
   B["2. Navegador<br/>CSP solo 'self' · X-Frame-Options DENY · Referrer-Policy · Permissions-Policy · nosniff"] --> C
-  C["3. Sesión<br/>cookie HttpOnly/SameSite/Secure · 30 min · nuevo id al entrar · logout por POST"] --> D
+  C["3. Sesión<br/>cookie HttpOnly/SameSite/Secure · 30 min · nuevo id al entrar · logout por POST · cambiar la contraseña cierra las demás"] --> D
   D["4. Petición<br/>CSRF en cada POST · rutas privadas piden sesión · bloqueo tras 5 fallos de login · 5 registros o recuperaciones por IP y hora · CAPTCHA opcional"] --> E
-  E["5. Entrada<br/>DTO validados (Bean Validation) · CSV de 1 MB y 1.000 filas · solo .csv UTF-8"] --> F
+  E["5. Entrada<br/>DTO validados (Bean Validation) · CSV de 1 MB y 1.000 filas · solo .csv UTF-8 · fotos JPEG/PNG revisadas y redibujadas"] --> F
   F["6. Datos<br/>autorización por dueño en cada consulta · JPA con parámetros · LIKE escapado"] --> G
   G["7. Salida<br/>Thymeleaf escapa todo (th:text) · CSV sin fórmulas · errores sin trazas"] --> H
   H["8. Repositorio y CI<br/>buscador de secretos · CodeQL · Dependabot · Scorecard · acciones e imágenes fijadas por SHA"] --> I
@@ -199,12 +208,43 @@ flowchart TD
   F -- "fin" --> R["Resumen: importados, con error y lista de errores"]
 ```
 
+## Subir una foto
+
+```mermaid
+flowchart TD
+  A["POST /contactos/{id}/foto"] --> B{"¿El contacto es de la sesión?"}
+  B -- "no" --> N["404"]
+  B -- "sí" --> C{"¿≤ 1 MB y empieza con<br/>bytes de JPEG o PNG?"}
+  C -- "no" --> X["Mensaje de error"]
+  C -- "sí" --> D{"¿≤ 6.000 px por lado?<br/>(se lee antes de decodificar)"}
+  D -- "no" --> X
+  D -- "sí" --> E["Recorta al centro y reduce a 256 × 256"]
+  E --> F["JPEG nuevo ≤ 60 KB<br/>(sin EXIF ni GPS)"]
+  F --> G[("fotos_contacto")]
+  G --> H["GET /contactos/{id}/foto<br/>solo el dueño · Cache-Control private · ETag"]
+```
+
+## Cerrar sesiones
+
+```mermaid
+sequenceDiagram
+  actor U as Persona
+  participant P as PerfilController / RecuperacionController
+  participant R as SessionRegistry
+  participant F as ConcurrentSessionFilter
+  U->>P: cambia o recupera la contraseña, o "cerrar en los demás"
+  P->>R: vence las demás sesiones de la cuenta
+  Note over R: en recuperación se vencen todas
+  U->>F: otra pestaña o dispositivo hace una petición
+  F-->>U: /login?sesionCerrada
+```
+
 ## Integración y despliegue
 
 ```mermaid
 flowchart LR
   B["Rama"] --> PR["Pull request"]
-  PR --> CI["CI: secretos · enlaces · pruebas de scripts<br/>Java 21: formato · -Werror · 70 pruebas · JaCoCo ≥ 70 % · jar"]
+  PR --> CI["CI: secretos · enlaces · pruebas de scripts<br/>Java 21: formato · -Werror · SpotBugs · 80 pruebas (H2 + MySQL real) · JaCoCo ≥ 70 % · jar<br/>PR: sin dependencias nuevas vulnerables"]
   PR --> CQ["CodeQL<br/>java-kotlin + actions"]
   CI -- "verde" --> M["Squash merge"]
   CQ -- "sin alertas" --> M
