@@ -28,3 +28,16 @@ updates:
       dependencias:
         patterns: ["*"]
         update-types: [minor, patch]
+  # Imágenes base del Dockerfile y de compose.yaml (fijadas por digest).
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
