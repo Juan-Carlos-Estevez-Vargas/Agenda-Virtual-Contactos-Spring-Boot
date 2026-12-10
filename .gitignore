@@ -7,7 +7,7 @@
 
 # Dependencias y builds
 node_modules/
-vendor/
+/vendor/
 dist/
 build/
 target/
