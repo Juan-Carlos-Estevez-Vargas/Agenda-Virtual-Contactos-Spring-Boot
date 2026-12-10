@@ -8,7 +8,8 @@ terceros (sus contactos). No hace cobros.
 | Política de privacidad (Ley 1581 de 2012) | ✅ | `/privacidad` ([plantilla](../src/main/resources/templates/privacidad.html)), enlazada en el pie y en el registro |
 | Términos y condiciones | ✅ | `/terminos` ([plantilla](../src/main/resources/templates/terminos.html)) |
 | Consentimiento con prueba (casilla desmarcada, fecha y versión guardadas) | ✅ | Casilla obligatoria en el registro; se guardan `terminos_version` y `terminos_aceptados_en` |
-| Cookies y banner | ✅ | Solo la cookie de sesión, que es necesaria: no requiere banner. Sin analítica ni rastreo |
+| Aceptar de nuevo cuando cambia el texto | ✅ | Al subir `app.legal.version-terminos`, cada cuenta pasa por `/terminos/aceptar` (casilla desmarcada). Quien no acepte puede exportar sus contactos y borrar la cuenta desde ahí |
+| Cookies y banner | ✅ | Solo la cookie de sesión, que es necesaria: no requiere banner. Sin analítica ni rastreo. Turnstile, si se activa, es una medida de seguridad necesaria y solo carga en registro y recuperación |
 | Borrado de cuenta | ✅ | Perfil → Eliminar cuenta (pide contraseña; borra contactos y grupos en cascada) |
 | Portabilidad | ✅ | Exportación a CSV y vCard |
 | Logs sin datos personales | ✅ | El login fallido no registra usuario ni IP |
@@ -20,7 +21,10 @@ terceros (sus contactos). No hace cobros.
 
 | Servicio | Qué recibe | Para qué |
 | --- | --- | --- |
-| Ninguno | — | La app no carga archivos de otros sitios ni envía datos a terceros |
+| Cloudflare Turnstile (solo si se configuran sus claves) | IP y datos técnicos del navegador, solo en `/registro` y `/recuperar` | Comprobar que quien envía el formulario no es un bot |
+| Proveedor de correo SMTP (solo si se configura) | Correo y nombre de quien pide recuperar la contraseña | Entregar el enlace de recuperación |
+
+Sin esas variables la app no carga archivos de otros sitios ni envía datos a terceros.
 
 El proveedor de hosting y el de la base de datos actúan como encargados del
 tratamiento y deben nombrarse aquí al desplegar.
@@ -29,5 +33,5 @@ tratamiento y deben nombrarse aquí al desplegar.
 
 1. Editar `privacidad.html` o `terminos.html`.
 2. Subir `app.legal.version-terminos` en `application.yml` a la fecha nueva.
-3. Las cuentas nuevas guardan la versión nueva; para las existentes, pedir
-   aceptación de nuevo es una mejora pendiente.
+3. Las cuentas nuevas guardan la versión nueva y las existentes deben
+   aceptarla en `/terminos/aceptar` antes de seguir usando la agenda.

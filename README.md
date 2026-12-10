@@ -55,6 +55,8 @@ Más pantallas en [`docs/capturas/`](docs/capturas/).
 | Portada, acerca de, privacidad y términos | `/`, `/acerca`, `/privacidad`, `/terminos` | Público |
 | Registro con aceptación de la política | `/registro` | Público |
 | Inicio de sesión (bloqueo tras 5 fallos) | `/login` | Público |
+| Recuperar la contraseña por correo (si hay correo configurado) | `/recuperar` | Público |
+| Aceptar la política y los términos cuando cambian | `/terminos/aceptar` | Con sesión |
 | Panel: totales, favoritos y cumpleaños de los próximos 30 días | `/inicio` | Con sesión |
 | Contactos: buscar, filtrar por grupo o favoritos, ordenar, paginar | `/contactos` | Con sesión, solo los propios |
 | Crear, ver, editar, borrar y marcar favorito | `/contactos/nuevo`, `/contactos/{id}` | Con sesión, solo los propios |
@@ -71,8 +73,9 @@ Más pantallas en [`docs/capturas/`](docs/capturas/).
 | Backend | Java 21, Spring Boot 4.2, Spring MVC, Spring Security 7, Spring Data JPA (Hibernate 7) |
 | Base de datos | MySQL 8 en producción, H2 en desarrollo y pruebas; migraciones con Flyway |
 | Pruebas | JUnit 5, MockMvc, Spring Security Test, JaCoCo (mínimo 70 %) |
-| Calidad | Spotless (palantir-java-format), `-Xlint -Werror`, CodeQL, Dependabot |
-| Publicación | `.jar` ejecutable; release automático al subir un tag `vX.Y.Z` |
+| Calidad | Spotless (palantir-java-format), `-Xlint -Werror`, CodeQL, Dependabot con fusión automática si el CI pasa |
+| Seguridad opcional | Cloudflare Turnstile (CAPTCHA) y correo SMTP para recuperar la contraseña |
+| Publicación | `.jar` ejecutable o imagen Docker; release automático al subir un tag `vX.Y.Z` |
 
 ## Inicio rápido
 
@@ -84,9 +87,11 @@ cd Agenda-Virtual-Contactos-Spring-Boot
 ./mvnw spring-boot:run        # perfil dev: base H2 en ./data, sin instalar nada más
 ```
 
-Abre <http://localhost:9090>, crea una cuenta y entra. Para usar MySQL, copia
-[`.env.example`](.env.example) a `.env`, llénalo y arranca con el perfil
-`prod` (paso a paso en [DESPLIEGUE.md](docs/DESPLIEGUE.md)).
+Abre <http://localhost:9090>, crea una cuenta y entra.
+
+Con MySQL y Docker: copia [`.env.example`](.env.example) a `.env`, pon una
+`DB_PASSWORD` y corre `docker compose up --build`. Sin Docker, arranca con el
+perfil `prod` (paso a paso en [DESPLIEGUE.md](docs/DESPLIEGUE.md)).
 
 ## Scripts
 
@@ -96,6 +101,7 @@ Abre <http://localhost:9090>, crea una cuenta y entra. Para usar MySQL, copia
 | `./mvnw verify` | Formato, compilación estricta, pruebas y cobertura mínima |
 | `./mvnw spotless:apply` | Arregla el formato del código |
 | `./mvnw package` | Arma `target/agenda-virtual-contactos-<versión>.jar` |
+| `docker compose up --build` | App + MySQL 8.4 en local |
 | `node scripts/check-secrets.mjs --history` | Busca claves en los archivos y en el historial |
 | `node scripts/check-links.mjs` | Revisa los enlaces internos de la documentación |
 
@@ -114,10 +120,15 @@ detalle está en [ARQUITECTURA.md](docs/ARQUITECTURA.md) y los diagramas en
 - Contraseñas con bcrypt, mínimo 8 caracteres; el hash nunca llega a la vista.
 - CSRF en todos los formularios; borrar, editar y salir van por `POST`.
 - Cookie de sesión `HttpOnly`, `SameSite=Lax` y `Secure` en producción; 30 min.
-- Bloqueo de 15 minutos tras 5 intentos fallidos por usuario e IP.
+- Bloqueo de 15 minutos tras 5 intentos fallidos por usuario e IP; máximo 5
+  registros y 5 solicitudes de recuperación por IP cada hora.
+- CAPTCHA de Cloudflare Turnstile opcional en el registro y la recuperación.
+- Recuperación de contraseña con enlace de un solo uso que vence en 30 minutos.
+- Si la política o los términos cambian, cada cuenta los acepta de nuevo.
 - CSP estricta (solo archivos propios), HSTS, `X-Frame-Options`,
   `Referrer-Policy` y `Permissions-Policy`.
-- Sin servicios externos: ni CDN, ni Google Fonts, ni analítica.
+- Sin servicios externos por defecto: ni CDN, ni Google Fonts, ni analítica.
+  Turnstile y el correo solo se usan si se configuran.
 - Exportación CSV protegida contra inyección de fórmulas.
 
 Estado de cada punto en [SEGURIDAD_OWASP.md](docs/SEGURIDAD_OWASP.md) y en
@@ -133,7 +144,7 @@ las privadas llevan `noindex` y `robots.txt` las excluye.
 
 ## Despliegue y versiones
 
-Se publica como `.jar` con MySQL 8 detrás de HTTPS. Variables, base de datos,
+Se publica como `.jar` o imagen Docker con MySQL 8 detrás de HTTPS. Variables, base de datos,
 copias de seguridad y vuelta atrás en [DESPLIEGUE.md](docs/DESPLIEGUE.md).
 Cada versión es un tag `vX.Y.Z`: al subirlo se publica el release con sus
 notas, y los cambios quedan en el [CHANGELOG](CHANGELOG.md).
@@ -143,7 +154,7 @@ notas, y los cambios quedan en el [CHANGELOG](CHANGELOG.md).
 | Documento | Contenido |
 | --- | --- |
 | [Arquitectura](docs/ARQUITECTURA.md) | Piezas del sistema y cómo se conectan |
-| [Diagramas](docs/DIAGRAMAS.md) | Arquitectura, datos, sesión y permisos, capas de seguridad, importación, CI y despliegue |
+| [Diagramas](docs/DIAGRAMAS.md) | Arquitectura, datos, sesión y permisos, capas de seguridad, recuperación, términos, importación, CI y despliegue |
 | [Despliegue](docs/DESPLIEGUE.md) | Cómo montarlo desde cero, variables, copias y vuelta atrás |
 | [Seguridad](docs/SEGURIDAD_OWASP.md) | Estado de cada punto de seguridad |
 | [Legal](docs/LEGAL.md) | Privacidad, datos personales y licencias |

@@ -91,6 +91,7 @@ public class PerfilController {
     public String eliminar(
             @AuthenticationPrincipal UsuarioAutenticado yo,
             @RequestParam(name = "password", required = false) String password,
+            @RequestParam(name = "volver", required = false) String volver,
             Authentication auth,
             HttpServletRequest request,
             HttpServletResponse response,
@@ -99,7 +100,8 @@ public class PerfilController {
             usuarios.eliminarCuenta(yo.getId(), password);
         } catch (ReglaNegocioException e) {
             flash.addFlashAttribute("msgError", "No se borró la cuenta: " + e.getMessage());
-            return "redirect:/perfil";
+            // Desde la página de términos nuevos se vuelve allá (el perfil está bloqueado hasta aceptar).
+            return "terminos".equals(volver) ? "redirect:/terminos/aceptar" : "redirect:/perfil";
         }
         new SecurityContextLogoutHandler().logout(request, response, auth);
         return "redirect:/login?cuentaEliminada";

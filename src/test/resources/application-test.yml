@@ -7,3 +7,8 @@ spring:
     hibernate:
       # En pruebas se valida que las entidades coincidan con las migraciones.
       ddl-auto: validate
+app:
+  # Todas las pruebas llegan desde 127.0.0.1: el límite real se prueba aparte.
+  limites:
+    registro: 1000
+    recuperacion: 1000

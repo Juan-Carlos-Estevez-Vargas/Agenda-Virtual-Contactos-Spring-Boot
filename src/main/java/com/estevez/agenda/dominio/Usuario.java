@@ -55,10 +55,10 @@ public class Usuario {
     @Column(nullable = false, length = 100)
     private String password;
 
-    @Column(name = "terminos_version", nullable = false, length = 20, updatable = false)
+    @Column(name = "terminos_version", nullable = false, length = 20)
     private String terminosVersion;
 
-    @Column(name = "terminos_aceptados_en", nullable = false, updatable = false)
+    @Column(name = "terminos_aceptados_en", nullable = false)
     private LocalDateTime terminosAceptadosEn;
 
     @ManyToMany(fetch = FetchType.EAGER)

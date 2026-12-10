@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{layout/base :: head('Términos actualizados', false)}"></head>
+
+<body>
+  <a th:replace="~{layout/base :: saltar}"></a>
+  <header th:replace="~{layout/base :: navbar}"></header>
+
+  <main id="contenido" class="container">
+    <div th:replace="~{layout/base :: mensajes}"></div>
+
+    <div class="row">
+      <div class="col s12 m8 offset-m2 l6 offset-l3">
+        <h1 class="center-align">Términos actualizados</h1>
+        <p>Publicamos una versión nueva (<span th:text="${version}">2026-12-10</span>). Léela y acéptala para seguir
+          usando tu agenda.</p>
+        <ul class="browser-default">
+          <li><a th:href="@{/privacidad}" target="_blank">Política de privacidad</a></li>
+          <li><a th:href="@{/terminos}" target="_blank">Términos de uso</a></li>
+        </ul>
+        <div class="card-panel red lighten-4 red-text text-darken-4" th:if="${error}" th:text="${error}" role="alert"></div>
+        <form th:action="@{/terminos/aceptar}" method="post">
+          <p>
+            <label>
+              <input type="checkbox" name="acepta" value="true" />
+              <span>Leí y acepto la política de privacidad y los términos de uso.</span>
+            </label>
+          </p>
+          <div class="center-align mt-2">
+            <button class="btn indigo" type="submit">Aceptar y seguir</button>
+          </div>
+        </form>
+        <div class="card-panel peligro-zona mt-2">
+          <h2 class="h5">¿No estás de acuerdo?</h2>
+          <p>Puedes <a th:href="@{/contactos/exportar.csv}">descargar tus contactos en CSV</a> o
+            <a th:href="@{/contactos/exportar.vcf}">en vCard</a> y luego borrar tu cuenta.</p>
+          <form th:action="@{/perfil/eliminar}" method="post"
+            data-confirmar="¿Seguro que quieres borrar tu cuenta y todos tus contactos?">
+            <input type="hidden" name="volver" value="terminos" />
+            <div class="input-field">
+              <input id="password-eliminar" name="password" type="password" autocomplete="current-password" required />
+              <label for="password-eliminar">Escribe tu contraseña para confirmar</label>
+            </div>
+            <button type="submit" class="btn red darken-2">Eliminar mi cuenta</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer th:replace="~{layout/base :: footer}"></footer>
+  <th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+
+</html>

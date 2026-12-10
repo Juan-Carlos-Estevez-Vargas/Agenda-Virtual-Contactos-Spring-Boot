@@ -14,7 +14,7 @@ deja la protección CSRF en manos de Spring Security. Diagrama en
 | `repositorio` | Interfaces de Spring Data JPA | Toda consulta de datos personales recibe el id del dueño |
 | `servicio` | Reglas: registro, perfil, contactos, grupos, importación y exportación | Cada método recibe el id del usuario de la sesión |
 | `formulario` | DTO de los formularios, con Bean Validation | Nunca se enlaza una entidad a un formulario |
-| `seguridad` | Configuración de Spring Security, usuario en sesión, bloqueo de login | Las rutas privadas piden sesión por defecto |
+| `seguridad` | Configuración de Spring Security, usuario en sesión, bloqueo de login, límite por IP y CAPTCHA | Las rutas privadas piden sesión por defecto |
 | `web` | Controladores y manejo de errores | Solo reciben, llaman al servicio y eligen la vista |
 
 Las plantillas están en `src/main/resources/templates`. Todas usan los
@@ -41,8 +41,14 @@ propios (`static/js/app.js`, `static/css/app.css` y `static/vendor/`).
 - **Fechas en la zona de la app.** Un `Clock` con `app.zona-horaria`
   (por defecto `America/Bogota`) da la fecha de hoy para los cumpleaños y
   las fechas de auditoría; las pruebas pueden fijarlo.
-- **Bloqueo de login en memoria.** Sirve para una sola instancia. Con varias
-  réplicas hay que moverlo a Redis o a la base.
+- **Bloqueo de login y límites en memoria.** Sirven para una sola instancia.
+  Con varias réplicas hay que moverlos a Redis o a la base.
+- **Funciones que se encienden con variables.** El CAPTCHA (Turnstile) y la
+  recuperación por correo solo se activan si están sus variables; sin ellas
+  la app funciona igual, sin servicios externos.
+- **Términos con versión.** Un interceptor (`InterceptorTerminos`) lleva a
+  `/terminos/aceptar` a quien aceptó una versión anterior; la versión
+  aceptada se recuerda en la sesión para no consultar la base en cada página.
 
 ## Límites
 
@@ -52,4 +58,6 @@ propios (`static/js/app.js`, `static/css/app.css` y `static/vendor/`).
 | Grupos por cuenta | 50 | `GrupoService.MAX_GRUPOS` |
 | Archivo de importación | 1 MB y 1.000 filas | `application.yml`, `ImportacionService.MAX_FILAS` |
 | Intentos de login | 5 por usuario e IP, 20 por IP, bloqueo de 15 min | `app.login.*` |
+| Registros y recuperaciones | 5 por IP cada hora | `app.limites.*` |
+| Enlace de recuperación | 30 min, un solo uso | `RecuperacionService.VIGENCIA` |
 | Sesión | 30 min sin actividad | `server.servlet.session.timeout` |

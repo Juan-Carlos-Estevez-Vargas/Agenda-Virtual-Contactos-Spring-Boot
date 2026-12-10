@@ -22,6 +22,8 @@ y se publican en los
 - CSP estricta, HSTS y demás cabeceras; Materialize e iconos sin CDN.
 - Cookie de sesión `HttpOnly`, `SameSite` y `Secure`; errores sin trazas.
 - Configuración por variables de entorno.
+- Límite de 5 registros y 5 solicitudes de recuperación por IP cada hora.
+- CAPTCHA opcional con Cloudflare Turnstile en el registro y la recuperación.
 
 ### Novedades
 
@@ -30,7 +32,10 @@ y se publican en los
 - Exportar a CSV y vCard; importar CSV con validación por fila.
 - Cumpleaños de los próximos 30 días en el inicio.
 - Cambio de contraseña y borrado de cuenta con confirmación.
-- Política de privacidad y términos, con consentimiento guardado.
+- Política de privacidad y términos, con consentimiento guardado; si cambian
+  de versión, cada cuenta los acepta de nuevo antes de seguir.
+- Recuperar la contraseña por correo con un enlace de un solo uso (opcional).
+- `Dockerfile` y `compose.yaml` con MySQL 8.4 para probarla en local.
 - Diseño adaptable a celular y mejoras de accesibilidad.
 
 ### Correcciones
@@ -42,7 +47,8 @@ y se publican en los
 
 - Base de la plantilla de proyectos: CI con Java fijado, CodeQL, Scorecard,
   Dependabot, release por tag, licencia MIT, guías y plantillas.
-- 56 pruebas automáticas y cobertura mínima de 70 %.
+- 70 pruebas automáticas y cobertura mínima de 70 %.
+- Los PR de Dependabot se fusionan solos cuando su CI pasa (salvo versiones mayores).
 
 ## [1.0] - 2023
 

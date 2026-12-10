@@ -85,6 +85,7 @@
             </label>
           </p>
           <div class="error-campo" th:if="${#fields.hasErrors('aceptaTerminos')}" th:errors="*{aceptaTerminos}"></div>
+          <div th:replace="~{layout/base :: captcha}"></div>
           <div class="center-align mt-2">
             <a th:href="@{/}" class="btn-flat">Cancelar</a>
             <button class="btn indigo" type="submit">Crear cuenta</button>

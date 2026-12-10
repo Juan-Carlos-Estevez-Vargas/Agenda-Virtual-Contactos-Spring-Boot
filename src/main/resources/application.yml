@@ -23,6 +23,17 @@ spring:
   mvc:
     problemdetails:
       enabled: false
+  # Correo para recuperar la contraseña. Se activa al definir SPRING_MAIL_HOST
+  # (y SPRING_MAIL_PORT, SPRING_MAIL_USERNAME, SPRING_MAIL_PASSWORD) junto con
+  # CORREO_REMITENTE y URL_BASE. Sin servidor de correo, la opción no aparece.
+  mail:
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+      mail.smtp.starttls.required: true
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
+      mail.smtp.writetimeout: 5000
   web:
     locale: es_CO
     locale-resolver: fixed
@@ -54,12 +65,29 @@ management:
   endpoint:
     health:
       show-details: never
+  health:
+    # Una caída del correo no debe marcar la app como caída.
+    mail:
+      enabled: false
 
 app:
   zona-horaria: ${ZONA_HORARIA:America/Bogota}
+  # URL pública de la app, para los enlaces de los correos (nunca se toma de la solicitud).
+  url-base: ${URL_BASE:}
+  correo:
+    remitente: ${CORREO_REMITENTE:}
   login:
     max-intentos: 5
     bloqueo: 15m
+  # Registros y solicitudes de recuperación por IP en cada ventana.
+  limites:
+    registro: 5
+    recuperacion: 5
+    ventana: 1h
+  # CAPTCHA de Cloudflare Turnstile: se activa solo si están las dos claves.
+  turnstile:
+    site-key: ${TURNSTILE_SITE_KEY:}
+    secret-key: ${TURNSTILE_SECRET_KEY:}
   legal:
     # Cambia la versión cuando cambien la política de privacidad o los términos.
     version-terminos: "2026-12-10"
@@ -93,7 +121,8 @@ server:
   servlet:
     session:
       cookie:
-        secure: true
+        # Solo se apaga para probar el contenedor en local sin HTTPS.
+        secure: ${COOKIE_SEGURA:true}
 app:
   seguridad:
     forzar-https: ${FORZAR_HTTPS:true}

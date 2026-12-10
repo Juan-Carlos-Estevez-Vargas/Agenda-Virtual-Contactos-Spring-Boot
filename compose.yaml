@@ -1,0 +1,59 @@
+# App + MySQL 8.4 en local, igual que en producción.
+#   cp .env.example .env   (y llena DB_PASSWORD)
+#   docker compose up --build
+# Luego abre http://localhost:9090
+name: agendex
+
+services:
+  db:
+    image: mysql:8.4@sha256:32e5836cf9530d670b55a27114f647c7d6bca27efacb87b47f83b41e7362c378
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: agenda_virtual_contactos
+      MYSQL_USER: ${DB_USUARIO:-agenda}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en el archivo .env}
+      MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+    volumes:
+      - datos-mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    # Sin puerto publicado: solo la app llega a la base.
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_URL: jdbc:mysql://db:3306/agenda_virtual_contactos?serverTimezone=UTC
+      DB_USUARIO: ${DB_USUARIO:-agenda}
+      DB_PASSWORD: ${DB_PASSWORD}
+      ZONA_HORARIA: ${ZONA_HORARIA:-America/Bogota}
+      # En local no hay HTTPS. Detrás de un proxy con TLS, quita estas dos líneas.
+      FORZAR_HTTPS: "false"
+      COOKIE_SEGURA: "false"
+      # Opcionales: CAPTCHA y recuperación de contraseña (ver .env.example).
+      TURNSTILE_SITE_KEY: ${TURNSTILE_SITE_KEY:-}
+      TURNSTILE_SECRET_KEY: ${TURNSTILE_SECRET_KEY:-}
+      URL_BASE: ${URL_BASE:-}
+      CORREO_REMITENTE: ${CORREO_REMITENTE:-}
+      SPRING_MAIL_HOST: ${SPRING_MAIL_HOST:-}
+      SPRING_MAIL_PORT: ${SPRING_MAIL_PORT:-587}
+      SPRING_MAIL_USERNAME: ${SPRING_MAIL_USERNAME:-}
+      SPRING_MAIL_PASSWORD: ${SPRING_MAIL_PASSWORD:-}
+    ports:
+      # Solo en este equipo; para exponerla, ponla detrás de un proxy con HTTPS.
+      - "127.0.0.1:9090:9090"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  datos-mysql:

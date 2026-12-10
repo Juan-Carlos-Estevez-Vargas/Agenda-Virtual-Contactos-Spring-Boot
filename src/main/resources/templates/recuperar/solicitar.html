@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{layout/base :: head('Recuperar contraseña', false)}"></head>
+
+<body>
+  <a th:replace="~{layout/base :: saltar}"></a>
+  <header th:replace="~{layout/base :: navbar}"></header>
+
+  <main id="contenido" class="container">
+    <div th:replace="~{layout/base :: mensajes}"></div>
+
+    <div class="row">
+      <div class="col s12 m8 offset-m2 l6 offset-l3">
+        <h1 class="center-align">Recupera tu contraseña</h1>
+        <p>Escribe el correo de tu cuenta y te enviaremos un enlace para crear una contraseña nueva. El enlace
+          vence en 30 minutos.</p>
+        <div class="card-panel red lighten-4 red-text text-darken-4" th:if="${error}" th:text="${error}" role="alert"></div>
+        <form th:action="@{/recuperar}" method="post">
+          <div class="input-field">
+            <i class="material-icons prefix" aria-hidden="true">email</i>
+            <input id="email" name="email" type="email" th:value="${email}" autocomplete="email" maxlength="120"
+              required autofocus />
+            <label for="email">Correo electrónico</label>
+          </div>
+          <div th:replace="~{layout/base :: captcha}"></div>
+          <div class="center-align mt-2">
+            <a th:href="@{/login}" class="btn-flat">Volver</a>
+            <button class="btn indigo" type="submit">Enviar enlace</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer th:replace="~{layout/base :: footer}"></footer>
+  <th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+
+</html>

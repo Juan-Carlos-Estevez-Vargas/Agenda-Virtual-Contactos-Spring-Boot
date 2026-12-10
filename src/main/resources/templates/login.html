@@ -35,6 +35,8 @@
             <button class="btn indigo" type="submit">Entrar</button>
           </div>
         </form>
+        <p class="center-align" th:if="${recuperacionActiva}">
+          <a th:href="@{/recuperar}">¿Olvidaste tu contraseña?</a></p>
         <p class="center-align">¿No tienes cuenta? <a th:href="@{/registro}">Regístrate</a></p>
       </div>
     </div>

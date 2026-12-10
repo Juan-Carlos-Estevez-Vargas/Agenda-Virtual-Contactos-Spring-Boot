@@ -1,0 +1,7 @@
+# Solo entra al contexto lo que hace falta para compilar.
+*
+!.mvn/
+!mvnw
+!pom.xml
+!src/
+src/test/

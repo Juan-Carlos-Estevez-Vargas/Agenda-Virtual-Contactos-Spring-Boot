@@ -7,6 +7,8 @@ cambio en la app actualiza aquí el diagrama afectado o agrega uno nuevo.
 - [Modelo de datos](#modelo-de-datos)
 - [Inicio de sesión y permisos](#inicio-de-sesión-y-permisos)
 - [Capas de seguridad](#capas-de-seguridad)
+- [Recuperar la contraseña](#recuperar-la-contraseña)
+- [Aceptar términos nuevos](#aceptar-términos-nuevos)
 - [Importar contactos](#importar-contactos)
 - [Integración y despliegue](#integración-y-despliegue)
 - [Versiones y releases](#versiones-y-releases)
@@ -16,6 +18,7 @@ cambio en la app actualiza aquí el diagrama afectado o agrega uno nuevo.
 ```mermaid
 flowchart LR
   U["Navegador"] -- "HTTPS" --> P["Proxy / balanceador<br/>(TLS)"]
+  U -. "widget, solo si está activo" .-> TS["Cloudflare Turnstile"]
   P --> SEC["Spring Security<br/>sesión · CSRF · cabeceras · bloqueo de login"]
   subgraph APP["Aplicación Spring Boot 4.2 (.jar)"]
     SEC --> WEB["web<br/>controladores + Thymeleaf"]
@@ -27,6 +30,8 @@ flowchart LR
   REPO --> DB[("MySQL 8<br/>(H2 en dev y pruebas)")]
   FW["Flyway<br/>db/migration"] --> DB
   WEB --> EST["static/<br/>Materialize, iconos, app.js, app.css"]
+  SRV -. "valida el token del CAPTCHA" .-> TS
+  SRV -. "enlace de recuperación (SMTP)" .-> MAIL["Proveedor de correo<br/>(opcional)"]
 ```
 
 ## Modelo de datos
@@ -37,6 +42,7 @@ erDiagram
   USUARIOS ||--o{ GRUPOS : "es dueño de"
   GRUPOS |o--o{ CONTACTOS : agrupa
   USUARIOS }o--o{ ROLES : "usuario_roles"
+  USUARIOS ||--o{ TOKENS_RECUPERACION : "pide"
   USUARIOS {
     bigint id PK
     varchar username UK
@@ -49,6 +55,14 @@ erDiagram
     datetime terminos_aceptados_en
     datetime creado_en
     datetime actualizado_en
+  }
+  TOKENS_RECUPERACION {
+    bigint id PK
+    bigint usuario_id FK "ON DELETE CASCADE"
+    varchar token_hash UK "SHA-256, nunca el token"
+    datetime expira_en "30 min"
+    datetime usado_en "un solo uso"
+    datetime creado_en
   }
   ROLES {
     bigint id PK
@@ -111,11 +125,57 @@ flowchart TB
   A["1. Transporte<br/>HTTPS + HSTS · redirección a HTTPS en prod"] --> B
   B["2. Navegador<br/>CSP solo 'self' · X-Frame-Options DENY · Referrer-Policy · Permissions-Policy · nosniff"] --> C
   C["3. Sesión<br/>cookie HttpOnly/SameSite/Secure · 30 min · nuevo id al entrar · logout por POST"] --> D
-  D["4. Petición<br/>CSRF en cada POST · rutas privadas piden sesión · bloqueo tras 5 fallos"] --> E
+  D["4. Petición<br/>CSRF en cada POST · rutas privadas piden sesión · bloqueo tras 5 fallos de login · 5 registros o recuperaciones por IP y hora · CAPTCHA opcional"] --> E
   E["5. Entrada<br/>DTO validados (Bean Validation) · CSV de 1 MB y 1.000 filas · solo .csv UTF-8"] --> F
   F["6. Datos<br/>autorización por dueño en cada consulta · JPA con parámetros · LIKE escapado"] --> G
   G["7. Salida<br/>Thymeleaf escapa todo (th:text) · CSV sin fórmulas · errores sin trazas"] --> H
-  H["8. Repositorio y CI<br/>buscador de secretos · CodeQL · Dependabot · Scorecard · acciones fijadas por SHA"]
+  H["8. Repositorio y CI<br/>buscador de secretos · CodeQL · Dependabot · Scorecard · acciones e imágenes fijadas por SHA"] --> I
+  I["9. Contenedor<br/>usuario sin root · sistema de archivos de solo lectura · base sin puerto publicado"]
+```
+
+## Recuperar la contraseña
+
+Solo existe si hay servidor de correo, remitente y `URL_BASE`; si no, las
+rutas responden 404 y el enlace no aparece en el login.
+
+```mermaid
+sequenceDiagram
+  actor U as Persona
+  participant C as RecuperacionController
+  participant L as LimitadorSolicitudes
+  participant T as Turnstile (opcional)
+  participant S as RecuperacionService
+  participant DB as Base de datos
+  participant M as Correo
+  U->>C: POST /recuperar (correo)
+  C->>L: ¿menos de 5 en la última hora desde esta IP?
+  C->>T: valida el token del CAPTCHA
+  C->>S: solicitar(correo)
+  alt el correo tiene cuenta
+    S->>DB: borra los enlaces anteriores
+    S->>DB: guarda SHA-256 del token, vence en 30 min
+    S->>M: enlace URL_BASE/recuperar/{token}
+  end
+  C-->>U: el mismo mensaje exista o no la cuenta
+  U->>C: GET /recuperar/{token}
+  C->>S: ¿hash existe, sin usar y sin vencer?
+  U->>C: POST /recuperar/{token} (contraseña nueva)
+  S->>DB: bcrypt de la nueva y marca el token como usado
+  C-->>U: /login
+```
+
+## Aceptar términos nuevos
+
+```mermaid
+flowchart TD
+  A["Petición con sesión"] --> B{"¿La sesión ya tiene<br/>la versión vigente?"}
+  B -- "sí" --> OK["Sigue"]
+  B -- "no" --> C{"¿terminos_version de la cuenta<br/>= app.legal.version-terminos?"}
+  C -- "sí" --> G["Guarda la versión en la sesión"] --> OK
+  C -- "no" --> D["/terminos/aceptar"]
+  D --> E{"¿Marca la casilla?"}
+  E -- "sí" --> F["Guarda versión y fecha"] --> OK
+  E -- "no" --> H["Puede leer los textos, exportar<br/>sus contactos, borrar la cuenta o salir"]
 ```
 
 ## Importar contactos
@@ -144,15 +204,17 @@ flowchart TD
 ```mermaid
 flowchart LR
   B["Rama"] --> PR["Pull request"]
-  PR --> CI["CI: secretos · enlaces · pruebas de scripts<br/>Java 21: formato · -Werror · 56 pruebas · JaCoCo ≥ 70 % · jar"]
+  PR --> CI["CI: secretos · enlaces · pruebas de scripts<br/>Java 21: formato · -Werror · 70 pruebas · JaCoCo ≥ 70 % · jar"]
   PR --> CQ["CodeQL<br/>java-kotlin + actions"]
   CI -- "verde" --> M["Squash merge"]
   CQ -- "sin alertas" --> M
   M --> T["Tag vX.Y.Z"]
   T --> R["Release con notas<br/>(release.yml)"]
-  R --> D["Despliegue del .jar<br/>(DESPLIEGUE.md)"]
+  R --> D["Despliegue del .jar o de la imagen Docker<br/>(DESPLIEGUE.md)"]
   M --> SC["Scorecard"]
-  DB["Dependabot<br/>maven + actions"] -. "PR de dependencias" .-> PR
+  DB["Dependabot<br/>maven + actions + docker + compose"] -. "PR de dependencias" .-> PR
+  CI -- "verde, de Dependabot<br/>y no es versión mayor" --> AM["dependabot-auto-merge.yml"]
+  AM --> M
 ```
 
 ## Versiones y releases
