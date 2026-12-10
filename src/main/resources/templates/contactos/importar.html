@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{layout/base :: head('Importar contactos', false)}"></head>
+
+<body>
+  <a th:replace="~{layout/base :: saltar}"></a>
+  <header th:replace="~{layout/base :: navbar}"></header>
+
+  <main id="contenido" class="container">
+    <div th:replace="~{layout/base :: mensajes}"></div>
+
+    <h1>Importar contactos</h1>
+    <p>Sube un archivo <strong>CSV en UTF-8</strong> de hasta 1 MB y 1.000 filas. La primera fila lleva los títulos de las
+      columnas; solo <code>nombre</code> es obligatoria. Puedes usar como modelo el archivo que descargas con
+      <a th:href="@{/contactos/exportar.csv}">Exportar CSV</a>.</p>
+    <p class="ayuda">Columnas: <code>nombre, telefono, email, fecha_nacimiento (AAAA-MM-DD), direccion, notas, grupo, favorito (si/no)</code>.
+      Los grupos que no existan se crean.</p>
+    <form th:action="@{/contactos/importar}" method="post" enctype="multipart/form-data">
+      <div class="file-field input-field">
+        <div class="btn indigo">
+          <span>Elegir archivo</span>
+          <input type="file" id="archivo" name="archivo" accept=".csv,text/csv" required aria-label="Archivo CSV" />
+        </div>
+        <div class="file-path-wrapper">
+          <input class="file-path" type="text" placeholder="contactos.csv" aria-hidden="true" tabindex="-1" />
+        </div>
+      </div>
+      <button type="submit" class="btn indigo"><i class="material-icons left" aria-hidden="true">upload</i>Importar</button>
+      <a th:href="@{/contactos}" class="btn-flat">Volver</a>
+    </form>
+
+    <section th:if="${resultado}" class="mt-2" role="status">
+      <h2 class="h5">Resultado</h2>
+      <p><strong th:text="${resultado.importados}">0</strong> contactos importados,
+        <strong th:text="${resultado.conError}">0</strong> filas con error.</p>
+      <ul class="collection" th:unless="${resultado.errores.isEmpty()}">
+        <li class="collection-item red-text text-darken-3" th:each="e : ${resultado.errores}" th:text="${e}">Línea 2</li>
+      </ul>
+      <a th:href="@{/contactos}" class="btn indigo">Ver contactos</a>
+    </section>
+  </main>
+
+  <footer th:replace="~{layout/base :: footer}"></footer>
+  <th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+
+</html>

@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /$
+Allow: /acerca
+Allow: /privacidad
+Allow: /terminos
+Disallow: /

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{layout/base :: head('Perfil', false)}"></head>
+
+<body>
+  <a th:replace="~{layout/base :: saltar}"></a>
+  <header th:replace="~{layout/base :: navbar}"></header>
+
+  <main id="contenido" class="container">
+    <div th:replace="~{layout/base :: mensajes}"></div>
+
+    <div class="encabezado">
+      <h1>Tu perfil</h1>
+    </div>
+    <p>Usuario: <strong th:text="${usuario.username}">ana</strong> · cuenta creada el
+      <span th:text="${#temporals.format(usuario.creadoEn, 'd/MM/yyyy')}">1/01/2026</span></p>
+
+    <div class="row">
+      <section class="col s12 l6">
+        <div class="card-panel">
+          <h2 class="h5">Datos personales</h2>
+          <form th:action="@{/perfil}" th:object="${perfil}" method="post" novalidate>
+          <div class="input-field">
+            <input id="nombre" type="text" th:field="*{nombre}" autocomplete="given-name" maxlength="50" required
+              th:attrappend="aria-invalid=${#fields.hasErrors('nombre')} ? 'true' : null" />
+            <label for="nombre">Nombre</label>
+            <div class="error-campo" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></div>
+          </div>
+
+          <div class="input-field">
+            <input id="apellido" type="text" th:field="*{apellido}" autocomplete="family-name" maxlength="50" required
+              th:attrappend="aria-invalid=${#fields.hasErrors('apellido')} ? 'true' : null" />
+            <label for="apellido">Apellido</label>
+            <div class="error-campo" th:if="${#fields.hasErrors('apellido')}" th:errors="*{apellido}"></div>
+          </div>
+
+          <div class="input-field">
+            <input id="email" type="email" th:field="*{email}" autocomplete="email" maxlength="120" required
+              th:attrappend="aria-invalid=${#fields.hasErrors('email')} ? 'true' : null" />
+            <label for="email">Correo electrónico</label>
+            <div class="error-campo" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+          </div>
+
+          <div class="input-field">
+            <input id="telefono" type="tel" th:field="*{telefono}" autocomplete="tel" maxlength="20"
+              th:attrappend="aria-invalid=${#fields.hasErrors('telefono')} ? 'true' : null" />
+            <label for="telefono">Teléfono</label>
+            <div class="error-campo" th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}"></div>
+          </div>
+
+            <button type="submit" class="btn indigo">Guardar cambios</button>
+          </form>
+        </div>
+      </section>
+      <section class="col s12 l6">
+        <div class="card-panel">
+          <h2 class="h5">Cambiar contraseña</h2>
+          <form th:action="@{/perfil/password}" th:object="${cambio}" method="post" novalidate>
+            <div class="card-panel red lighten-4" th:if="${#fields.hasGlobalErrors()}" role="alert">
+              <p class="sin-margen" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></p>
+            </div>
+          <div class="input-field">
+            <input id="actual" type="password" th:field="*{actual}" autocomplete="current-password" required
+              th:attrappend="aria-invalid=${#fields.hasErrors('actual')} ? 'true' : null" />
+            <label for="actual">Contraseña actual</label>
+            <div class="error-campo" th:if="${#fields.hasErrors('actual')}" th:errors="*{actual}"></div>
+          </div>
+
+          <div class="input-field">
+            <input id="nueva" type="password" th:field="*{nueva}" autocomplete="new-password" minlength="8" maxlength="72" required
+              th:attrappend="aria-invalid=${#fields.hasErrors('nueva')} ? 'true' : null" />
+            <label for="nueva">Contraseña nueva</label>
+            <span class="helper-text">Mínimo 8 caracteres.</span>
+            <div class="error-campo" th:if="${#fields.hasErrors('nueva')}" th:errors="*{nueva}"></div>
+          </div>
+
+          <div class="input-field">
+            <input id="confirmar" type="password" th:field="*{confirmar}" autocomplete="new-password" required
+              th:attrappend="aria-invalid=${#fields.hasErrors('confirmar')} ? 'true' : null" />
+            <label for="confirmar">Repite la contraseña nueva</label>
+            <div class="error-campo" th:if="${#fields.hasErrors('confirmar')}" th:errors="*{confirmar}"></div>
+          </div>
+
+            <button type="submit" class="btn indigo">Cambiar contraseña</button>
+          </form>
+        </div>
+        <div class="card-panel">
+          <h2 class="h5">Tus datos</h2>
+          <p>Descarga todos tus contactos cuando quieras.</p>
+          <a th:href="@{/contactos/exportar.csv}" class="btn-flat">Exportar CSV</a>
+          <a th:href="@{/contactos/exportar.vcf}" class="btn-flat">Exportar vCard</a>
+        </div>
+        <div class="card-panel peligro-zona">
+          <h2 class="h5 red-text text-darken-2">Eliminar cuenta</h2>
+          <p>Se borran tu cuenta, tus contactos y tus grupos. No se puede deshacer.</p>
+          <form th:action="@{/perfil/eliminar}" method="post"
+            data-confirmar="¿Seguro que quieres borrar tu cuenta y todos tus contactos?">
+            <div class="input-field">
+              <input id="password-eliminar" name="password" type="password" autocomplete="current-password" required />
+              <label for="password-eliminar">Escribe tu contraseña para confirmar</label>
+            </div>
+            <button type="submit" class="btn red darken-2">Eliminar mi cuenta</button>
+          </form>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer th:replace="~{layout/base :: footer}"></footer>
+  <th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+
+</html>

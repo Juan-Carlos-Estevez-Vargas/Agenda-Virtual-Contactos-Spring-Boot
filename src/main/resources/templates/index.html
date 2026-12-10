@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{layout/base :: head('Tu agenda de contactos', true)}"></head>
+
+<body>
+  <a th:replace="~{layout/base :: saltar}"></a>
+  <header th:replace="~{layout/base :: navbar}"></header>
+
+  <main id="contenido" class="container">
+    <div th:replace="~{layout/base :: mensajes}"></div>
+
+    <section class="row hero">
+      <div class="col s12 m7">
+        <h1 class="indigo-text text-darken-3">Tus contactos, ordenados y en privado</h1>
+        <p class="flow-text">Guarda teléfonos, correos y cumpleaños. Organízalos en tus propios grupos, búscalos
+          al instante y llévalos a tu celular en formato vCard.</p>
+        <div class="acciones">
+          <a th:href="@{/registro}" class="btn-large indigo">Crear cuenta gratis</a>
+          <a th:href="@{/login}" class="btn-large btn-flat">Ya tengo cuenta</a>
+        </div>
+      </div>
+      <div class="col s12 m5 center-align">
+        <img th:src="@{/images/contactos-home.png}" width="360" height="360"
+          alt="Ilustración de una libreta de contactos con varias personas" />
+      </div>
+    </section>
+    <section class="row">
+      <div class="col s12 m4">
+        <h2 class="h5"><i class="material-icons left indigo-text" aria-hidden="true">search</i>Búsqueda rápida</h2>
+        <p>Encuentra a cualquiera por nombre, teléfono o correo, y filtra por grupo o favoritos.</p>
+      </div>
+      <div class="col s12 m4">
+        <h2 class="h5"><i class="material-icons left indigo-text" aria-hidden="true">cake</i>Cumpleaños</h2>
+        <p>El inicio te muestra los cumpleaños de los próximos 30 días para que no se te pase ninguno.</p>
+      </div>
+      <div class="col s12 m4">
+        <h2 class="h5"><i class="material-icons left indigo-text" aria-hidden="true">lock</i>Privada y segura</h2>
+        <p>Solo tú ves tus contactos. Puedes exportarlos o borrar tu cuenta cuando quieras.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer th:replace="~{layout/base :: footer}"></footer>
+  <th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+
+</html>

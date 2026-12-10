@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{layout/base :: head('Términos de uso', true)}"></head>
+
+<body>
+  <a th:replace="~{layout/base :: saltar}"></a>
+  <header th:replace="~{layout/base :: navbar}"></header>
+
+  <main id="contenido" class="container">
+    <div th:replace="~{layout/base :: mensajes}"></div>
+
+    <article class="texto-legal">
+      <h1>Términos de uso</h1>
+      <p class="ayuda">Versión <span th:text="${@environment.getProperty('app.legal.version-terminos')}">2026-12-10</span>.</p>
+      <h2>El servicio</h2>
+      <p>AgendeX es una agenda personal gratuita que se ofrece tal cual, sin garantías. Es un proyecto de código abierto
+        con licencia MIT.</p>
+      <h2>Tu cuenta</h2>
+      <ul class="browser-default">
+        <li>Eres responsable de tu contraseña y de lo que hagas con tu cuenta.</li>
+        <li>No uses la agenda para guardar datos de personas sin su permiso, ni para enviar spam.</li>
+        <li>Hay límites de uso razonables (por ejemplo, 5.000 contactos y 50 grupos por cuenta).</li>
+      </ul>
+      <h2>Cierre de la cuenta</h2>
+      <p>Puedes borrar tu cuenta cuando quieras desde tu perfil. Podemos suspender cuentas que abusen del servicio.</p>
+      <h2>Cambios</h2>
+      <p>Si estos términos cambian, se publica una versión nueva con su fecha en esta página.</p>
+    </article>
+  </main>
+
+  <footer th:replace="~{layout/base :: footer}"></footer>
+  <th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+
+</html>
