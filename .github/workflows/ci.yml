@@ -6,8 +6,8 @@
 #   4. Compila con Java 21 (la misma versión del pom.xml), revisa el formato,
 #      pasa el linter (SpotBugs), corre las pruebas con cobertura mínima
 #      (JaCoCo) y arma el .jar.
-#   5. En cada PR, falla si agrega o cambia una dependencia con una
-#      vulnerabilidad alta o crítica conocida (API de dependency review).
+#   5. Audita las dependencias que llegan al .jar contra la base de avisos de
+#      GitHub y falla con cualquier aviso alto o crítico.
 name: CI
 
 on:
@@ -50,31 +50,10 @@ jobs:
         run: ./mvnw -B -ntp verify
       - name: Sin secretos en el .jar
         run: node scripts/check-secrets.mjs target/classes
-
-  dependencias:
-    # Revisa solo lo que cambia el PR; lo que ya está en master lo vigilan las
-    # alertas de Dependabot. Sin acciones de terceros: usa la API de GitHub.
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Sin dependencias nuevas con vulnerabilidades altas o críticas
+      - name: Auditoría de dependencias (falla con severidad alta o crítica)
         env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          BASE: ${{ github.event.pull_request.base.sha }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
-          set -euo pipefail
-          gh api "repos/$REPO/dependency-graph/compare/$BASE...$HEAD" > cambios.json
-          jq -r '.[] | select(.change_type == "added") | .vulnerabilities[]? as $v
-                 | "\($v.severity)\t\(.name)@\(.version)\t\($v.advisory_ghsa_id)\t\($v.advisory_summary)"' cambios.json > vulnerables.tsv
-          if [ -s vulnerables.tsv ]; then
-            echo "Vulnerabilidades en dependencias que agrega este PR:"
-            cat vulnerables.tsv
-          fi
-          if grep -qE '^(high|critical)\b' vulnerables.tsv; then
-            echo "::error::El PR agrega dependencias con vulnerabilidades altas o críticas."
-            exit 1
-          fi
-          echo "Sin vulnerabilidades altas o críticas en las dependencias nuevas."
+          ./mvnw -B -ntp -q dependency:list -DincludeScope=runtime -DoutputFile=target/dependencias.txt
+          node scripts/auditar-dependencias.mjs target/dependencias.txt
+

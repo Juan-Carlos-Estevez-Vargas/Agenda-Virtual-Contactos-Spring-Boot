@@ -51,8 +51,8 @@ y se publican en los
 - Base de la plantilla de proyectos: CI con Java fijado, CodeQL, Scorecard,
   Dependabot, release por tag, licencia MIT, guías y plantillas.
 - 80 pruebas automáticas (una contra MySQL real con Testcontainers) y cobertura mínima de 70 %.
-- SpotBugs con Find Security Bugs como linter; cada PR falla si agrega una
-  dependencia con una vulnerabilidad alta o crítica.
+- SpotBugs con Find Security Bugs como linter; el CI audita las dependencias
+  y falla con un aviso de seguridad alto o crítico.
 - Los PR de Dependabot se fusionan solos cuando su CI pasa y son menores o de
   parche (antes entraba un salto de imagen Docker sin ese dato: Java 21 -> 24,
   ya revertido).

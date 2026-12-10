@@ -105,6 +105,7 @@ perfil `prod` (paso a paso en [DESPLIEGUE.md](docs/DESPLIEGUE.md)).
 | `docker compose up --build` | App + MySQL 8.4 en local |
 | `node scripts/check-secrets.mjs --history` | Busca claves en los archivos y en el historial |
 | `node scripts/check-links.mjs` | Revisa los enlaces internos de la documentación |
+| `node scripts/auditar-dependencias.mjs target/dependencias.txt` | Busca avisos de seguridad altos o críticos en las dependencias (ver `ci.yml`) |
 
 ## Arquitectura
 

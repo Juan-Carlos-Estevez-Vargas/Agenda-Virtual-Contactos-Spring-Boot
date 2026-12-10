@@ -28,7 +28,7 @@ Estado de cada punto del plan general para la versión 2. Leyenda: ✅ cumplido 
 | Forzar HTTPS | ✅ | HSTS de un año y redirección a HTTPS en `prod` (`FORZAR_HTTPS`) | — |
 | Cabeceras de seguridad | ✅ | CSP solo `'self'`, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy` | `SeguridadTest.cabecerasDeSeguridad` |
 | Auditoría de acciones de administración | ➖ | No hay pantallas de administración | — |
-| Escanear dependencias | ✅ | Spring Boot 4.2 al día; cada PR falla si agrega una dependencia con vulnerabilidad alta o crítica; Dependabot semanal para Maven y Docker y mensual para acciones. Sus PR se fusionan solos (squash) cuando el CI pasa y Dependabot los marca como menores o de parche | `dependabot.yml`, `dependabot-auto-merge.yml` |
+| Escanear dependencias | ✅ | Spring Boot 4.2 al día; el CI audita las dependencias del .jar contra la base de avisos de GitHub y falla con un aviso alto o crítico (`scripts/auditar-dependencias.mjs`); Dependabot semanal para Maven y Docker y mensual para acciones. Sus PR se fusionan solos (squash) cuando el CI pasa y Dependabot los marca como menores o de parche | `dependabot.yml`, `dependabot-auto-merge.yml` |
 | Linter de seguridad | ✅ | SpotBugs + Find Security Bugs en `verify`; cada excepción está justificada en `spotbugs-excluir.xml` | `ci.yml` |
 | Pruebas contra la base real | ✅ | Testcontainers con la imagen de MySQL de `compose.yaml`: migraciones, validación del esquema, `LIKE` escapado y borrado en cascada | `MySqlRealTest` |
 | Análisis de código | ✅ | CodeQL `java-kotlin` y `actions` en cada PR y cada lunes | `codeql.yml` |

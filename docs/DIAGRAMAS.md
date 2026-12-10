@@ -244,7 +244,7 @@ sequenceDiagram
 ```mermaid
 flowchart LR
   B["Rama"] --> PR["Pull request"]
-  PR --> CI["CI: secretos · enlaces · pruebas de scripts<br/>Java 21: formato · -Werror · SpotBugs · 80 pruebas (H2 + MySQL real) · JaCoCo ≥ 70 % · jar<br/>PR: sin dependencias nuevas vulnerables"]
+  PR --> CI["CI: secretos · enlaces · pruebas de scripts<br/>Java 21: formato · -Werror · SpotBugs · 80 pruebas (H2 + MySQL real) · JaCoCo ≥ 70 % · jar<br/>auditoría de dependencias (avisos de GitHub, falla con alta o crítica)"]
   PR --> CQ["CodeQL<br/>java-kotlin + actions"]
   CI -- "verde" --> M["Squash merge"]
   CQ -- "sin alertas" --> M
