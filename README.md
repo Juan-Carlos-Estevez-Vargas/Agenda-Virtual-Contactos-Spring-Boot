@@ -76,7 +76,7 @@ Más pantallas en [`docs/capturas/`](docs/capturas/).
 | Pruebas | JUnit 5, MockMvc, Spring Security Test, Testcontainers (MySQL real), JaCoCo (mínimo 70 %) |
 | Calidad | Spotless (palantir-java-format), `-Xlint -Werror`, SpotBugs + Find Security Bugs, CodeQL, Dependabot con fusión automática si el CI pasa |
 | Seguridad opcional | Cloudflare Turnstile (CAPTCHA) y correo SMTP para recuperar la contraseña |
-| Publicación | `.jar` ejecutable o imagen Docker; release automático al subir un tag `vX.Y.Z` |
+| Publicación | `.jar` ejecutable o imagen Docker; release automático en cada despliegue, con la versión calculada desde los commits |
 
 ## Inicio rápido
 
@@ -150,8 +150,10 @@ las privadas llevan `noindex` y `robots.txt` las excluye.
 
 Se publica como `.jar` o imagen Docker con MySQL 8 detrás de HTTPS. Variables, base de datos,
 copias de seguridad y vuelta atrás en [DESPLIEGUE.md](docs/DESPLIEGUE.md).
-Cada versión es un tag `vX.Y.Z`: al subirlo se publica el release con sus
-notas, y los cambios quedan en el [CHANGELOG](CHANGELOG.md).
+Cada fusión a `master` con el CI en verde se despliega y publica su release
+`vX.Y.Z` solo: la versión sale de los commits (`feat!` mayor, `feat` menor, lo
+demás parche) y el release trae las notas y el `.jar`. Resumen en el
+[CHANGELOG](CHANGELOG.md).
 
 ## Documentación
 

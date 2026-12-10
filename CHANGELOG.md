@@ -5,7 +5,7 @@ los commits ([Conventional Commits](https://www.conventionalcommits.org/es/))
 y se publican en los
 [releases](https://github.com/Juan-Carlos-Estevez-Vargas/Agenda-Virtual-Contactos-Spring-Boot/releases).
 
-## [2.0.0] - Sin publicar
+## [2.0.0] - 2026-12-10
 
 ### Cambios incompatibles
 
@@ -49,7 +49,9 @@ y se publican en los
 ### Proyecto
 
 - Base de la plantilla de proyectos: CI con Java fijado, CodeQL, Scorecard,
-  Dependabot, release por tag, licencia MIT, guías y plantillas.
+  Dependabot, licencia MIT, guías y plantillas.
+- Cada despliegue publica su release solo: la versión sale de los commits y el
+  release trae las notas agrupadas y el `.jar` que probó el CI.
 - 80 pruebas automáticas (una contra MySQL real con Testcontainers) y cobertura mínima de 70 %.
 - SpotBugs con Find Security Bugs como linter; el CI audita las dependencias
   y falla con un aviso de seguridad alto o crítico.

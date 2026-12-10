@@ -93,16 +93,23 @@ que Hibernate generaba en la 1. Para migrar datos reales:
 ## Versiones
 
 Se sigue [SemVer](https://semver.org/lang/es/) a partir de los commits
-(ver [CONTRIBUTING.md](../CONTRIBUTING.md#mensajes-de-commit)). Antes del tag
-se sube la versión en `pom.xml`. Después de cada despliegue:
+(ver [CONTRIBUTING.md](../CONTRIBUTING.md#mensajes-de-commit)). Cada despliegue
+publica su release solo: al fusionar un PR en `master` y pasar el CI, el flujo
+`release.yml` calcula la versión con `scripts/siguiente-version.mjs`, crea el
+tag `vX.Y.Z` y el release con las notas agrupadas y el `.jar` que probó el CI.
 
-```bash
-git tag v2.0.0
-git push origin v2.0.0
-```
+| Commits desde el último tag | Versión |
+| --- | --- |
+| Alguno con `!` o `BREAKING CHANGE:` | sube la mayor (3.0.0) |
+| Algún `feat` | sube la menor (2.1.0) |
+| Solo `fix`, `docs`, `chore`, dependencias… | sube el parche (2.0.1) |
 
-El flujo `release.yml` publica el release con las notas agrupadas; luego se
-pasa el resumen al [CHANGELOG](../CHANGELOG.md). Diagrama en
+No hace falta subir tags a mano ni tocar la versión en `pom.xml`: el tag
+manda. El primer release (v2.0.0) toma la versión del `pom.xml` y sus notas del
+CHANGELOG. Si algo falla, se puede relanzar desde **Actions → Release → Run
+workflow** sobre `master`; un commit que ya tiene tag no se publica dos veces.
+
+El resumen de cada versión mayor se pasa luego al [CHANGELOG](../CHANGELOG.md). Diagrama en
 [DIAGRAMAS.md](DIAGRAMAS.md#versiones-y-releases).
 
 ## Volver a la versión anterior
