@@ -213,6 +213,8 @@ flowchart LR
   R --> D["Despliegue del .jar o de la imagen Docker<br/>(DESPLIEGUE.md)"]
   M --> SC["Scorecard"]
   DB["Dependabot<br/>maven + actions + docker + compose"] -. "PR de dependencias" .-> PR
+  CI -- "verde, de Dependabot<br/>y no es versión mayor" --> AM["dependabot-auto-merge.yml"]
+  AM --> M
 ```
 
 ## Versiones y releases

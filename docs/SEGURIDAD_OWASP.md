@@ -28,7 +28,7 @@ Estado de cada punto del plan general para la versión 2. Leyenda: ✅ cumplido 
 | Forzar HTTPS | ✅ | HSTS de un año y redirección a HTTPS en `prod` (`FORZAR_HTTPS`) | — |
 | Cabeceras de seguridad | ✅ | CSP solo `'self'`, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `Permissions-Policy` | `SeguridadTest.cabecerasDeSeguridad` |
 | Auditoría de acciones de administración | ➖ | No hay pantallas de administración | — |
-| Escanear dependencias | ✅ | Spring Boot 4.2 al día; Dependabot semanal para Maven y mensual para acciones | `dependabot.yml` |
+| Escanear dependencias | ✅ | Spring Boot 4.2 al día; Dependabot semanal para Maven y Docker y mensual para acciones. Sus PR se fusionan solos (squash) cuando el CI de ese PR pasa, salvo los saltos de versión mayor | `dependabot.yml`, `dependabot-auto-merge.yml` |
 | Análisis de código | ✅ | CodeQL `java-kotlin` y `actions` en cada PR y cada lunes | `codeql.yml` |
 | Puntaje de prácticas del repo | ✅ | OpenSSF Scorecard | `scorecard.yml` |
 | Mínimo privilegio en CI | ✅ | `permissions: contents: read` por defecto; escritura solo en el job que la necesita | `.github/workflows/` |

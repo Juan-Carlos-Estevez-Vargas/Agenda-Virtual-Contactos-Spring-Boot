@@ -48,6 +48,7 @@ y se publican en los
 - Base de la plantilla de proyectos: CI con Java fijado, CodeQL, Scorecard,
   Dependabot, release por tag, licencia MIT, guías y plantillas.
 - 70 pruebas automáticas y cobertura mínima de 70 %.
+- Los PR de Dependabot se fusionan solos cuando su CI pasa (salvo versiones mayores).
 
 ## [1.0] - 2023
 

@@ -73,7 +73,7 @@ Más pantallas en [`docs/capturas/`](docs/capturas/).
 | Backend | Java 21, Spring Boot 4.2, Spring MVC, Spring Security 7, Spring Data JPA (Hibernate 7) |
 | Base de datos | MySQL 8 en producción, H2 en desarrollo y pruebas; migraciones con Flyway |
 | Pruebas | JUnit 5, MockMvc, Spring Security Test, JaCoCo (mínimo 70 %) |
-| Calidad | Spotless (palantir-java-format), `-Xlint -Werror`, CodeQL, Dependabot |
+| Calidad | Spotless (palantir-java-format), `-Xlint -Werror`, CodeQL, Dependabot con fusión automática si el CI pasa |
 | Seguridad opcional | Cloudflare Turnstile (CAPTCHA) y correo SMTP para recuperar la contraseña |
 | Publicación | `.jar` ejecutable o imagen Docker; release automático al subir un tag `vX.Y.Z` |
 
