@@ -30,6 +30,7 @@ import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
@@ -75,6 +76,12 @@ class RecuperacionTest extends PruebaIntegracion {
     void elLoginMuestraElEnlaceYElFlujoCompletoCambiaLaContrasena() throws Exception {
         mvc.perform(get("/login")).andExpect(content().string(Matchers.containsString("¿Olvidaste tu contraseña?")));
         Usuario u = nuevoUsuario();
+        // Una sesión abierta antes (por ejemplo, de quien robó la contraseña).
+        MockHttpSession abierta =
+                (MockHttpSession) mvc.perform(formLogin().user(u.getUsername()).password(CLAVE))
+                        .andReturn()
+                        .getRequest()
+                        .getSession(false);
         String token = pedirEnlace(u);
 
         mvc.perform(get("/recuperar/" + token)).andExpect(view().name("recuperar/restablecer"));
@@ -91,6 +98,7 @@ class RecuperacionTest extends PruebaIntegracion {
 
         mvc.perform(formLogin().user(u.getUsername()).password("otra-clave-123"))
                 .andExpect(authenticated());
+        mvc.perform(get("/inicio").session(abierta)).andExpect(redirectedUrl("/login?sesionCerrada"));
         // El enlace sirve una sola vez.
         mvc.perform(get("/recuperar/" + token)).andExpect(view().name("recuperar/invalido"));
         mvc.perform(post("/recuperar/" + token)

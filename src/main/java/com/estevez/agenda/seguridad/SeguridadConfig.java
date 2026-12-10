@@ -6,11 +6,14 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.core.session.SessionRegistry;
+import org.springframework.security.core.session.SessionRegistryImpl;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
+import org.springframework.security.web.session.HttpSessionEventPublisher;
 
 /**
  * Reglas de seguridad de la aplicación:
@@ -22,6 +25,7 @@ import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWrite
  *   <li>Cabeceras: CSP sin scripts externos ni en línea, HSTS, sin iframes,
  *       {@code Referrer-Policy} y {@code Permissions-Policy}.
  *   <li>Bloqueo temporal tras varios intentos fallidos de inicio de sesión.
+ *   <li>Registro de sesiones: al cambiar la contraseña se cierran las demás.
  *   <li>CAPTCHA opcional (Cloudflare Turnstile): solo amplía la CSP si está activo.
  * </ul>
  */
@@ -59,11 +63,24 @@ public class SeguridadConfig {
         return PasswordEncoderFactories.createDelegatingPasswordEncoder();
     }
 
+    /** Sesiones abiertas por cuenta, para poder cerrarlas todas. */
+    @Bean
+    SessionRegistry registroDeSesiones() {
+        return new SessionRegistryImpl();
+    }
+
+    /** Avisa al registro cuando una sesión vence o se cierra, para no acumularlas. */
+    @Bean
+    HttpSessionEventPublisher publicadorDeSesiones() {
+        return new HttpSessionEventPublisher();
+    }
+
     @Bean
     SecurityFilterChain cadenaDeFiltros(
             HttpSecurity http,
             IntentosLoginService intentos,
             VerificadorCaptcha captcha,
+            SessionRegistry registroDeSesiones,
             @Value("${app.seguridad.forzar-https:false}") boolean forzarHttps)
             throws Exception {
         http.authorizeHttpRequests(auth -> auth.requestMatchers(
@@ -96,7 +113,11 @@ public class SeguridadConfig {
                         .logoutSuccessUrl("/login?salida")
                         .invalidateHttpSession(true)
                         .deleteCookies("AGENDA_SESION"))
-                .sessionManagement(sesion -> sesion.sessionFixation(f -> f.changeSessionId()))
+                .sessionManagement(sesion -> sesion.sessionFixation(f -> f.changeSessionId())
+                        // Sin límite de sesiones, pero registradas para poder cerrarlas.
+                        .maximumSessions(-1)
+                        .sessionRegistry(registroDeSesiones)
+                        .expiredUrl("/login?sesionCerrada"))
                 .headers(h -> h.contentSecurityPolicy(csp -> csp.policyDirectives(csp(captcha.activo())))
                         .frameOptions(f -> f.deny())
                         .referrerPolicy(r -> r.policy(ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))

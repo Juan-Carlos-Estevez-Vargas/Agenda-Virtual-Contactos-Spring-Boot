@@ -91,6 +91,14 @@
           <a th:href="@{/contactos/exportar.csv}" class="btn-flat">Exportar CSV</a>
           <a th:href="@{/contactos/exportar.vcf}" class="btn-flat">Exportar vCard</a>
         </div>
+        <div class="card-panel">
+          <h2 class="h5">Sesiones abiertas</h2>
+          <p>Tienes <strong th:text="${sesionesAbiertas}">1</strong> sesión(es) abierta(s), contando esta. Si usaste la
+            agenda en un equipo ajeno o perdiste un dispositivo, ciérralas.</p>
+          <form th:action="@{/perfil/sesiones/cerrar}" method="post">
+            <button type="submit" class="btn-flat">Cerrar sesión en los demás dispositivos</button>
+          </form>
+        </div>
         <div class="card-panel peligro-zona">
           <h2 class="h5 red-text text-darken-2">Eliminar cuenta</h2>
           <p>Se borran tu cuenta, tus contactos y tus grupos. No se puede deshacer.</p>

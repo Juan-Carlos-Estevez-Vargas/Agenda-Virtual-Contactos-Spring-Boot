@@ -57,6 +57,17 @@ public final class UsuarioAutenticado implements UserDetails, CredentialsContain
         return roles;
     }
 
+    /** Dos sesiones son de la misma persona si el id coincide (lo usa el registro de sesiones). */
+    @Override
+    public boolean equals(Object otro) {
+        return otro instanceof UsuarioAutenticado u && id != null && id.equals(u.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return id == null ? 0 : id.hashCode();
+    }
+
     /** Spring la llama después del login: el hash no se queda en la sesión. */
     @Override
     public void eraseCredentials() {

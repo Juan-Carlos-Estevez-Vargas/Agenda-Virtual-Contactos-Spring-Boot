@@ -4,6 +4,7 @@ import com.estevez.agenda.dominio.ReglaNegocioException;
 import com.estevez.agenda.dominio.Usuario;
 import com.estevez.agenda.formulario.CambioPasswordForm;
 import com.estevez.agenda.formulario.PerfilForm;
+import com.estevez.agenda.seguridad.SesionesActivas;
 import com.estevez.agenda.seguridad.UsuarioAutenticado;
 import com.estevez.agenda.servicio.UsuarioService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -31,9 +32,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class PerfilController {
 
     private final UsuarioService usuarios;
+    private final SesionesActivas sesiones;
 
-    public PerfilController(UsuarioService usuarios) {
+    public PerfilController(UsuarioService usuarios, SesionesActivas sesiones) {
         this.usuarios = usuarios;
+        this.sesiones = sesiones;
     }
 
     @GetMapping
@@ -46,6 +49,7 @@ public class PerfilController {
             model.addAttribute("cambio", new CambioPasswordForm());
         }
         model.addAttribute("usuario", usuario);
+        model.addAttribute("sesionesAbiertas", sesiones.contar(yo.getId()));
         return "perfil";
     }
 
@@ -73,18 +77,35 @@ public class PerfilController {
             @AuthenticationPrincipal UsuarioAutenticado yo,
             @Valid @ModelAttribute("cambio") CambioPasswordForm form,
             BindingResult resultado,
+            HttpServletRequest request,
             Model model,
             RedirectAttributes flash) {
         if (!resultado.hasErrors()) {
             try {
                 usuarios.cambiarPassword(yo.getId(), form);
-                flash.addFlashAttribute("msgExito", "Contraseña cambiada.");
+                sesiones.cerrarOtras(yo.getId(), request.getSession().getId());
+                flash.addFlashAttribute(
+                        "msgExito", "Contraseña cambiada. Cerramos tu sesión en los demás dispositivos.");
                 return "redirect:/perfil";
             } catch (ReglaNegocioException e) {
                 Errores.aFormulario(e, resultado);
             }
         }
         return ver(yo, model);
+    }
+
+    /** "Cerrar sesión en todos lados", menos en este dispositivo. */
+    @PostMapping("/sesiones/cerrar")
+    public String cerrarOtrasSesiones(
+            @AuthenticationPrincipal UsuarioAutenticado yo, HttpServletRequest request, RedirectAttributes flash) {
+        int cerradas = sesiones.cerrarOtras(yo.getId(), request.getSession().getId());
+        flash.addFlashAttribute(
+                "msgExito",
+                cerradas == 0
+                        ? "No tenías sesiones abiertas en otros dispositivos."
+                        : "Cerramos " + cerradas + (cerradas == 1 ? " sesión" : " sesiones")
+                                + " en otros dispositivos.");
+        return "redirect:/perfil";
     }
 
     @PostMapping("/eliminar")
@@ -103,6 +124,7 @@ public class PerfilController {
             // Desde la página de términos nuevos se vuelve allá (el perfil está bloqueado hasta aceptar).
             return "terminos".equals(volver) ? "redirect:/terminos/aceptar" : "redirect:/perfil";
         }
+        sesiones.cerrarOtras(yo.getId(), request.getSession().getId());
         new SecurityContextLogoutHandler().logout(request, response, auth);
         return "redirect:/login?cuentaEliminada";
     }

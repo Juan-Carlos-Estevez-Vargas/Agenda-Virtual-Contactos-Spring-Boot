@@ -18,6 +18,8 @@
         <div class="card-panel orange lighten-4" th:if="${param.bloqueado}" role="alert">
           Demasiados intentos fallidos. Espera 15 minutos e inténtalo de nuevo.</div>
         <div class="card-panel green lighten-4" th:if="${param.salida}" role="status">Cerraste sesión.</div>
+        <div class="card-panel orange lighten-4" th:if="${param.sesionCerrada}" role="alert">
+          Tu sesión se cerró porque la contraseña cambió o se cerraron las sesiones de tu cuenta. Entra de nuevo.</div>
         <div class="card-panel green lighten-4" th:if="${param.cuentaEliminada}" role="status">
           Tu cuenta y todos tus contactos se borraron.</div>
         <form th:action="@{/login}" method="post">

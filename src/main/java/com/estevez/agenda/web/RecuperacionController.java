@@ -5,6 +5,7 @@ import com.estevez.agenda.dominio.ReglaNegocioException;
 import com.estevez.agenda.formulario.RestablecerPasswordForm;
 import com.estevez.agenda.seguridad.LimitadorSolicitudes;
 import com.estevez.agenda.seguridad.LimitadorSolicitudes.Accion;
+import com.estevez.agenda.seguridad.SesionesActivas;
 import com.estevez.agenda.seguridad.VerificadorCaptcha;
 import com.estevez.agenda.servicio.RecuperacionService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -34,12 +35,17 @@ public class RecuperacionController {
     private final RecuperacionService recuperacion;
     private final LimitadorSolicitudes limitador;
     private final VerificadorCaptcha captcha;
+    private final SesionesActivas sesiones;
 
     public RecuperacionController(
-            RecuperacionService recuperacion, LimitadorSolicitudes limitador, VerificadorCaptcha captcha) {
+            RecuperacionService recuperacion,
+            LimitadorSolicitudes limitador,
+            VerificadorCaptcha captcha,
+            SesionesActivas sesiones) {
         this.recuperacion = recuperacion;
         this.limitador = limitador;
         this.captcha = captcha;
+        this.sesiones = sesiones;
     }
 
     @ModelAttribute("captchaSiteKey")
@@ -107,11 +113,14 @@ public class RecuperacionController {
             return "recuperar/restablecer";
         }
         try {
-            recuperacion.restablecer(token, form.getNueva());
+            // Si alguien más tenía la cuenta abierta, pierde el acceso.
+            sesiones.cerrarTodas(recuperacion.restablecer(token, form.getNueva()));
         } catch (ReglaNegocioException e) {
             return "recuperar/invalido";
         }
-        flash.addFlashAttribute("msgExito", "Listo, ya puedes entrar con tu contraseña nueva.");
+        flash.addFlashAttribute(
+                "msgExito",
+                "Listo, ya puedes entrar con tu contraseña nueva. Cerramos tu sesión en los demás dispositivos.");
         return "redirect:/login";
     }
 
