@@ -97,6 +97,18 @@ public class UsuarioService {
         return usuario;
     }
 
+    /** Versión vigente de la política de privacidad y los términos. */
+    public String versionTerminos() {
+        return versionTerminos;
+    }
+
+    /** Guarda que la persona aceptó la versión vigente, y cuándo. */
+    public void aceptarTerminos(Long usuarioId) {
+        Usuario usuario = buscar(usuarioId);
+        usuario.setTerminosVersion(versionTerminos);
+        usuario.setTerminosAceptadosEn(LocalDateTime.now(reloj));
+    }
+
     public void cambiarPassword(Long usuarioId, CambioPasswordForm form) {
         Usuario usuario = buscar(usuarioId);
         verificarPassword(usuario, form.getActual(), "actual");

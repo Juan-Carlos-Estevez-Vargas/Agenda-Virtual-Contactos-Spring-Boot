@@ -16,30 +16,42 @@ import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWrite
  * Reglas de seguridad de la aplicación:
  *
  * <ul>
- *   <li>Solo las páginas públicas (inicio, login, registro, legales y archivos
+ *   <li>Solo las páginas públicas (inicio, login, registro, recuperación, legales y archivos
  *       estáticos) se ven sin sesión.
  *   <li>CSRF activo: Thymeleaf agrega el token a cada formulario {@code POST}.
  *   <li>Cabeceras: CSP sin scripts externos ni en línea, HSTS, sin iframes,
  *       {@code Referrer-Policy} y {@code Permissions-Policy}.
  *   <li>Bloqueo temporal tras varios intentos fallidos de inicio de sesión.
+ *   <li>CAPTCHA opcional (Cloudflare Turnstile): solo amplía la CSP si está activo.
  * </ul>
  */
 @Configuration
 @EnableWebSecurity
 public class SeguridadConfig {
 
-    static final String CSP = String.join(
-            "; ",
-            "default-src 'self'",
-            "script-src 'self'",
-            "style-src 'self'",
-            "img-src 'self' data:",
-            "font-src 'self'",
-            "connect-src 'self'",
-            "form-action 'self'",
-            "frame-ancestors 'none'",
-            "base-uri 'self'",
-            "object-src 'none'");
+    /** CSP sin CAPTCHA: todo sale del propio dominio. */
+    static final String CSP = csp(false);
+
+    /**
+     * Política de contenido. Con el CAPTCHA activo se permite además el
+     * script y el iframe de Cloudflare Turnstile, y nada más.
+     */
+    static String csp(boolean conCaptcha) {
+        String externo = conCaptcha ? " " + VerificadorCaptcha.ORIGEN : "";
+        return String.join(
+                "; ",
+                "default-src 'self'",
+                "script-src 'self'" + externo,
+                "style-src 'self'",
+                "img-src 'self' data:",
+                "font-src 'self'",
+                "connect-src 'self'",
+                "frame-src " + (conCaptcha ? VerificadorCaptcha.ORIGEN : "'none'"),
+                "form-action 'self'",
+                "frame-ancestors 'none'",
+                "base-uri 'self'",
+                "object-src 'none'");
+    }
 
     @Bean
     PasswordEncoder passwordEncoder() {
@@ -51,12 +63,15 @@ public class SeguridadConfig {
     SecurityFilterChain cadenaDeFiltros(
             HttpSecurity http,
             IntentosLoginService intentos,
+            VerificadorCaptcha captcha,
             @Value("${app.seguridad.forzar-https:false}") boolean forzarHttps)
             throws Exception {
         http.authorizeHttpRequests(auth -> auth.requestMatchers(
                                 "/",
                                 "/login",
                                 "/registro",
+                                "/recuperar",
+                                "/recuperar/*",
                                 "/acerca",
                                 "/privacidad",
                                 "/terminos",
@@ -82,7 +97,7 @@ public class SeguridadConfig {
                         .invalidateHttpSession(true)
                         .deleteCookies("AGENDA_SESION"))
                 .sessionManagement(sesion -> sesion.sessionFixation(f -> f.changeSessionId()))
-                .headers(h -> h.contentSecurityPolicy(csp -> csp.policyDirectives(CSP))
+                .headers(h -> h.contentSecurityPolicy(csp -> csp.policyDirectives(csp(captcha.activo())))
                         .frameOptions(f -> f.deny())
                         .referrerPolicy(r -> r.policy(ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
                         .permissionsPolicyHeader(p -> p.policy("camera=(), microphone=(), geolocation=(), payment=()"))

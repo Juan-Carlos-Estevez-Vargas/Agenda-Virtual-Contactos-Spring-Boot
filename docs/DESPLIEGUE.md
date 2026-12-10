@@ -1,7 +1,7 @@
 # Despliegue
 
-AgendeX se publica como un `.jar` con Java 21, MySQL 8 y un proxy con HTTPS
-delante (Nginx, Caddy o el balanceador del proveedor). Diagrama en
+AgendeX se publica como un `.jar` (o la imagen del `Dockerfile`) con Java 21,
+MySQL 8 y un proxy con HTTPS delante (Nginx, Caddy o el balanceador del proveedor). Diagrama en
 [DIAGRAMAS.md](DIAGRAMAS.md#integración-y-despliegue).
 
 ## Requisitos
@@ -21,6 +21,14 @@ delante (Nginx, Caddy o el balanceador del proveedor). Diagrama en
 | `PORT` | Servidor | sí | Puerto HTTP (por defecto 9090) |
 | `ZONA_HORARIA` | Servidor | sí | Zona para los cumpleaños (por defecto `America/Bogota`) |
 | `FORZAR_HTTPS` | Servidor | sí | `true` por defecto en `prod`: redirige a HTTPS |
+| `COOKIE_SEGURA` | Servidor | sí | `true` por defecto en `prod`; solo se pone en `false` para probar el contenedor en local sin HTTPS |
+| `TURNSTILE_SITE_KEY` | Servidor | sí (va al navegador) | Opcional: activa el CAPTCHA junto con la secreta |
+| `TURNSTILE_SECRET_KEY` | Secretos del proveedor | no | Opcional: clave secreta de Turnstile |
+| `URL_BASE` | Servidor | sí | URL pública, por ejemplo `https://agenda.midominio.com`; los enlaces de los correos salen de aquí |
+| `CORREO_REMITENTE` | Servidor | sí | Dirección "De" de los correos, por ejemplo `no-responder@midominio.com` |
+| `SPRING_MAIL_HOST` / `SPRING_MAIL_PORT` | Servidor | sí | Servidor SMTP (STARTTLS obligatorio); sin él no hay recuperación de contraseña |
+| `SPRING_MAIL_USERNAME` | Servidor | no | Usuario SMTP |
+| `SPRING_MAIL_PASSWORD` | Secretos del proveedor | no | Contraseña o API key SMTP |
 
 Las privadas van solo en los secretos del proveedor o en un `.env` fuera del
 repo (ver [`.env.example`](../.env.example)), nunca en el código.
@@ -42,6 +50,35 @@ repo (ver [`.env.example`](../.env.example)), nunca en el código.
 4. Configurar el proxy para que envíe `X-Forwarded-Proto` y `X-Forwarded-For`
    (la app los lee con `server.forward-headers-strategy=native`).
 5. Comprobar `https://<dominio>/actuator/health` → `{"status":"UP"}`.
+
+## Con Docker
+
+En local, con MySQL incluido:
+
+```bash
+cp .env.example .env      # llena DB_PASSWORD
+docker compose up --build # http://localhost:9090
+```
+
+`compose.yaml` arranca MySQL 8.4 sin puerto publicado y la app cuando la base
+responde. La app corre con un usuario sin privilegios y el sistema de archivos
+de solo lectura. En local apaga HTTPS y la cookie `Secure`; en un servidor,
+pon un proxy con TLS delante y quita `FORZAR_HTTPS` y `COOKIE_SEGURA` del
+servicio `app`.
+
+Para producción basta la imagen: `docker build -t agendex .` y correrla con
+las variables de arriba.
+
+## Activar el CAPTCHA y la recuperación de contraseña
+
+1. **Turnstile:** en Cloudflare → Turnstile, crea un widget para tu dominio y
+   copia la *site key* y la *secret key* en `TURNSTILE_SITE_KEY` y
+   `TURNSTILE_SECRET_KEY`. Al reiniciar, el registro y la recuperación muestran
+   el widget y la CSP permite `challenges.cloudflare.com`.
+2. **Correo:** con un proveedor SMTP (Resend, Brevo, Amazon SES...) define
+   `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`,
+   `SPRING_MAIL_PASSWORD`, `CORREO_REMITENTE` (de un dominio verificado) y
+   `URL_BASE`. Al reiniciar aparece "¿Olvidaste tu contraseña?" en el login.
 
 ## Pasar de la versión 1 a la 2
 
