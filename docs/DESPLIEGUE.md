@@ -69,6 +69,26 @@ servicio `app`.
 Para producción basta la imagen: `docker build -t agendex .` y correrla con
 las variables de arriba.
 
+## En Render con TiDB Cloud
+
+La versión pública corre gratis en [Render](https://render.com) (servicio web
+Docker con el `Dockerfile`, rama `master`) con la base en
+[TiDB Cloud](https://tidbcloud.com), compatible con MySQL.
+
+1. En TiDB, crea la base `agenda_virtual_contactos` (Flyway no la crea).
+2. En Render, define `SPRING_PROFILES_ACTIVE=prod`, `DB_URL`
+   (`jdbc:mysql://<host-tidb>:4000/agenda_virtual_contactos?sslMode=VERIFY_IDENTITY&serverTimezone=UTC`),
+   `DB_USUARIO`, `DB_PASSWORD`, `URL_BASE` y, si quieres CAPTCHA, las claves
+   de Turnstile. La salud está en `/actuator/health`.
+3. **Despliegue con cada release:** en Render, **Settings → Deploy Hook**,
+   copia la URL y guárdala en GitHub como secreto del repositorio
+   `RENDER_DEPLOY_HOOK` (**Settings → Secrets and variables → Actions**).
+   Luego pon **Auto-Deploy** en **Off**: el flujo `release.yml` despliega el
+   mismo commit del release, solo cuando el CI pasó.
+
+El plan gratis se duerme tras 15 minutos sin visitas y tarda cerca de un
+minuto en despertar.
+
 ## Activar el CAPTCHA y la recuperación de contraseña
 
 1. **Turnstile:** en Cloudflare → Turnstile, crea un widget para tu dominio y
@@ -96,7 +116,8 @@ Se sigue [SemVer](https://semver.org/lang/es/) a partir de los commits
 (ver [CONTRIBUTING.md](../CONTRIBUTING.md#mensajes-de-commit)). Cada despliegue
 publica su release solo: al fusionar un PR en `master` y pasar el CI, el flujo
 `release.yml` calcula la versión con `scripts/siguiente-version.mjs`, crea el
-tag `vX.Y.Z` y el release con las notas agrupadas y el `.jar` que probó el CI.
+tag `vX.Y.Z` y el release con las notas agrupadas y el `.jar` que probó el CI,
+y despliega ese commit en Render con el deploy hook.
 
 | Commits desde el último tag | Versión |
 | --- | --- |
@@ -114,7 +135,8 @@ El resumen de cada versión mayor se pasa luego al [CHANGELOG](../CHANGELOG.md).
 
 ## Volver a la versión anterior
 
-1. Detener la app y arrancar el `.jar` del release anterior.
+1. Detener la app y arrancar el `.jar` del release anterior. En Render basta
+   con **Rollback** en el despliegue anterior de la pestaña **Deploys**.
 2. Si la versión nueva traía una migración, restaurar la copia de la base
    tomada justo antes del despliegue: Flyway no deshace migraciones solo.
 3. Abrir un issue con lo que falló antes de volver a intentar.

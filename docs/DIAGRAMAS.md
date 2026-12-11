@@ -250,7 +250,8 @@ flowchart LR
   CQ -- "sin alertas" --> M
   M --> CIM["CI en master<br/>guarda el .jar"]
   CIM -- "verde" --> R["release.yml<br/>tag vX.Y.Z + release con notas y .jar"]
-  M --> D["Despliegue de la imagen Docker<br/>(DESPLIEGUE.md)"]
+  R -- "deploy hook" --> D["Render: imagen Docker del mismo commit<br/>(DESPLIEGUE.md)"]
+  D --> TIDB[("TiDB Cloud<br/>MySQL compatible")]
   M --> SC["Scorecard"]
   DB["Dependabot<br/>maven + actions + docker + compose"] -. "PR de dependencias" .-> PR
   CI -- "verde, de Dependabot<br/>y no es versión mayor" --> AM["dependabot-auto-merge.yml"]
@@ -270,5 +271,6 @@ flowchart LR
   Q -- "fix, docs, chore…" --> PA["Sube el parche<br/>2.0.1"]
   MA & MI & PA --> TAG["Tag vX.Y.Z<br/>(el primero usa la versión del pom.xml)"]
   TAG --> REL["Release con notas agrupadas<br/>y el .jar probado"]
+  REL --> RD["Deploy hook de Render<br/>con ese commit"]
   REL --> CL["Resumen en CHANGELOG.md"]
 ```

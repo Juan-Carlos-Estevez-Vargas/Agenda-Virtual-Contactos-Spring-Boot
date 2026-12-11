@@ -8,6 +8,8 @@
 #   parche) y arma las notas agrupadas. El primer release usa la versión del
 #   pom.xml y su sección del CHANGELOG.
 # - Adjunta el .jar que probó el CI (no vuelve a compilar).
+# - Después del release despliega ese mismo commit en Render con su deploy
+#   hook (secreto RENDER_DEPLOY_HOOK). Sin el secreto, solo publica.
 # - Si ese commit ya tiene tag o no hay commits nuevos, no publica nada.
 # - También se puede lanzar a mano desde la pestaña Actions sobre master.
 name: Release
@@ -74,3 +76,18 @@ jobs:
           gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$SHA" \
             --title "v$VERSION" --notes-file "$RUNNER_TEMP/notas.md" "${archivos[@]}"
           echo "Publicado v$VERSION" >> "$GITHUB_STEP_SUMMARY"
+      - name: Desplegar ese commit en Render
+        if: steps.version.outputs.version != ''
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+          SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$RENDER_DEPLOY_HOOK" ]]; then
+            echo "Sin RENDER_DEPLOY_HOOK: no se despliega." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # La URL del hook es secreta: curl no la imprime y Actions la enmascara.
+          curl --fail --silent --show-error --max-time 30 --retry 3 -X POST \
+            -o /dev/null "${RENDER_DEPLOY_HOOK}&ref=${SHA}"
+          echo "Despliegue en Render pedido para ${SHA::7}" >> "$GITHUB_STEP_SUMMARY"
