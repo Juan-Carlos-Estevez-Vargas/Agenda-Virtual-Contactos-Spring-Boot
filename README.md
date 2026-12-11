@@ -150,9 +150,10 @@ las privadas llevan `noindex` y `robots.txt` las excluye.
 
 Se publica como `.jar` o imagen Docker con MySQL 8 detrás de HTTPS. Variables, base de datos,
 copias de seguridad y vuelta atrás en [DESPLIEGUE.md](docs/DESPLIEGUE.md).
-Cada fusión a `master` con el CI en verde se despliega y publica su release
+Corre en Render con TiDB Cloud. Cada fusión a `master` con el CI en verde publica su release
 `vX.Y.Z` solo: la versión sale de los commits (`feat!` mayor, `feat` menor, lo
-demás parche) y el release trae las notas y el `.jar`. Resumen en el
+demás parche), el release trae las notas y el `.jar`, y ese mismo commit se
+despliega en Render. Resumen en el
 [CHANGELOG](CHANGELOG.md).
 
 ## Documentación
