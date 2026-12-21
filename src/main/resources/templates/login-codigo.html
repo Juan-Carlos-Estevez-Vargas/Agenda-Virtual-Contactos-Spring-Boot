@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{layout/base :: head('Código de verificación', false)}"></head>
+
+<body>
+  <a th:replace="~{layout/base :: saltar}"></a>
+  <header th:replace="~{layout/base :: navbar}"></header>
+
+  <main id="contenido" class="container">
+    <div class="row">
+      <div class="col s12 m8 offset-m2 l6 offset-l3">
+        <h1 class="center-align">Verificación en dos pasos</h1>
+        <p>Abre tu app de códigos (Google Authenticator, Microsoft Authenticator, Authy…) y escribe el código de 6
+          dígitos de AgendeX. Si no tienes el celular, usa uno de tus códigos de respaldo.</p>
+        <div class="card-panel red lighten-4 red-text text-darken-4" th:if="${error}" th:text="${error}" role="alert"></div>
+        <form th:action="@{/login/codigo}" method="post">
+          <div class="input-field">
+            <i class="material-icons prefix" aria-hidden="true">dialpad</i>
+            <input id="codigo" name="codigo" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="11"
+              required autofocus />
+            <label for="codigo">Código</label>
+          </div>
+          <div class="center-align">
+            <button class="btn indigo" type="submit">Verificar</button>
+          </div>
+        </form>
+        <form th:action="@{/logout}" method="post" class="center-align mt-2">
+          <button type="submit" class="btn-flat">Cancelar y salir</button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer th:replace="~{layout/base :: footer}"></footer>
+  <th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+
+</html>

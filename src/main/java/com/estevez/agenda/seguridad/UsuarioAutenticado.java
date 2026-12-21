@@ -23,6 +23,8 @@ public final class UsuarioAutenticado implements UserDetails, CredentialsContain
     private final String nombre;
     private String password;
     private final List<GrantedAuthority> roles;
+    private final boolean dosPasos;
+    private final boolean suspendido;
 
     public UsuarioAutenticado(Usuario usuario) {
         this.id = usuario.getId();
@@ -32,6 +34,19 @@ public final class UsuarioAutenticado implements UserDetails, CredentialsContain
         this.roles = usuario.getRoles().stream()
                 .map(r -> (GrantedAuthority) new SimpleGrantedAuthority(r.getNombre()))
                 .toList();
+        this.dosPasos = usuario.isTotpActivo();
+        this.suspendido = usuario.isSuspendido();
+    }
+
+    /** Si al iniciar sesión debe pedir el código de la app. */
+    public boolean isDosPasos() {
+        return dosPasos;
+    }
+
+    /** Una cuenta suspendida no puede iniciar sesión (Spring lo revisa aquí). */
+    @Override
+    public boolean isEnabled() {
+        return !suspendido;
     }
 
     public Long getId() {

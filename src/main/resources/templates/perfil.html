@@ -102,6 +102,45 @@
           <a th:href="@{/contactos/exportar.csv}" class="btn-flat">Exportar CSV</a>
           <a th:href="@{/contactos/exportar.vcf}" class="btn-flat">Exportar vCard</a>
         </div>
+        <div class="card-panel" id="dos-pasos">
+          <h2 class="h5">Verificación en dos pasos</h2>
+          <th:block th:unless="${usuario.totpActivo}">
+            <p>Protege tu cuenta con un código del celular además de la contraseña.</p>
+            <a th:href="@{/perfil/dos-pasos}" class="btn indigo"><i class="material-icons left" aria-hidden="true">security</i>Activar</a>
+          </th:block>
+          <th:block th:if="${usuario.totpActivo}">
+            <p><i class="material-icons left green-text" aria-hidden="true">verified_user</i>Activa. Te quedan
+              <strong th:text="${respaldosDisponibles}">8</strong> códigos de respaldo.</p>
+            <form th:action="@{/perfil/dos-pasos/respaldos}" method="post" class="form-en-linea"
+              data-confirmar="¿Generar códigos nuevos? Los anteriores dejan de servir.">
+              <button type="submit" class="btn-flat">Generar códigos de respaldo nuevos</button>
+            </form>
+            <form th:action="@{/perfil/dos-pasos/desactivar}" method="post" class="mt-2">
+              <div class="input-field">
+                <input id="password-2fa" name="password" type="password" autocomplete="current-password" required />
+                <label for="password-2fa">Contraseña</label>
+              </div>
+              <div class="input-field">
+                <input id="codigo-2fa" name="codigo" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="11" required />
+                <label for="codigo-2fa">Código de la app o de respaldo</label>
+              </div>
+              <button type="submit" class="btn-flat red-text">Desactivar</button>
+            </form>
+          </th:block>
+        </div>
+        <div class="card-panel" id="aviso-cumpleanos" th:if="${avisoDisponible}">
+          <h2 class="h5">Aviso de cumpleaños</h2>
+          <p>Te enviamos un correo cuando se acerque el cumpleaños de tus contactos.</p>
+          <form th:action="@{/perfil/cumpleanos}" method="post">
+            <label for="dias-aviso">Avisarme</label>
+            <select id="dias-aviso" name="dias" class="browser-default">
+              <option value="" th:selected="${usuario.avisoCumpleanosDias == null}">No, gracias</option>
+              <option th:each="d : ${opcionesAviso}" th:value="${d}" th:selected="${usuario.avisoCumpleanosDias == d}"
+                th:text="${d == 0} ? 'El mismo día' : (${d == 1} ? 'Un día antes' : ${d} + ' días antes')">Un día antes</option>
+            </select>
+            <button type="submit" class="btn-flat mt-2">Guardar</button>
+          </form>
+        </div>
         <div class="card-panel">
           <h2 class="h5">Sesiones abiertas</h2>
           <p>Tienes <strong th:text="${sesionesAbiertas}">1</strong> sesión(es) abierta(s), contando esta. Si usaste la

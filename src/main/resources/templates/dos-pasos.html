@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{layout/base :: head('Activar la verificación en dos pasos', false)}"></head>
+
+<body>
+  <a th:replace="~{layout/base :: saltar}"></a>
+  <header th:replace="~{layout/base :: navbar}"></header>
+
+  <main id="contenido" class="container">
+    <div th:replace="~{layout/base :: mensajes}"></div>
+
+    <div class="row">
+      <div class="col s12 m10 offset-m1 l8 offset-l2">
+        <h1>Verificación en dos pasos</h1>
+        <p>Además de tu contraseña, al entrar te pediremos un código que cambia cada 30 segundos en tu celular. Así,
+          aunque alguien sepa tu contraseña, no podrá entrar.</p>
+        <ol class="browser-default">
+          <li>Instala una app de códigos: Google Authenticator, Microsoft Authenticator, Authy o la de tu gestor de
+            contraseñas.</li>
+          <li>En la app, agrega una cuenta y escanea este código:
+            <div class="center-align mt-2"><img th:src="${config.qr}" width="220" height="220"
+                alt="Código QR para agregar AgendeX a tu app de códigos" /></div>
+            <p class="ayuda">¿No puedes escanear? Escribe esta clave a mano: <code th:text="${config.secreto}">ABCD EFGH</code></p>
+          </li>
+          <li>Escribe el código de 6 dígitos que muestra la app.</li>
+        </ol>
+        <div class="card-panel red lighten-4 red-text text-darken-4" th:if="${error}" th:text="${error}" role="alert"></div>
+        <form th:action="@{/perfil/dos-pasos}" method="post">
+          <div class="input-field">
+            <input id="codigo" name="codigo" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required />
+            <label for="codigo">Código de la app</label>
+          </div>
+          <a th:href="@{/perfil}" class="btn-flat">Cancelar</a>
+          <button type="submit" class="btn indigo">Activar</button>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <footer th:replace="~{layout/base :: footer}"></footer>
+  <th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+
+</html>

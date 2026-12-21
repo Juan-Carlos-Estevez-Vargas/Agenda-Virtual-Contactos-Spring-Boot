@@ -26,9 +26,10 @@ MySQL 8 y un proxy con HTTPS delante (Nginx, Caddy o el balanceador del proveedo
 | `TURNSTILE_SECRET_KEY` | Secretos del proveedor | no | Opcional: clave secreta de Turnstile |
 | `URL_BASE` | Servidor | sí | URL pública, por ejemplo `https://agenda.midominio.com`; los enlaces de los correos salen de aquí |
 | `CORREO_REMITENTE` | Servidor | sí | Dirección "De" de los correos, por ejemplo `no-responder@midominio.com` |
-| `SPRING_MAIL_HOST` / `SPRING_MAIL_PORT` | Servidor | sí | Servidor SMTP (STARTTLS obligatorio); sin él no hay recuperación de contraseña |
+| `SPRING_MAIL_HOST` / `SPRING_MAIL_PORT` | Servidor | sí | Servidor SMTP (STARTTLS obligatorio); sin él no hay recuperación de contraseña, confirmación del correo ni aviso de cumpleaños |
 | `SPRING_MAIL_USERNAME` | Servidor | no | Usuario SMTP |
 | `SPRING_MAIL_PASSWORD` | Secretos del proveedor | no | Contraseña o API key SMTP |
+| `ADMIN_USUARIOS` | Servidor | sí | Opcional: nombres de usuario con acceso al panel `/admin`, separados por comas. Se asigna el rol al arrancar; la persona debe volver a iniciar sesión |
 
 Las privadas van solo en los secretos del proveedor o en un `.env` fuera del
 repo (ver [`.env.example`](../.env.example)), nunca en el código.

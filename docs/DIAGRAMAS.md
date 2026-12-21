@@ -48,12 +48,17 @@ erDiagram
   USUARIOS }o--o{ ROLES : "usuario_roles"
   USUARIOS ||--o{ TOKENS_RECUPERACION : "pide"
   USUARIOS ||--o{ TOKENS_VERIFICACION : "confirma"
+  USUARIOS ||--o{ CODIGOS_RESPALDO : "guarda"
   USUARIOS {
     bigint id PK
     varchar username UK
     varchar email UK
     boolean email_verificado
     varchar email_pendiente "correo nuevo sin confirmar"
+    int aviso_cumpleanos_dias "NULL = sin aviso"
+    varchar totp_secreto "Base32"
+    boolean totp_activo
+    boolean suspendido
     varchar password "bcrypt"
     varchar nombre
     varchar apellido
@@ -78,6 +83,12 @@ erDiagram
     varchar email "correo que confirma"
     datetime expira_en "24 h"
     datetime creado_en
+  }
+  CODIGOS_RESPALDO {
+    bigint id PK
+    bigint usuario_id FK "ON DELETE CASCADE"
+    varchar codigo_hash "SHA-256"
+    datetime usado_en "un solo uso"
   }
   ROLES {
     bigint id PK

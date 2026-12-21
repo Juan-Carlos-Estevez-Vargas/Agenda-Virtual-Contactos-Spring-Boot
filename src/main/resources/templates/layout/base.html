@@ -37,6 +37,7 @@
             <li><a th:href="@{/contactos}">Contactos</a></li>
             <li><a th:href="@{/grupos}">Grupos</a></li>
             <li><a th:href="@{/perfil}">Perfil</a></li>
+            <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/admin}">Admin</a></li>
             <li>
               <form th:action="@{/logout}" method="post" class="form-en-linea">
                 <button type="submit" class="btn-flat white-text">Salir</button>
@@ -57,6 +58,7 @@
         <li><a th:href="@{/contactos}"><i class="material-icons" aria-hidden="true">contacts</i>Contactos</a></li>
         <li><a th:href="@{/grupos}"><i class="material-icons" aria-hidden="true">folder</i>Grupos</a></li>
         <li><a th:href="@{/perfil}"><i class="material-icons" aria-hidden="true">person</i>Perfil</a></li>
+        <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/admin}"><i class="material-icons" aria-hidden="true">admin_panel_settings</i>Admin</a></li>
         <li>
           <form th:action="@{/logout}" method="post">
             <button type="submit" class="btn-flat"><i class="material-icons left" aria-hidden="true">logout</i>Salir</button>

@@ -94,6 +94,9 @@ app:
     version-terminos: "2026-12-10"
   seguridad:
     forzar-https: false
+  # Nombres de usuario con rol de administrador, separados por comas (panel /admin).
+  admin:
+    usuarios: ${ADMIN_USUARIOS:}
 
 logging:
   level:
