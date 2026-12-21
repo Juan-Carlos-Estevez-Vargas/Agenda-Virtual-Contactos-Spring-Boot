@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{layout/base :: head('Contactos duplicados', false)}"></head>
+
+<body>
+  <a th:replace="~{layout/base :: saltar}"></a>
+  <header th:replace="~{layout/base :: navbar}"></header>
+
+  <main id="contenido" class="container">
+    <div th:replace="~{layout/base :: mensajes}"></div>
+
+    <div class="encabezado">
+      <h1>Contactos duplicados</h1>
+      <div class="acciones">
+        <a th:href="@{/contactos}" class="btn-flat"><i class="material-icons left" aria-hidden="true">arrow_back</i>Contactos</a>
+      </div>
+    </div>
+
+    <p th:if="${grupos.isEmpty()}" class="center-align indigo-text">No encontramos contactos repetidos. ¡Todo en orden!</p>
+
+    <th:block th:unless="${grupos.isEmpty()}">
+      <p>Encontramos <strong th:text="${grupos.size()}">2</strong>
+        <span th:text="${grupos.size() == 1} ? 'grupo' : 'grupos'">grupos</span> de contactos que parecen la misma
+        persona. Elige cuál conservar: le completamos los datos que le falten con los de los demás, juntamos las notas
+        y borramos los otros. Desmarca los que no sean la misma persona.</p>
+
+      <form th:each="g, i : ${grupos}" th:action="@{/contactos/duplicados/fusionar}" method="post" class="card-panel"
+        data-confirmar="¿Fusionar estos contactos? Los que no conserves se borran.">
+        <h2 class="h5">
+          <span th:text="${g.contactos[0].nombre}">Ana</span>
+          <span class="chip" th:each="m : ${g.motivos}" th:text="${m}">mismo teléfono</span>
+        </h2>
+        <table class="striped responsive-table">
+          <thead>
+            <tr>
+              <th scope="col">Conservar</th>
+              <th scope="col">Incluir</th>
+              <th scope="col">Nombre</th>
+              <th scope="col">Teléfono</th>
+              <th scope="col">Correo</th>
+              <th scope="col">Grupo</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="c, j : ${g.contactos}">
+              <td>
+                <label>
+                  <input type="radio" name="principal" th:value="${c.id}" th:checked="${j.first}" class="with-gap" />
+                  <span><span class="oculto-visual" th:text="'Conservar a ' + ${c.nombre}">Conservar</span></span>
+                </label>
+              </td>
+              <td>
+                <label>
+                  <input type="checkbox" name="ids" th:value="${c.id}" checked />
+                  <span><span class="oculto-visual" th:text="'Incluir a ' + ${c.nombre}">Incluir</span></span>
+                </label>
+              </td>
+              <td><a th:href="@{/contactos/{id}(id=${c.id})}" th:text="${c.nombre}">Ana</a></td>
+              <td th:text="${c.telefono} ?: '—'">300</td>
+              <td th:text="${c.email} ?: '—'">ana@correo.com</td>
+              <td th:text="${c.grupo} ? ${c.grupo.nombre} : '—'">Familia</td>
+            </tr>
+          </tbody>
+        </table>
+        <button type="submit" class="btn indigo mt-2"><i class="material-icons left" aria-hidden="true">call_merge</i>Fusionar</button>
+      </form>
+    </th:block>
+  </main>
+
+  <footer th:replace="~{layout/base :: footer}"></footer>
+  <th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+
+</html>
