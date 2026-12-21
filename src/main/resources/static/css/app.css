@@ -237,3 +237,16 @@ a.card-panel {
   white-space: nowrap;
   border: 0;
 }
+
+/* Grupos de campos del formulario de contacto (otros teléfonos, correos, grupos). */
+fieldset.datos-extra {
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+  margin: 0 0 1rem;
+  padding: 0.5rem 1rem;
+}
+
+fieldset.datos-extra legend {
+  padding: 0 0.25rem;
+  color: #616161;
+}

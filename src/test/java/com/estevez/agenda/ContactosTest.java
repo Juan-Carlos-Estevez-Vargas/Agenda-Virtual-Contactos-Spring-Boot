@@ -197,8 +197,8 @@ class ContactosTest extends PruebaIntegracion {
                         .with(como(yo))
                         .with(csrf()))
                 .andExpect(redirectedUrl("/grupos"));
-        // El contacto se conserva, sin grupo.
-        assertThat(contactos.buscar(yo.getId(), rosa.getId()).getGrupo()).isNull();
+        // El contacto se conserva, sin el grupo.
+        assertThat(contactos.buscar(yo.getId(), rosa.getId()).getGrupos()).isEmpty();
     }
 
     @Test
@@ -273,7 +273,7 @@ class ContactosTest extends PruebaIntegracion {
                 .findFirst()
                 .orElseThrow();
         assertThat(lucia.isFavorito()).isTrue();
-        assertThat(lucia.getGrupo().getNombre()).isEqualTo("Amigos");
+        assertThat(lucia.getGrupos()).extracting("nombre").containsExactly("Amigos");
         assertThat(grupos.listar(yo.getId())).extracting("nombre").contains("club de LECTURA");
     }
 

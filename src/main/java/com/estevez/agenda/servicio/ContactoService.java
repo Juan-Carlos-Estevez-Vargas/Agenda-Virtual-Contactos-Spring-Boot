@@ -1,19 +1,29 @@
 package com.estevez.agenda.servicio;
 
 import com.estevez.agenda.dominio.Contacto;
+import com.estevez.agenda.dominio.DatoContacto;
+import com.estevez.agenda.dominio.Grupo;
 import com.estevez.agenda.dominio.RecursoNoEncontradoException;
 import com.estevez.agenda.dominio.ReglaNegocioException;
 import com.estevez.agenda.formulario.ContactoForm;
 import com.estevez.agenda.repositorio.ContactoRepository;
 import com.estevez.agenda.repositorio.UsuarioRepository;
+import java.time.Clock;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.MonthDay;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+import org.hibernate.Hibernate;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,11 +43,16 @@ public class ContactoService {
     private final ContactoRepository contactos;
     private final UsuarioRepository usuarios;
     private final GrupoService grupos;
+    private final Clock reloj;
 
-    public ContactoService(ContactoRepository contactos, UsuarioRepository usuarios, GrupoService grupos) {
+    /** Días que un contacto pasa en la papelera antes de borrarse de verdad. */
+    public static final int DIAS_PAPELERA = 30;
+
+    public ContactoService(ContactoRepository contactos, UsuarioRepository usuarios, GrupoService grupos, Clock reloj) {
         this.contactos = contactos;
         this.usuarios = usuarios;
         this.grupos = grupos;
+        this.reloj = reloj;
     }
 
     /** Orden del listado. */
@@ -66,8 +81,11 @@ public class ContactoService {
             grupos.buscar(usuarioId, filtro.grupoId()); // 404 si el grupo no es suyo
         }
         PageRequest pageable = PageRequest.of(Math.max(pagina, 0), TAMANO_PAGINA, filtro.orden().sort);
-        return contactos.buscar(
+        Page<Contacto> page = contactos.buscar(
                 usuarioId, filtro.grupoId(), filtro.soloFavoritos(), Texto.patronLike(filtro.busqueda()), pageable);
+        // La vista corre fuera de la transacción: carga los grupos ya (una consulta por lote).
+        page.forEach(c -> Hibernate.initialize(c.getGrupos()));
+        return page;
     }
 
     @Transactional(readOnly = true)
@@ -79,7 +97,13 @@ public class ContactoService {
 
     @Transactional(readOnly = true)
     public List<Contacto> todos(Long usuarioId) {
-        return contactos.findByUsuarioId(usuarioId, Sort.by("nombre"));
+        List<Contacto> todos = contactos.findByUsuarioId(usuarioId, Sort.by("nombre"));
+        // Quien los usa (exportar, importar) corre fuera de la transacción.
+        todos.forEach(c -> {
+            Hibernate.initialize(c.getOtrosTelefonos());
+            Hibernate.initialize(c.getOtrosCorreos());
+        });
+        return todos;
     }
 
     public Contacto crear(Long usuarioId, ContactoForm form) {
@@ -97,8 +121,44 @@ public class ContactoService {
         return contacto;
     }
 
-    public void eliminar(Long usuarioId, Long contactoId) {
-        contactos.delete(buscar(usuarioId, contactoId));
+    /** Envía el contacto a la papelera (se puede recuperar durante {@link #DIAS_PAPELERA} días). */
+    public Contacto eliminar(Long usuarioId, Long contactoId) {
+        Contacto contacto = buscar(usuarioId, contactoId);
+        contacto.setEliminadoEn(LocalDateTime.now(reloj));
+        contactos.flush();
+        return contacto;
+    }
+
+    @Transactional(readOnly = true)
+    public List<Contacto> papelera(Long usuarioId) {
+        return contactos.papelera(usuarioId);
+    }
+
+    @Transactional(readOnly = true)
+    public long contarPapelera(Long usuarioId) {
+        return contactos.contarPapelera(usuarioId);
+    }
+
+    public void restaurar(Long usuarioId, Long contactoId) {
+        if (contactos.restaurar(contactoId, usuarioId) == 0) {
+            throw new RecursoNoEncontradoException("Contacto no encontrado en la papelera");
+        }
+    }
+
+    public void borrarDefinitivo(Long usuarioId, Long contactoId) {
+        if (contactos.borrarDeLaPapelera(contactoId, usuarioId) == 0) {
+            throw new RecursoNoEncontradoException("Contacto no encontrado en la papelera");
+        }
+    }
+
+    public int vaciarPapelera(Long usuarioId) {
+        return contactos.vaciarPapelera(usuarioId);
+    }
+
+    /** Cada día a las 3:30 borra de verdad lo que lleva más de 30 días en la papelera. */
+    @Scheduled(cron = "0 30 3 * * *", zone = "${app.zona-horaria:America/Bogota}")
+    public int purgarPapelera() {
+        return contactos.purgarPapelera(LocalDateTime.now(reloj).minusDays(DIAS_PAPELERA));
     }
 
     /** Marca o desmarca como favorito y devuelve el estado nuevo. */
@@ -160,7 +220,36 @@ public class ContactoService {
         contacto.setDireccion(Texto.limpiar(form.getDireccion()));
         contacto.setNotas(Texto.limpiar(form.getNotas()));
         contacto.setFavorito(form.isFavorito());
-        // El grupo debe ser del mismo usuario: si no, 404.
-        contacto.setGrupo(form.getGrupoId() == null ? null : grupos.buscar(usuarioId, form.getGrupoId()));
+        // Cada grupo debe ser del mismo usuario: si no, 404.
+        Set<Grupo> elegidos = new LinkedHashSet<>();
+        form.getGrupoIds().stream()
+                .filter(Objects::nonNull)
+                .distinct()
+                .forEach(id -> elegidos.add(grupos.buscar(usuarioId, id)));
+        contacto.getGrupos().clear();
+        contacto.getGrupos().addAll(elegidos);
+
+        List<DatoContacto> telefonos = new ArrayList<>();
+        for (ContactoForm.TelefonoForm t : form.getOtrosTelefonos()) {
+            String valor = Texto.limpiar(t.getValor());
+            if (valor != null && !valor.equals(contacto.getTelefono())) {
+                telefonos.add(new DatoContacto(valor, t.getEtiqueta()));
+            }
+        }
+        List<DatoContacto> correos = new ArrayList<>();
+        for (ContactoForm.CorreoForm c : form.getOtrosCorreos()) {
+            String valor = Texto.normalizarEmail(c.getValor());
+            if (valor != null && !valor.equals(contacto.getEmail())) {
+                correos.add(new DatoContacto(valor, c.getEtiqueta()));
+            }
+        }
+        reemplazar(contacto.getOtrosTelefonos(), telefonos.stream().distinct().toList());
+        reemplazar(contacto.getOtrosCorreos(), correos.stream().distinct().toList());
+    }
+
+    private static void reemplazar(List<DatoContacto> destino, List<DatoContacto> nuevos) {
+        List<DatoContacto> limitados = nuevos.subList(0, Math.min(nuevos.size(), ContactoForm.MAX_ADICIONALES));
+        destino.clear();
+        destino.addAll(limitados);
     }
 }

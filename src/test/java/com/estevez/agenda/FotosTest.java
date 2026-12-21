@@ -115,7 +115,7 @@ class FotosTest extends PruebaIntegracion {
     }
 
     @Test
-    void borrarElContactoBorraSuFoto() throws Exception {
+    void borrarElContactoParaSiempreBorraSuFoto() throws Exception {
         mvc.perform(multipart("/contactos/" + contacto.getId() + "/foto")
                 .file(foto(FotoServiceTest.imagen("jpeg", 300, 300)))
                 .with(como(duena))
@@ -125,6 +125,13 @@ class FotosTest extends PruebaIntegracion {
                         .with(como(duena))
                         .with(csrf()))
                 .andExpect(redirectedUrl("/contactos"));
+        // En la papelera la foto se conserva (por si se recupera)...
+        assertThat(fotos.findById(contacto.getId())).isPresent();
+        // ...y se borra al borrar el contacto para siempre.
+        mvc.perform(post("/contactos/papelera/" + contacto.getId() + "/eliminar")
+                        .with(como(duena))
+                        .with(csrf()))
+                .andExpect(redirectedUrl("/contactos/papelera"));
         assertThat(fotos.findById(contacto.getId())).isEmpty();
     }
 }

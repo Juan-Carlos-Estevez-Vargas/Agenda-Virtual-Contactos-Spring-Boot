@@ -27,22 +27,26 @@
         </form>
         <a th:href="@{/contactos/{id}/editar(id=${contacto.id})}" class="btn indigo"><i class="material-icons left" aria-hidden="true">edit</i>Editar</a>
         <form th:action="@{/contactos/{id}/eliminar(id=${contacto.id})}" method="post" class="form-en-linea"
-          th:attr="data-confirmar='¿Eliminar a ' + ${contacto.nombre} + '? No se puede deshacer.'">
-          <button type="submit" class="btn red darken-2"><i class="material-icons left" aria-hidden="true">delete</i>Eliminar</button>
+          th:attr="data-confirmar='¿Enviar a ' + ${contacto.nombre} + ' a la papelera? Podrás recuperarlo durante 30 días.'">
+          <button type="submit" class="btn red darken-2"><i class="material-icons left" aria-hidden="true">delete</i>A la papelera</button>
         </form>
       </div>
     </div>
     <ul class="collection">
       <li class="collection-item" th:if="${contacto.telefono}"><i class="material-icons left" aria-hidden="true">phone</i>
         <a th:href="'tel:' + ${contacto.telefono}" th:text="${contacto.telefono}">300</a></li>
+      <li class="collection-item" th:each="t : ${contacto.otrosTelefonos}"><i class="material-icons left" aria-hidden="true">phone</i>
+        <a th:href="'tel:' + ${t.valor}" th:text="${t.valor}">300</a> <span class="chip" th:text="${t.etiqueta}">Casa</span></li>
       <li class="collection-item" th:if="${contacto.email}"><i class="material-icons left" aria-hidden="true">email</i>
         <a th:href="'mailto:' + ${contacto.email}" th:text="${contacto.email}">ana@correo.com</a></li>
+      <li class="collection-item" th:each="e : ${contacto.otrosCorreos}"><i class="material-icons left" aria-hidden="true">email</i>
+        <a th:href="'mailto:' + ${e.valor}" th:text="${e.valor}">ana@trabajo.com</a> <span class="chip" th:text="${e.etiqueta}">Trabajo</span></li>
       <li class="collection-item" th:if="${contacto.fechaNacimiento}"><i class="material-icons left" aria-hidden="true">cake</i>
         <span th:text="${#temporals.format(contacto.fechaNacimiento, 'd ''de'' MMMM ''de'' yyyy')}">1 de enero</span></li>
       <li class="collection-item" th:if="${contacto.direccion}"><i class="material-icons left" aria-hidden="true">home</i>
         <span th:text="${contacto.direccion}">Calle</span></li>
-      <li class="collection-item" th:if="${contacto.grupo}"><i class="material-icons left" aria-hidden="true">folder</i>
-        <a th:href="@{/contactos(grupo=${contacto.grupo.id})}" th:text="${contacto.grupo.nombre}">Familia</a></li>
+      <li class="collection-item" th:unless="${contacto.grupos.isEmpty()}"><i class="material-icons left" aria-hidden="true">folder</i>
+        <a th:each="g : ${contacto.grupos}" class="chip chip-grupo" th:href="@{/contactos(grupo=${g.id})}" th:text="${g.nombre}">Familia</a></li>
       <li class="collection-item" th:if="${contacto.notas}"><i class="material-icons left" aria-hidden="true">notes</i>
         <span th:text="${contacto.notas}">Notas</span></li>
     </ul>

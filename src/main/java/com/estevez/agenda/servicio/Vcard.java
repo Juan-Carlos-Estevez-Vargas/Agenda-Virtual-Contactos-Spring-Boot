@@ -21,20 +21,42 @@ public final class Vcard {
 
     private Vcard() {}
 
-    /** Una tarjeta: el primer valor de cada campo que interesa. */
+    /** Un teléfono o correo con su etiqueta (Móvil, Casa, Trabajo u Otro). */
+    public record Dato(String valor, String etiqueta) {}
+
+    /**
+     * Una tarjeta. De teléfonos, correos y categorías trae todos, en orden;
+     * de lo demás, el primer valor.
+     */
     public record Tarjeta(
             String nombre,
-            String telefono,
-            String email,
+            List<Dato> telefonos,
+            List<Dato> correos,
             String cumpleanos,
             String direccion,
             String notas,
-            String categoria) {}
+            List<String> categorias) {
+
+        public String telefono() {
+            return telefonos.isEmpty() ? null : telefonos.getFirst().valor();
+        }
+
+        public String email() {
+            return correos.isEmpty() ? null : correos.getFirst().valor();
+        }
+
+        public String categoria() {
+            return categorias.isEmpty() ? null : categorias.getFirst();
+        }
+    }
+
+    /** Un campo leído: sus parámetros (TYPE=CELL...) y su valor. */
+    private record Campo(List<String> parametros, String valor) {}
 
     public static List<Tarjeta> leer(String texto) {
         List<String> lineas = desdoblar(texto);
         List<Tarjeta> tarjetas = new ArrayList<>();
-        Map<String, String> actual = null;
+        Map<String, List<Campo>> actual = null;
         for (String linea : lineas) {
             if (linea.isBlank()) {
                 continue;
@@ -75,12 +97,18 @@ public final class Vcard {
             if (qp) {
                 valor = quotedPrintable(valor, charset);
             }
-            actual.putIfAbsent(campo, valor);
+            List<String> parametros = new ArrayList<>();
+            for (int i = 1; i < partes.length; i++) {
+                parametros.add(partes[i].toUpperCase(Locale.ROOT));
+            }
+            actual.computeIfAbsent(campo, k -> new ArrayList<>()).add(new Campo(parametros, valor));
         }
         return tarjetas;
     }
 
-    private static Tarjeta tarjeta(Map<String, String> campos) {
+    private static Tarjeta tarjeta(Map<String, List<Campo>> todos) {
+        Map<String, String> campos = new LinkedHashMap<>();
+        todos.forEach((k, v) -> campos.put(k, v.getFirst().valor()));
         String nombre = desescapar(campos.get("FN"));
         if (Texto.limpiar(nombre) == null && campos.containsKey("N")) {
             // N = apellidos;nombres;adicionales;prefijo;sufijo
@@ -105,18 +133,52 @@ public final class Vcard {
                     .toList();
             direccion = partes.isEmpty() ? null : String.join(", ", partes);
         }
-        String categoria = null;
-        if (campos.containsKey("CATEGORIES")) {
-            categoria = dividir(campos.get("CATEGORIES"), ',').get(0);
+        List<String> categorias = new ArrayList<>();
+        for (Campo c : todos.getOrDefault("CATEGORIES", List.of())) {
+            for (String parte : dividir(c.valor(), ',')) {
+                String limpia = Texto.limpiar(desescapar(parte));
+                if (limpia != null && !categorias.contains(limpia)) {
+                    categorias.add(limpia);
+                }
+            }
+        }
+        List<Dato> telefonos = new ArrayList<>();
+        for (Campo c : todos.getOrDefault("TEL", List.of())) {
+            String v = Texto.limpiar(telefono(desescapar(c.valor())));
+            if (v != null) {
+                telefonos.add(new Dato(v, etiqueta(c.parametros())));
+            }
+        }
+        List<Dato> correos = new ArrayList<>();
+        for (Campo c : todos.getOrDefault("EMAIL", List.of())) {
+            String v = Texto.limpiar(desescapar(c.valor()));
+            if (v != null) {
+                correos.add(new Dato(v, etiqueta(c.parametros())));
+            }
         }
         return new Tarjeta(
                 Texto.limpiar(nombre),
-                Texto.limpiar(telefono(desescapar(campos.get("TEL")))),
-                Texto.limpiar(desescapar(campos.get("EMAIL"))),
+                List.copyOf(telefonos),
+                List.copyOf(correos),
                 cumpleanos(campos.get("BDAY")),
                 Texto.limpiar(direccion),
                 Texto.limpiar(desescapar(campos.get("NOTE"))),
-                Texto.limpiar(desescapar(categoria)));
+                List.copyOf(categorias));
+    }
+
+    /** CELL -> Móvil, HOME -> Casa, WORK -> Trabajo; lo demás, Otro. */
+    static String etiqueta(List<String> parametros) {
+        String todos = String.join(";", parametros);
+        if (todos.contains("CELL") || todos.contains("MOBILE")) {
+            return "Móvil";
+        }
+        if (todos.contains("WORK")) {
+            return "Trabajo";
+        }
+        if (todos.contains("HOME")) {
+            return "Casa";
+        }
+        return "Otro";
     }
 
     private static void agregarSiHay(List<String> destino, List<String> partes, int i) {

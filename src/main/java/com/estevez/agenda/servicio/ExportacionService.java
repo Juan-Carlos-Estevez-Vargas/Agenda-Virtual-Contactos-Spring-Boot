@@ -1,8 +1,12 @@
 package com.estevez.agenda.servicio;
 
 import com.estevez.agenda.dominio.Contacto;
+import com.estevez.agenda.dominio.DatoContacto;
+import com.estevez.agenda.dominio.Grupo;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 
 /** Exporta los contactos de un usuario a CSV y a vCard 3.0. */
@@ -10,8 +14,21 @@ import org.springframework.stereotype.Service;
 public class ExportacionService {
 
     /** Columnas del CSV, en el mismo orden que acepta la importación. */
-    public static final List<String> COLUMNAS =
-            List.of("nombre", "telefono", "email", "fecha_nacimiento", "direccion", "notas", "grupo", "favorito");
+    public static final List<String> COLUMNAS = List.of(
+            "nombre",
+            "telefono",
+            "email",
+            "fecha_nacimiento",
+            "direccion",
+            "notas",
+            "grupo",
+            "favorito",
+            "otros_telefonos",
+            "otros_correos");
+
+    /** Etiqueta de la agenda -> TYPE de vCard. */
+    private static final Map<String, String> TIPOS_VCARD =
+            Map.of("Móvil", "CELL", "Casa", "HOME", "Trabajo", "WORK", "Otro", "OTHER");
 
     private final ContactoService contactos;
 
@@ -32,8 +49,10 @@ public class ExportacionService {
                             : c.getFechaNacimiento().toString(),
                     c.getDireccion(),
                     c.getNotas(),
-                    c.getGrupo() == null ? null : c.getGrupo().getNombre(),
-                    c.isFavorito() ? "si" : "no"));
+                    c.getGrupos().stream().map(Grupo::getNombre).collect(Collectors.joining("; ")),
+                    c.isFavorito() ? "si" : "no",
+                    datos(c.getOtrosTelefonos()),
+                    datos(c.getOtrosCorreos())));
         }
         return sb.toString();
     }
@@ -45,7 +64,13 @@ public class ExportacionService {
             sb.append("FN:").append(escaparVcard(c.getNombre())).append("\r\n");
             sb.append("N:").append(escaparVcard(c.getNombre())).append(";;;;\r\n");
             agregar(sb, "TEL;TYPE=CELL", c.getTelefono());
+            for (DatoContacto t : c.getOtrosTelefonos()) {
+                agregar(sb, "TEL;TYPE=" + TIPOS_VCARD.getOrDefault(t.getEtiqueta(), "OTHER"), t.getValor());
+            }
             agregar(sb, "EMAIL;TYPE=INTERNET", c.getEmail());
+            for (DatoContacto e : c.getOtrosCorreos()) {
+                agregar(sb, "EMAIL;TYPE=INTERNET," + TIPOS_VCARD.getOrDefault(e.getEtiqueta(), "OTHER"), e.getValor());
+            }
             if (c.getFechaNacimiento() != null) {
                 sb.append("BDAY:")
                         .append(c.getFechaNacimiento().format(DateTimeFormatter.ISO_LOCAL_DATE))
@@ -57,12 +82,22 @@ public class ExportacionService {
                         .append(";;;;\r\n");
             }
             agregar(sb, "NOTE", c.getNotas());
-            if (c.getGrupo() != null) {
-                agregar(sb, "CATEGORIES", c.getGrupo().getNombre());
+            if (!c.getGrupos().isEmpty()) {
+                // Cada nombre va escapado y separado por comas sin escapar.
+                sb.append("CATEGORIES:")
+                        .append(c.getGrupos().stream()
+                                .map(g -> escaparVcard(g.getNombre()))
+                                .collect(Collectors.joining(",")))
+                        .append("\r\n");
             }
             sb.append("END:VCARD\r\n");
         }
         return sb.toString();
+    }
+
+    /** "Trabajo: 300 123; Casa: 601 555", el formato que lee la importación. */
+    static String datos(List<DatoContacto> lista) {
+        return lista.stream().map(d -> d.getEtiqueta() + ": " + d.getValor()).collect(Collectors.joining("; "));
     }
 
     private static void agregar(StringBuilder sb, String campo, String valor) {

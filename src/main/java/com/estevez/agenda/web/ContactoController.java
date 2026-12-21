@@ -1,6 +1,7 @@
 package com.estevez.agenda.web;
 
 import com.estevez.agenda.dominio.Contacto;
+import com.estevez.agenda.dominio.DatoContacto;
 import com.estevez.agenda.dominio.ReglaNegocioException;
 import com.estevez.agenda.formulario.ContactoForm;
 import com.estevez.agenda.seguridad.UsuarioAutenticado;
@@ -86,6 +87,7 @@ public class ContactoController {
         model.addAttribute("favoritos", favoritos);
         model.addAttribute("orden", ordenElegido.name().toLowerCase(Locale.ROOT));
         model.addAttribute("grupos", grupos.listar(yo.getId()));
+        model.addAttribute("enPapelera", contactos.contarPapelera(yo.getId()));
         if (grupoId != null) {
             model.addAttribute("grupoActual", grupos.buscar(yo.getId(), grupoId));
         }
@@ -154,9 +156,44 @@ public class ContactoController {
     @PostMapping("/{id}/eliminar")
     public String eliminar(
             @AuthenticationPrincipal UsuarioAutenticado yo, @PathVariable Long id, RedirectAttributes flash) {
-        contactos.eliminar(yo.getId(), id);
-        flash.addFlashAttribute("msgExito", "Contacto eliminado.");
+        Contacto enviado = contactos.eliminar(yo.getId(), id);
+        flash.addFlashAttribute("msgExito", "Enviamos a «" + enviado.getNombre() + "» a la papelera.");
+        flash.addFlashAttribute("deshacerId", enviado.getId());
         return "redirect:/contactos";
+    }
+
+    @GetMapping("/papelera")
+    public String papelera(@AuthenticationPrincipal UsuarioAutenticado yo, Model model) {
+        model.addAttribute("contactos", contactos.papelera(yo.getId()));
+        model.addAttribute("dias", ContactoService.DIAS_PAPELERA);
+        return "contactos/papelera";
+    }
+
+    @PostMapping("/papelera/{id}/restaurar")
+    public String restaurar(
+            @AuthenticationPrincipal UsuarioAutenticado yo,
+            @PathVariable Long id,
+            @RequestParam(name = "volver", required = false) String volver,
+            RedirectAttributes flash) {
+        contactos.restaurar(yo.getId(), id);
+        flash.addFlashAttribute("msgExito", "Contacto recuperado.");
+        return "redirect:" + volverSeguro(volver, "/contactos/" + id);
+    }
+
+    @PostMapping("/papelera/{id}/eliminar")
+    public String borrarDefinitivo(
+            @AuthenticationPrincipal UsuarioAutenticado yo, @PathVariable Long id, RedirectAttributes flash) {
+        contactos.borrarDefinitivo(yo.getId(), id);
+        flash.addFlashAttribute("msgExito", "Contacto borrado para siempre.");
+        return "redirect:/contactos/papelera";
+    }
+
+    @PostMapping("/papelera/vaciar")
+    public String vaciarPapelera(@AuthenticationPrincipal UsuarioAutenticado yo, RedirectAttributes flash) {
+        int borrados = contactos.vaciarPapelera(yo.getId());
+        flash.addFlashAttribute(
+                "msgExito", borrados == 0 ? "La papelera ya estaba vacía." : "Papelera vaciada (" + borrados + ").");
+        return "redirect:/contactos/papelera";
     }
 
     @PostMapping("/{id}/favorito")
@@ -227,7 +264,11 @@ public class ContactoController {
     }
 
     private String formulario(UsuarioAutenticado yo, Model model, Long id) {
+        if (model.getAttribute("contacto") instanceof ContactoForm form) {
+            form.conEspaciosVacios();
+        }
         model.addAttribute("grupos", grupos.listar(yo.getId()));
+        model.addAttribute("etiquetas", DatoContacto.ETIQUETAS);
         model.addAttribute("contactoId", id);
         return "contactos/formulario";
     }
