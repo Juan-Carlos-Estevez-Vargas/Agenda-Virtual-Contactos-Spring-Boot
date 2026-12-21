@@ -32,6 +32,7 @@ public class UsuarioService {
     private final RolRepository roles;
     private final GrupoRepository grupos;
     private final PasswordEncoder passwordEncoder;
+    private final VerificacionService verificacion;
     private final String versionTerminos;
     private final Clock reloj;
 
@@ -40,12 +41,14 @@ public class UsuarioService {
             RolRepository roles,
             GrupoRepository grupos,
             PasswordEncoder passwordEncoder,
+            VerificacionService verificacion,
             @Value("${app.legal.version-terminos}") String versionTerminos,
             Clock reloj) {
         this.usuarios = usuarios;
         this.roles = roles;
         this.grupos = grupos;
         this.passwordEncoder = passwordEncoder;
+        this.verificacion = verificacion;
         this.versionTerminos = versionTerminos;
         this.reloj = reloj;
     }
@@ -69,6 +72,7 @@ public class UsuarioService {
         usuario.setTelefono(Texto.limpiar(form.getTelefono()));
         usuario.setUsername(username);
         usuario.setEmail(email);
+        usuario.setEmailVerificado(!verificacion.activa());
         usuario.setPassword(passwordEncoder.encode(form.getPassword()));
         usuario.setRoles(Set.of(rolUsuario));
         usuario.setTerminosVersion(versionTerminos);
@@ -76,6 +80,7 @@ public class UsuarioService {
         Usuario guardado = usuarios.save(usuario);
 
         GRUPOS_INICIALES.forEach(nombre -> grupos.save(new Grupo(guardado, nombre)));
+        verificacion.alRegistrar(guardado);
         return guardado;
     }
 
@@ -84,7 +89,11 @@ public class UsuarioService {
         return usuarios.findById(usuarioId).orElseThrow(() -> new RecursoNoEncontradoException("Cuenta no encontrada"));
     }
 
-    public Usuario actualizarPerfil(Long usuarioId, PerfilForm form) {
+    /**
+     * Guarda el perfil. Devuelve {@code true} si el correo cambió y quedó
+     * pendiente de confirmar (se envió un enlace a la dirección nueva).
+     */
+    public boolean actualizarPerfil(Long usuarioId, PerfilForm form) {
         Usuario usuario = buscar(usuarioId);
         String email = Texto.normalizarEmail(form.getEmail());
         if (usuarios.existsByEmailIgnoreCaseAndIdNot(email, usuarioId)) {
@@ -93,8 +102,13 @@ public class UsuarioService {
         usuario.setNombre(form.getNombre().trim());
         usuario.setApellido(form.getApellido().trim());
         usuario.setTelefono(Texto.limpiar(form.getTelefono()));
-        usuario.setEmail(email);
-        return usuario;
+        if (email.equals(usuario.getEmail())) {
+            return false;
+        }
+        if (email.equals(usuario.getEmailPendiente())) {
+            return true; // ya está pendiente: no reenvía en cada guardado
+        }
+        return verificacion.cambiar(usuario, email);
     }
 
     /** Versión vigente de la política de privacidad y los términos. */

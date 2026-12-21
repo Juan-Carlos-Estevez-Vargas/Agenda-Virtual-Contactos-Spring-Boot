@@ -62,8 +62,12 @@ public class PerfilController {
             RedirectAttributes flash) {
         if (!resultado.hasErrors()) {
             try {
-                usuarios.actualizarPerfil(yo.getId(), form);
-                flash.addFlashAttribute("msgExito", "Perfil actualizado.");
+                boolean pendiente = usuarios.actualizarPerfil(yo.getId(), form);
+                flash.addFlashAttribute(
+                        "msgExito",
+                        pendiente
+                                ? "Perfil actualizado. Te enviamos un enlace a tu correo nuevo para confirmarlo."
+                                : "Perfil actualizado.");
                 return "redirect:/perfil";
             } catch (ReglaNegocioException e) {
                 Errores.aFormulario(e, resultado);

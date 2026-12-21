@@ -76,6 +76,7 @@ class RecuperacionTest extends PruebaIntegracion {
     void elLoginMuestraElEnlaceYElFlujoCompletoCambiaLaContrasena() throws Exception {
         mvc.perform(get("/login")).andExpect(content().string(Matchers.containsString("¿Olvidaste tu contraseña?")));
         Usuario u = nuevoUsuario();
+        clearInvocations(correo); // el correo de verificación de la cuenta nueva
         // Una sesión abierta antes (por ejemplo, de quien robó la contraseña).
         MockHttpSession abierta =
                 (MockHttpSession) mvc.perform(formLogin().user(u.getUsername()).password(CLAVE))
@@ -111,6 +112,7 @@ class RecuperacionTest extends PruebaIntegracion {
     @Test
     void soloSirveElUltimoEnlaceYNoSeGuardaElTokenEnClaro() throws Exception {
         Usuario u = nuevoUsuario();
+        clearInvocations(correo); // el correo de verificación de la cuenta nueva
         String primero = pedirEnlace(u);
         String segundo = pedirEnlace(u);
 
@@ -136,6 +138,7 @@ class RecuperacionTest extends PruebaIntegracion {
     void captchaRechazadoNoEnviaNiRegistra() throws Exception {
         when(captcha.verificar(any(), any())).thenReturn(false);
         Usuario u = nuevoUsuario();
+        clearInvocations(correo); // el correo de verificación de la cuenta nueva
         mvc.perform(post("/recuperar").with(csrf()).param("email", u.getEmail()))
                 .andExpect(status().isOk())
                 .andExpect(content().string(Matchers.containsString("no eres un robot")));

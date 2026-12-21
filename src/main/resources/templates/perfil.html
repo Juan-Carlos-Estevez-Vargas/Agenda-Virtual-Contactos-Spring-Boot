@@ -51,6 +51,17 @@
 
             <button type="submit" class="btn indigo">Guardar cambios</button>
           </form>
+          <div class="card-panel orange lighten-5 mt-2" th:if="${usuario.emailPendiente}" role="status">
+            <p class="sin-margen">Tu correo nuevo, <strong th:text="${usuario.emailPendiente}">nuevo@correo.com</strong>,
+              espera confirmación. Mientras tanto seguimos usando <span th:text="${usuario.email}">ana@correo.com</span>.</p>
+            <form th:action="@{/verificar/reenviar}" method="post" class="form-en-linea">
+              <input type="hidden" name="volver" value="perfil" />
+              <button type="submit" class="btn-flat">Reenviar enlace</button>
+            </form>
+            <form th:action="@{/verificar/cancelar-cambio}" method="post" class="form-en-linea">
+              <button type="submit" class="btn-flat">Cancelar cambio</button>
+            </form>
+          </div>
         </div>
       </section>
       <section class="col s12 l6">

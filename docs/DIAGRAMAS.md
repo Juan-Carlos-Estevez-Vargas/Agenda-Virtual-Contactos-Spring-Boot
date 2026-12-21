@@ -45,10 +45,13 @@ erDiagram
   GRUPOS |o--o{ CONTACTOS : agrupa
   USUARIOS }o--o{ ROLES : "usuario_roles"
   USUARIOS ||--o{ TOKENS_RECUPERACION : "pide"
+  USUARIOS ||--o{ TOKENS_VERIFICACION : "confirma"
   USUARIOS {
     bigint id PK
     varchar username UK
     varchar email UK
+    boolean email_verificado
+    varchar email_pendiente "correo nuevo sin confirmar"
     varchar password "bcrypt"
     varchar nombre
     varchar apellido
@@ -64,6 +67,14 @@ erDiagram
     varchar token_hash UK "SHA-256, nunca el token"
     datetime expira_en "30 min"
     datetime usado_en "un solo uso"
+    datetime creado_en
+  }
+  TOKENS_VERIFICACION {
+    bigint id PK
+    bigint usuario_id FK "ON DELETE CASCADE"
+    varchar token_hash UK "SHA-256, nunca el token"
+    varchar email "correo que confirma"
+    datetime expira_en "24 h"
     datetime creado_en
   }
   ROLES {

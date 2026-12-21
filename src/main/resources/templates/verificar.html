@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{layout/base :: head('Confirma tu correo', false)}"></head>
+
+<body>
+  <a th:replace="~{layout/base :: saltar}"></a>
+  <header th:replace="~{layout/base :: navbar}"></header>
+
+  <main id="contenido" class="container">
+    <div th:replace="~{layout/base :: mensajes}"></div>
+
+    <div class="row">
+      <div class="col s12 m8 offset-m2 l6 offset-l3">
+        <h1 class="center-align">Confirma tu correo</h1>
+        <p>Te enviamos un enlace a <strong th:text="${email}">ana@correo.com</strong>. Ábrelo para empezar a usar tu
+          agenda. Vence en 24 horas; revisa también el spam.</p>
+        <form th:action="@{/verificar/reenviar}" method="post" class="center-align">
+          <button type="submit" class="btn indigo"><i class="material-icons left" aria-hidden="true">send</i>Enviar otro enlace</button>
+        </form>
+
+        <div class="card-panel mt-2">
+          <h2 class="h5">¿Escribiste mal tu correo?</h2>
+          <form th:action="@{/verificar/correo}" method="post">
+            <div class="input-field">
+              <input id="email" name="email" type="email" autocomplete="email" maxlength="120" required />
+              <label for="email">Correo correcto</label>
+            </div>
+            <button type="submit" class="btn-flat">Cambiar y enviar el enlace</button>
+          </form>
+        </div>
+        <p class="ayuda">Si no confirmas el correo en 7 días, borramos la cuenta para que nadie aparte un correo ajeno.</p>
+      </div>
+    </div>
+  </main>
+
+  <footer th:replace="~{layout/base :: footer}"></footer>
+  <th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+
+</html>

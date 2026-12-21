@@ -55,6 +55,14 @@ public class Usuario {
     @Column(nullable = false, length = 100)
     private String password;
 
+    /** Si la persona confirmó que el correo es suyo (o la cuenta es anterior a la verificación). */
+    @Column(name = "email_verificado", nullable = false)
+    private boolean emailVerificado = true;
+
+    /** Correo nuevo que espera confirmación; mientras tanto vale {@link #email}. */
+    @Column(name = "email_pendiente", length = 120)
+    private String emailPendiente;
+
     @Column(name = "terminos_version", nullable = false, length = 20)
     private String terminosVersion;
 

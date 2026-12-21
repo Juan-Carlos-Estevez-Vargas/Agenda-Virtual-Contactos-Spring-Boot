@@ -11,7 +11,7 @@ import org.springframework.stereotype.Service;
 
 /**
  * Límite de solicitudes por IP para las acciones públicas que crean cosas o
- * envían correos (registro y recuperación de contraseña). Cuenta cada intento
+ * envían correos (registro, recuperación de contraseña y verificación del correo). Cuenta cada intento
  * en una ventana fija; al pasar el tope, la acción se rechaza hasta que la
  * ventana termina.
  *
@@ -24,7 +24,8 @@ public class LimitadorSolicitudes {
     /** Acciones con límite propio. */
     public enum Accion {
         REGISTRO,
-        RECUPERACION
+        RECUPERACION,
+        VERIFICACION
     }
 
     private static final int MAX_ENTRADAS = 10_000;
@@ -38,8 +39,12 @@ public class LimitadorSolicitudes {
     public LimitadorSolicitudes(
             @Value("${app.limites.registro:5}") int registro,
             @Value("${app.limites.recuperacion:5}") int recuperacion,
+            @Value("${app.limites.verificacion:5}") int verificacion,
             @Value("${app.limites.ventana:1h}") Duration ventana) {
-        this(Map.of(Accion.REGISTRO, registro, Accion.RECUPERACION, recuperacion), ventana, Clock.systemUTC());
+        this(
+                Map.of(Accion.REGISTRO, registro, Accion.RECUPERACION, recuperacion, Accion.VERIFICACION, verificacion),
+                ventana,
+                Clock.systemUTC());
     }
 
     LimitadorSolicitudes(Map<Accion, Integer> topes, Duration ventana, Clock reloj) {
