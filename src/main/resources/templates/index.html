@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
-<head th:replace="~{layout/base :: head('Tu agenda de contactos', true)}"></head>
+<head th:replace="~{layout/base :: head(#{portada.titulo}, true)}"></head>
 
 <body>
   <a th:replace="~{layout/base :: saltar}"></a>
@@ -12,31 +12,30 @@
 
     <section class="row hero">
       <div class="col s12 m7">
-        <h1 class="indigo-text text-darken-3">Tus contactos, ordenados y en privado</h1>
-        <p class="flow-text">Guarda teléfonos, correos y cumpleaños. Organízalos en tus propios grupos, búscalos
-          al instante y llévalos a tu celular en formato vCard.</p>
+        <h1 class="indigo-text text-darken-3" th:text="#{portada.h1}">Tus contactos, ordenados y en privado</h1>
+        <p class="flow-text" th:text="#{portada.lema}">Guarda teléfonos, correos y cumpleaños.</p>
         <div class="acciones">
-          <a th:href="@{/registro}" class="btn-large indigo">Crear cuenta gratis</a>
-          <a th:href="@{/login}" class="btn-large btn-flat">Ya tengo cuenta</a>
+          <a th:href="@{/registro}" class="btn-large indigo" th:text="#{portada.crear}">Crear cuenta gratis</a>
+          <a th:href="@{/login}" class="btn-large btn-flat" th:text="#{portada.yaTengo}">Ya tengo cuenta</a>
         </div>
       </div>
       <div class="col s12 m5 center-align">
         <img th:src="@{/images/contactos-home.png}" width="360" height="360"
-          alt="Ilustración de una libreta de contactos con varias personas" />
+          th:alt="#{portada.imagen}" alt="" />
       </div>
     </section>
     <section class="row">
       <div class="col s12 m4">
-        <h2 class="h5"><i class="material-icons left indigo-text" aria-hidden="true">search</i>Búsqueda rápida</h2>
-        <p>Encuentra a cualquiera por nombre, teléfono o correo, y filtra por grupo o favoritos.</p>
+        <h2 class="h5"><i class="material-icons left indigo-text" aria-hidden="true">search</i><span th:text="#{portada.busqueda.titulo}">Búsqueda rápida</span></h2>
+        <p th:text="#{portada.busqueda.texto}">Encuentra a cualquiera.</p>
       </div>
       <div class="col s12 m4">
-        <h2 class="h5"><i class="material-icons left indigo-text" aria-hidden="true">cake</i>Cumpleaños</h2>
-        <p>El inicio te muestra los cumpleaños de los próximos 30 días para que no se te pase ninguno.</p>
+        <h2 class="h5"><i class="material-icons left indigo-text" aria-hidden="true">cake</i><span th:text="#{portada.cumple.titulo}">Cumpleaños</span></h2>
+        <p th:text="#{portada.cumple.texto}">Cumpleaños de los próximos 30 días.</p>
       </div>
       <div class="col s12 m4">
-        <h2 class="h5"><i class="material-icons left indigo-text" aria-hidden="true">lock</i>Privada y segura</h2>
-        <p>Solo tú ves tus contactos. Puedes exportarlos o borrar tu cuenta cuando quieras.</p>
+        <h2 class="h5"><i class="material-icons left indigo-text" aria-hidden="true">lock</i><span th:text="#{portada.privada.titulo}">Privada y segura</span></h2>
+        <p th:text="#{portada.privada.texto}">Solo tú ves tus contactos.</p>
       </div>
     </section>
   </main>

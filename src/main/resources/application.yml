@@ -34,12 +34,18 @@ spring:
       mail.smtp.connectiontimeout: 5000
       mail.smtp.timeout: 5000
       mail.smtp.writetimeout: 5000
-  web:
-    locale: es_CO
-    locale-resolver: fixed
+  # Textos de la interfaz en messages*.properties. El idioma se elige al pie
+  # de la página (cookie); por defecto, español (ver WebConfig).
+  messages:
+    basename: messages
+    encoding: UTF-8
+    fallback-to-system-locale: false
 
 server:
   port: ${PORT:9090}
+  # Tipo correcto del manifiesto de la app instalable (PWA).
+  mime-mappings:
+    webmanifest: application/manifest+json
   error:
     # Nunca mostrar trazas ni mensajes internos a la persona.
     include-stacktrace: never

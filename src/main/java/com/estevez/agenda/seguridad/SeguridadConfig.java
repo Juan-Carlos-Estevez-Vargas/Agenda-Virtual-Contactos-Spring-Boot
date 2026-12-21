@@ -103,6 +103,9 @@ public class SeguridadConfig {
                                 "/vendor/**",
                                 "/favicon.ico",
                                 "/robots.txt",
+                                "/manifest.webmanifest",
+                                "/sw.js",
+                                "/offline.html",
                                 "/actuator/health")
                         .permitAll()
                         .requestMatchers("/login/codigo")

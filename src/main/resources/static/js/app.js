@@ -38,4 +38,40 @@ document.addEventListener("DOMContentLoaded", function () {
       }
     });
   });
+
+  // Cambiar entre modo claro y oscuro (tema.js ya aplicó el inicial).
+  document.querySelectorAll("[data-cambiar-tema]").forEach(function (boton) {
+    function pintar() {
+      var oscuro = document.documentElement.getAttribute("data-tema") === "oscuro";
+      var icono = boton.querySelector("i");
+      if (icono) {
+        icono.textContent = oscuro ? "light_mode" : "dark_mode";
+      }
+      boton.setAttribute("aria-pressed", oscuro ? "true" : "false");
+    }
+    pintar();
+    boton.addEventListener("click", function () {
+      var oscuro = document.documentElement.getAttribute("data-tema") !== "oscuro";
+      document.documentElement.setAttribute("data-tema", oscuro ? "oscuro" : "claro");
+      try {
+        window.localStorage.setItem("agendex-tema", oscuro ? "oscuro" : "claro");
+      } catch (e) {
+        // Sin almacenamiento (modo privado): el cambio dura hasta recargar.
+      }
+      document.querySelectorAll("[data-cambiar-tema]").forEach(function (b) {
+        var i = b.querySelector("i");
+        if (i) {
+          i.textContent = oscuro ? "light_mode" : "dark_mode";
+        }
+        b.setAttribute("aria-pressed", oscuro ? "true" : "false");
+      });
+    });
+  });
+
+  // Instalar como app (PWA): el service worker solo guarda archivos estáticos.
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/sw.js").catch(function () {
+      // Sin service worker la app funciona igual, solo no se instala.
+    });
+  }
 });
