@@ -43,6 +43,19 @@
             <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
         <!-- Código QR para configurar la verificación en dos pasos (sin servicios externos). -->
+        <!-- Monitoreo de errores (Sentry). Solo envía algo si está SENTRY_DSN. -->
+        <dependency>
+            <groupId>io.sentry</groupId>
+            <artifactId>sentry-spring-boot-4-starter</artifactId>
+            <version>8.69.0</version>
+        </dependency>
+        <!-- Anotaciones que usa la API de Sentry: sin ellas javac avisa (y -Werror falla) al usarla. -->
+        <dependency>
+            <groupId>org.jetbrains</groupId>
+            <artifactId>annotations</artifactId>
+            <version>26.1.0</version>
+            <scope>provided</scope>
+        </dependency>
         <dependency>
             <groupId>com.google.zxing</groupId>
             <artifactId>core</artifactId>

@@ -74,6 +74,7 @@ Más pantallas en [`docs/capturas/`](docs/capturas/).
 | Modo oscuro (sigue al sistema o se elige con el botón de la barra) | Todas | Todas |
 | Español e inglés (enlace en el pie de página, se recuerda en una cookie) | `?idioma=es`, `?idioma=en` | Todas |
 | App instalable (PWA) con página sin conexión | `/manifest.webmanifest`, `/sw.js` | Público |
+| API REST de contactos y grupos con claves personales ([docs/API.md](docs/API.md)) | `/api/v1/contactos`, `/api/v1/grupos`, `/perfil/api` | Con clave, solo los propios |
 | Panel de administración: cuentas, totales, suspender, reactivar y borrar (sin ver contactos) | `/admin` | Solo `ADMIN_USUARIOS` |
 
 ## Tecnologías
@@ -174,6 +175,7 @@ despliega en Render. Resumen en el
 | Documento | Contenido |
 | --- | --- |
 | [Arquitectura](docs/ARQUITECTURA.md) | Piezas del sistema y cómo se conectan |
+| [API REST](docs/API.md) | Claves, rutas, parámetros, ejemplos con `curl` y errores |
 | [Diagramas](docs/DIAGRAMAS.md) | Arquitectura, datos, sesión y permisos, capas de seguridad, recuperación, términos, importación, CI y despliegue |
 | [Despliegue](docs/DESPLIEGUE.md) | Cómo montarlo desde cero, variables, copias y vuelta atrás |
 | [Seguridad](docs/SEGURIDAD_OWASP.md) | Estado de cada punto de seguridad |

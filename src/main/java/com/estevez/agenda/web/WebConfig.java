@@ -34,7 +34,8 @@ public class WebConfig implements WebMvcConfigurer {
         "/manifest.webmanifest",
         "/sw.js",
         "/offline.html",
-        "/actuator/**"
+        "/actuator/**",
+        "/api/**"
     };
 
     /** Idiomas de la interfaz. */

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head th:replace="~{layout/base :: head('Claves de la API', false)}"></head>
+
+<body>
+  <a th:replace="~{layout/base :: saltar}"></a>
+  <header th:replace="~{layout/base :: navbar}"></header>
+
+  <main id="contenido" class="container">
+    <div class="row">
+      <div class="col s12 m10 offset-m1 l8 offset-l2">
+        <p><a th:href="@{/perfil}"><i class="material-icons left" aria-hidden="true">arrow_back</i>Volver al perfil</a></p>
+        <h1>Claves de la API</h1>
+        <div th:replace="~{layout/base :: mensajes}"></div>
+
+        <div class="card-panel green lighten-4 green-text text-darken-4" role="status" th:if="${claveNueva}">
+          <p><strong>Copia tu clave ahora.</strong> Por seguridad no la volveremos a mostrar.</p>
+          <p><code class="clave-api" th:text="${claveNueva}">agx_...</code></p>
+        </div>
+
+        <p>Con una clave, otras apps o tus scripts pueden leer y editar tus contactos y grupos. Envíala en la cabecera
+          <code>Authorization: Bearer agx_...</code>. Trátala como una contraseña: quien la tenga puede ver tus contactos.</p>
+        <p>Ejemplo: <code>curl -H "Authorization: Bearer agx_..." https://tu-agenda/api/v1/contactos</code>.
+          <a href="https://github.com/Juan-Carlos-Estevez-Vargas/Agenda-Virtual-Contactos-Spring-Boot/blob/master/docs/API.md"
+            rel="noopener">Ver la documentación de la API</a>.</p>
+
+        <h2 class="h5">Crear una clave</h2>
+        <form th:action="@{/perfil/api}" method="post" th:if="${#lists.size(claves) < maximo}">
+          <div class="input-field">
+            <input id="nombre-clave" name="nombre" type="text" maxlength="60" required />
+            <label for="nombre-clave">Nombre (para saber dónde la usas, por ejemplo "Script de respaldo")</label>
+          </div>
+          <button type="submit" class="btn indigo"><i class="material-icons left" aria-hidden="true">add</i>Crear clave</button>
+        </form>
+        <p th:unless="${#lists.size(claves) < maximo}">Llegaste al máximo de <span th:text="${maximo}">10</span> claves.
+          Revoca alguna para crear otra.</p>
+
+        <h2 class="h5">Tus claves</h2>
+        <p th:if="${#lists.isEmpty(claves)}">Todavía no tienes claves.</p>
+        <ul class="collection" th:unless="${#lists.isEmpty(claves)}">
+          <li class="collection-item" th:each="c : ${claves}">
+            <strong th:text="${c.nombre}">Script</strong>
+            <code th:text="${c.prefijo} + '…'">agx_abcd…</code><br />
+            <span class="grey-text text-darken-1">Creada el <span th:text="${#temporals.format(c.creadoEn, 'dd/MM/yyyy')}">01/01/2026</span> ·
+              <span th:text="${c.ultimoUsoEn} ? 'último uso ' + ${#temporals.format(c.ultimoUsoEn, 'dd/MM/yyyy HH:mm')} : 'sin usar'">sin usar</span></span>
+            <form th:action="@{/perfil/api/{id}/revocar(id=${c.id})}" method="post" class="form-en-linea"
+              th:attr="data-confirmar='¿Revocar la clave ' + ${c.nombre} + '? Las apps que la usan dejarán de funcionar.'">
+              <button type="submit" class="btn-flat red-text" th:attr="aria-label='Revocar la clave ' + ${c.nombre}">Revocar</button>
+            </form>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </main>
+
+  <footer th:replace="~{layout/base :: footer}"></footer>
+  <th:block th:replace="~{layout/base :: scripts}"></th:block>
+</body>
+
+</html>

@@ -77,15 +77,35 @@ public class ContactoService {
 
     @Transactional(readOnly = true)
     public Page<Contacto> buscar(Long usuarioId, Filtro filtro, int pagina) {
+        return buscar(usuarioId, filtro, pagina, TAMANO_PAGINA);
+    }
+
+    /** Igual que el listado, con el tamaño de página elegido (la API permite hasta 100). */
+    @Transactional(readOnly = true)
+    public Page<Contacto> buscar(Long usuarioId, Filtro filtro, int pagina, int tamano) {
         if (filtro.grupoId() != null) {
             grupos.buscar(usuarioId, filtro.grupoId()); // 404 si el grupo no es suyo
         }
-        PageRequest pageable = PageRequest.of(Math.max(pagina, 0), TAMANO_PAGINA, filtro.orden().sort);
+        PageRequest pageable = PageRequest.of(Math.max(pagina, 0), Math.clamp(tamano, 1, 100), filtro.orden().sort);
         Page<Contacto> page = contactos.buscar(
                 usuarioId, filtro.grupoId(), filtro.soloFavoritos(), Texto.patronLike(filtro.busqueda()), pageable);
-        // La vista corre fuera de la transacción: carga los grupos ya (una consulta por lote).
-        page.forEach(c -> Hibernate.initialize(c.getGrupos()));
+        // La vista corre fuera de la transacción: carga ya las colecciones (una consulta por lote).
+        page.forEach(ContactoService::cargarColecciones);
         return page;
+    }
+
+    /** Un contacto con sus grupos, teléfonos y correos ya cargados. */
+    @Transactional(readOnly = true)
+    public Contacto buscarCompleto(Long usuarioId, Long contactoId) {
+        Contacto contacto = buscar(usuarioId, contactoId);
+        cargarColecciones(contacto);
+        return contacto;
+    }
+
+    private static void cargarColecciones(Contacto c) {
+        Hibernate.initialize(c.getGrupos());
+        Hibernate.initialize(c.getOtrosTelefonos());
+        Hibernate.initialize(c.getOtrosCorreos());
     }
 
     @Transactional(readOnly = true)

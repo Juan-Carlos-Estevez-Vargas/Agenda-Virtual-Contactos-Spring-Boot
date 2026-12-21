@@ -128,6 +128,11 @@
             </form>
           </th:block>
         </div>
+        <div class="card-panel" id="api">
+          <h2 class="h5">Acceso por API</h2>
+          <p>Crea una clave para conectar tus contactos con otras apps o scripts mediante la API REST.</p>
+          <a th:href="@{/perfil/api}" class="btn-flat"><i class="material-icons left" aria-hidden="true">vpn_key</i>Administrar claves</a>
+        </div>
         <div class="card-panel" id="aviso-cumpleanos" th:if="${avisoDisponible}">
           <h2 class="h5">Aviso de cumpleaños</h2>
           <p>Te enviamos un correo cuando se acerque el cumpleaños de tus contactos.</p>

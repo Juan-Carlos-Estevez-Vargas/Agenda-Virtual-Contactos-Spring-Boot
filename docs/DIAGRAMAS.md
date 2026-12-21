@@ -49,6 +49,7 @@ erDiagram
   USUARIOS ||--o{ TOKENS_RECUPERACION : "pide"
   USUARIOS ||--o{ TOKENS_VERIFICACION : "confirma"
   USUARIOS ||--o{ CODIGOS_RESPALDO : "guarda"
+  USUARIOS ||--o{ TOKENS_API : "crea"
   USUARIOS {
     bigint id PK
     varchar username UK
@@ -90,6 +91,14 @@ erDiagram
     bigint usuario_id FK "ON DELETE CASCADE"
     varchar codigo_hash "SHA-256"
     datetime usado_en "un solo uso"
+  }
+  TOKENS_API {
+    bigint id PK
+    bigint usuario_id FK "ON DELETE CASCADE"
+    varchar nombre
+    varchar token_hash UK "SHA-256"
+    varchar prefijo "agx_ y 4 caracteres"
+    datetime ultimo_uso_en
   }
   ROLES {
     bigint id PK

@@ -30,6 +30,9 @@ MySQL 8 y un proxy con HTTPS delante (Nginx, Caddy o el balanceador del proveedo
 | `SPRING_MAIL_USERNAME` | Servidor | no | Usuario SMTP |
 | `SPRING_MAIL_PASSWORD` | Secretos del proveedor | no | Contraseña o API key SMTP |
 | `ADMIN_USUARIOS` | Servidor | sí | Opcional: nombres de usuario con acceso al panel `/admin`, separados por comas. Se asigna el rol al arrancar; la persona debe volver a iniciar sesión |
+| `SENTRY_DSN` | Servidor | sí | Opcional: DSN de un proyecto de Sentry. Con él se envían las excepciones sin atender y los log de error, sin datos personales ni cookies. Vacío = nada sale |
+| `SENTRY_ENTORNO` | Servidor | no | Opcional: entorno que verás en Sentry (`produccion` por defecto) |
+| `LIMITE_API` | Servidor | no | Opcional: peticiones por IP y por hora a la API REST (1000 por defecto) |
 
 Las privadas van solo en los secretos del proveedor o en un `.env` fuera del
 repo (ver [`.env.example`](../.env.example)), nunca en el código.
@@ -103,6 +106,17 @@ minuto en despertar.
    las cuentas nuevas deben confirmar su correo antes de usar la agenda (las
    que ya existían quedan confirmadas). Las cuentas que no lo confirman en 7
    días se borran solas cada día a las 3:00.
+
+## Activar el monitoreo de errores
+
+1. Crea un proyecto de tipo Java / Spring Boot en [sentry.io](https://sentry.io)
+   (el plan gratuito alcanza) y copia su DSN.
+2. Guárdalo en `SENTRY_DSN` (en Render, en *Environment*) y, si quieres,
+   `SENTRY_ENTORNO`. Al reiniciar, cada error sin atender y cada log de nivel
+   `ERROR` llega a Sentry con su traza y las últimas líneas de log como
+   contexto. No se envían la IP, las cookies ni los datos de la persona
+   (`send-default-pii: false`), ni los errores esperados (404 y validaciones).
+3. En Sentry, crea una alerta para recibir un correo con cada error nuevo.
 
 ## Pasar de la versión 1 a la 2
 
