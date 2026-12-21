@@ -17,6 +17,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.estevez.agenda.dominio.Usuario;
 import com.estevez.agenda.seguridad.VerificadorCaptcha;
 import com.estevez.agenda.servicio.VerificacionService;
+import com.estevez.agenda.web.VerificacionController;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -189,6 +190,23 @@ class VerificacionCorreoTest extends PruebaIntegracion {
         assertThat(usuarioRepository.findById(vieja.getId())).isEmpty();
         assertThat(usuarioRepository.findById(reciente.getId())).isPresent();
         assertThat(usuarioRepository.findById(verificada.getId())).isPresent();
+    }
+
+    @Test
+    void revisionBasicaDelCorreoSinExpresionesRegulares() {
+        assertThat(VerificacionController.pareceCorreo("ana@ejemplo.com")).isTrue();
+        for (String malo : List.of(
+                "",
+                "ana",
+                "@ejemplo.com",
+                "ana@",
+                "ana@ejemplo",
+                "a b@ejemplo.com",
+                "a@b@c.com",
+                "ana@ejemplo.",
+                "!@!." + "!.".repeat(5000))) {
+            assertThat(VerificacionController.pareceCorreo(malo)).as(malo).isFalse();
+        }
     }
 
     @Test
