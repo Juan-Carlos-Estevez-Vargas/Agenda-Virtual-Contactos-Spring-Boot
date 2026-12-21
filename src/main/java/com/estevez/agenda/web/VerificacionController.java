@@ -73,7 +73,7 @@ public class VerificacionController {
             flash.addFlashAttribute("msgError", AuthController.MSG_LIMITE);
             return "redirect:/verificar";
         }
-        if (email.isBlank() || email.length() > 120 || !email.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
+        if (!pareceCorreo(email)) {
             flash.addFlashAttribute("msgError", "Escribe un correo válido.");
             return "redirect:/verificar";
         }
@@ -84,6 +84,27 @@ public class VerificacionController {
             flash.addFlashAttribute("msgError", e.getMessage());
         }
         return "redirect:/verificar";
+    }
+
+    /**
+     * Revisión básica sin expresiones regulares (evita ReDoS): una sola @,
+     * sin espacios, con algo antes y un punto en el dominio. El enlace que se
+     * envía es la verdadera prueba.
+     */
+    public static boolean pareceCorreo(String email) {
+        String e = email.strip();
+        int arroba = e.indexOf('@');
+        if (e.isEmpty() || e.length() > 120 || arroba < 1 || arroba != e.lastIndexOf('@')) {
+            return false;
+        }
+        for (int i = 0; i < e.length(); i++) {
+            if (Character.isWhitespace(e.charAt(i))) {
+                return false;
+            }
+        }
+        String dominio = e.substring(arroba + 1);
+        int punto = dominio.lastIndexOf('.');
+        return punto > 0 && punto < dominio.length() - 1;
     }
 
     @PostMapping("/verificar/cancelar-cambio")
