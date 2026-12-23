@@ -23,7 +23,7 @@ spring:
   mvc:
     problemdetails:
       enabled: false
-  # Correo para recuperar la contraseña. Se activa al definir SPRING_MAIL_HOST
+  # Correo para recuperar la contraseña y confirmar el correo de cada cuenta. Se activa al definir SPRING_MAIL_HOST
   # (y SPRING_MAIL_PORT, SPRING_MAIL_USERNAME, SPRING_MAIL_PASSWORD) junto con
   # CORREO_REMITENTE y URL_BASE. Sin servidor de correo, la opción no aparece.
   mail:
@@ -83,6 +83,7 @@ app:
   limites:
     registro: 5
     recuperacion: 5
+    verificacion: 5
     ventana: 1h
   # CAPTCHA de Cloudflare Turnstile: se activa solo si están las dos claves.
   turnstile:

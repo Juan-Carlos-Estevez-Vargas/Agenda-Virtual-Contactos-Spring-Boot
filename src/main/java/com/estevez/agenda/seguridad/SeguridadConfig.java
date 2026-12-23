@@ -89,6 +89,7 @@ public class SeguridadConfig {
                                 "/registro",
                                 "/recuperar",
                                 "/recuperar/*",
+                                "/confirmar-correo/*",
                                 "/acerca",
                                 "/privacidad",
                                 "/terminos",

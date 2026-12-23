@@ -85,13 +85,18 @@ public class AuthController {
             resultado.reject("captcha", MSG_CAPTCHA);
             return "registro";
         }
+        boolean porConfirmar;
         try {
-            usuarios.registrar(form);
+            porConfirmar = !usuarios.registrar(form).isEmailVerificado();
         } catch (ReglaNegocioException e) {
             Errores.aFormulario(e, resultado);
             return "registro";
         }
-        flash.addFlashAttribute("msgExito", "Tu cuenta está lista. Ya puedes iniciar sesión.");
+        flash.addFlashAttribute(
+                "msgExito",
+                porConfirmar
+                        ? "Tu cuenta está lista. Te enviamos un enlace para confirmar tu correo; ábrelo y luego inicia sesión."
+                        : "Tu cuenta está lista. Ya puedes iniciar sesión.");
         return "redirect:/login";
     }
 

@@ -34,8 +34,21 @@
     <Or>
       <Class name="com.estevez.agenda.seguridad.FiltroBloqueoLogin"/>
       <Class name="com.estevez.agenda.web.InterceptorTerminos"/>
+      <Class name="com.estevez.agenda.web.InterceptorVerificacion"/>
     </Or>
     <Bug pattern="UNVALIDATED_REDIRECT"/>
+  </Match>
+
+  <!-- Pasan a mayúsculas los nombres de campo de un vCard (FN, TEL...) y
+       normalizan nombres para encontrar duplicados. No deciden permisos ni
+       identidades: un caso raro de Unicode solo haría que no se lea un campo
+       o que no se sugiera un duplicado. -->
+  <Match>
+    <Or>
+      <Class name="com.estevez.agenda.servicio.Vcard"/>
+      <Class name="com.estevez.agenda.servicio.Claves"/>
+    </Or>
+    <Bug pattern="IMPROPER_UNICODE"/>
   </Match>
 
   <!-- HttpSecurity.build() declara `throws Exception`. -->

@@ -2,6 +2,7 @@ package com.estevez.agenda;
 
 import com.estevez.agenda.dominio.Usuario;
 import com.estevez.agenda.formulario.RegistroForm;
+import com.estevez.agenda.repositorio.UsuarioRepository;
 import com.estevez.agenda.seguridad.UsuarioAutenticado;
 import com.estevez.agenda.servicio.UsuarioService;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -29,8 +30,21 @@ public abstract class PruebaIntegracion {
     @Autowired
     protected UsuarioService usuarioService;
 
-    /** Registra un usuario nuevo con nombre único. */
+    @Autowired
+    protected UsuarioRepository usuarioRepository;
+
+    /** Registra un usuario nuevo con nombre único y el correo ya confirmado. */
     protected Usuario nuevoUsuario() {
+        Usuario u = nuevoUsuarioSinVerificar();
+        if (!u.isEmailVerificado()) {
+            u.setEmailVerificado(true);
+            u = usuarioRepository.save(u);
+        }
+        return u;
+    }
+
+    /** Registra un usuario nuevo tal como queda al registrarse (con correo configurado, sin verificar). */
+    protected Usuario nuevoUsuarioSinVerificar() {
         int n = SECUENCIA.incrementAndGet();
         RegistroForm form = new RegistroForm();
         form.setNombre("Persona");

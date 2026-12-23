@@ -191,12 +191,15 @@ public class ContactoController {
     public String importar(
             @AuthenticationPrincipal UsuarioAutenticado yo,
             @RequestParam("archivo") MultipartFile archivo,
+            @RequestParam(name = "omitirRepetidos", defaultValue = "false") boolean omitirRepetidos,
             Model model,
             RedirectAttributes flash)
             throws IOException {
-        String nombre = archivo.getOriginalFilename() == null ? "" : archivo.getOriginalFilename();
-        if (archivo.isEmpty() || !nombre.toLowerCase(Locale.ROOT).endsWith(".csv")) {
-            flash.addFlashAttribute("msgError", "Elige un archivo .csv con tus contactos.");
+        String original = archivo.getOriginalFilename();
+        String nombre = original == null ? "" : original.toLowerCase(Locale.ROOT);
+        boolean esVcard = nombre.endsWith(".vcf") || nombre.endsWith(".vcard");
+        if (archivo.isEmpty() || !(esVcard || nombre.endsWith(".csv"))) {
+            flash.addFlashAttribute("msgError", "Elige un archivo .csv o .vcf con tus contactos.");
             return "redirect:/contactos/importar";
         }
         String texto;
@@ -207,11 +210,16 @@ public class ContactoController {
                     .decode(ByteBuffer.wrap(archivo.getBytes()))
                     .toString();
         } catch (CharacterCodingException e) {
-            flash.addFlashAttribute("msgError", "Guarda el archivo como CSV UTF-8 e inténtalo de nuevo.");
+            flash.addFlashAttribute(
+                    "msgError", "Guarda el archivo en UTF-8 (en Excel: «CSV UTF-8») e inténtalo de nuevo.");
             return "redirect:/contactos/importar";
         }
         try {
-            model.addAttribute("resultado", importacion.importar(yo.getId(), texto));
+            model.addAttribute(
+                    "resultado",
+                    esVcard
+                            ? importacion.importarVcard(yo.getId(), texto, omitirRepetidos)
+                            : importacion.importarCsv(yo.getId(), texto, omitirRepetidos));
         } catch (ReglaNegocioException e) {
             model.addAttribute("msgError", e.getMessage());
         }

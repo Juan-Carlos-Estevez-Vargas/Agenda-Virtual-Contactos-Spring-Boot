@@ -56,13 +56,15 @@ Más pantallas en [`docs/capturas/`](docs/capturas/).
 | Registro con aceptación de la política | `/registro` | Público |
 | Inicio de sesión (bloqueo tras 5 fallos) | `/login` | Público |
 | Recuperar la contraseña por correo (si hay correo configurado) | `/recuperar` | Público |
+| Confirmar el correo al registrarse o al cambiarlo (si hay correo configurado) | `/verificar`, `/confirmar-correo/{token}` | Con sesión / enlace del correo |
 | Aceptar la política y los términos cuando cambian | `/terminos/aceptar` | Con sesión |
 | Panel: totales, favoritos y cumpleaños de los próximos 30 días | `/inicio` | Con sesión |
 | Contactos: buscar, filtrar por grupo o favoritos, ordenar, paginar | `/contactos` | Con sesión, solo los propios |
 | Crear, ver, editar, borrar y marcar favorito | `/contactos/nuevo`, `/contactos/{id}` | Con sesión, solo los propios |
 | Foto del contacto (JPEG o PNG, guardada en privado) | `/contactos/{id}/foto` | Con sesión, solo los propios |
 | Exportar a CSV o vCard | `/contactos/exportar.csv`, `/contactos/exportar.vcf` | Con sesión, solo los propios |
-| Importar CSV (1 MB, 1.000 filas, validación por fila) | `/contactos/importar` | Con sesión |
+| Importar CSV o vCard del celular (1 MB, 1.000 contactos, validación por contacto, omite los repetidos) | `/contactos/importar` | Con sesión |
+| Encontrar y fusionar contactos duplicados | `/contactos/duplicados` | Con sesión, solo los propios |
 | Grupos propios: crear, renombrar y borrar | `/grupos` | Con sesión, solo los propios |
 | Perfil, cambio de contraseña, cerrar sesión en los demás dispositivos y borrado de cuenta | `/perfil` | Con sesión, solo la propia |
 

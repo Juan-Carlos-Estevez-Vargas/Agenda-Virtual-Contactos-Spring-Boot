@@ -12,3 +12,4 @@ app:
   limites:
     registro: 1000
     recuperacion: 1000
+    verificacion: 1000

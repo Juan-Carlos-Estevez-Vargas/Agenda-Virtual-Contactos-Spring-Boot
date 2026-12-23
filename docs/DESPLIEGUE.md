@@ -98,7 +98,10 @@ minuto en despertar.
 2. **Correo:** con un proveedor SMTP (Resend, Brevo, Amazon SES...) define
    `SPRING_MAIL_HOST`, `SPRING_MAIL_PORT`, `SPRING_MAIL_USERNAME`,
    `SPRING_MAIL_PASSWORD`, `CORREO_REMITENTE` (de un dominio verificado) y
-   `URL_BASE`. Al reiniciar aparece "¿Olvidaste tu contraseña?" en el login.
+   `URL_BASE`. Al reiniciar aparece "¿Olvidaste tu contraseña?" en el login y
+   las cuentas nuevas deben confirmar su correo antes de usar la agenda (las
+   que ya existían quedan confirmadas). Las cuentas que no lo confirman en 7
+   días se borran solas cada día a las 3:00.
 
 ## Pasar de la versión 1 a la 2
 

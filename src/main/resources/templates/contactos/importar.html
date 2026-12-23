@@ -11,21 +11,33 @@
     <div th:replace="~{layout/base :: mensajes}"></div>
 
     <h1>Importar contactos</h1>
-    <p>Sube un archivo <strong>CSV en UTF-8</strong> de hasta 1 MB y 1.000 filas. La primera fila lleva los títulos de las
-      columnas; solo <code>nombre</code> es obligatoria. Puedes usar como modelo el archivo que descargas con
-      <a th:href="@{/contactos/exportar.csv}">Exportar CSV</a>.</p>
-    <p class="ayuda">Columnas: <code>nombre, telefono, email, fecha_nacimiento (AAAA-MM-DD), direccion, notas, grupo, favorito (si/no)</code>.
+    <p>Sube un archivo de hasta 1 MB y 1.000 contactos, en UTF-8:</p>
+    <ul class="browser-default">
+      <li><strong>vCard (.vcf)</strong>: el archivo que exportas desde los contactos de tu celular (Android o iPhone),
+        Google Contactos u Outlook. Tomamos el nombre, el primer teléfono, el primer correo, el cumpleaños, la
+        dirección, las notas y la primera etiqueta como grupo.</li>
+      <li><strong>CSV</strong>: la primera fila lleva los títulos de las columnas; solo <code>nombre</code> es
+        obligatoria. Puedes usar como modelo el archivo que descargas con
+        <a th:href="@{/contactos/exportar.csv}">Exportar CSV</a>.</li>
+    </ul>
+    <p class="ayuda">Columnas del CSV: <code>nombre, telefono, email, fecha_nacimiento (AAAA-MM-DD), direccion, notas, grupo, favorito (si/no)</code>.
       Los grupos que no existan se crean.</p>
     <form th:action="@{/contactos/importar}" method="post" enctype="multipart/form-data">
       <div class="file-field input-field">
         <div class="btn indigo">
           <span>Elegir archivo</span>
-          <input type="file" id="archivo" name="archivo" accept=".csv,text/csv" required aria-label="Archivo CSV" />
+          <input type="file" id="archivo" name="archivo" accept=".csv,.vcf,text/csv,text/vcard" required aria-label="Archivo CSV o vCard" />
         </div>
         <div class="file-path-wrapper">
-          <input class="file-path" type="text" placeholder="contactos.csv" aria-hidden="true" tabindex="-1" />
+          <input class="file-path" type="text" placeholder="contactos.vcf o contactos.csv" aria-hidden="true" tabindex="-1" />
         </div>
       </div>
+      <p>
+        <label>
+          <input type="checkbox" name="omitirRepetidos" value="true" checked />
+          <span>Omitir los contactos que ya tengo (mismo nombre y mismo teléfono o correo)</span>
+        </label>
+      </p>
       <button type="submit" class="btn indigo"><i class="material-icons left" aria-hidden="true">upload</i>Importar</button>
       <a th:href="@{/contactos}" class="btn-flat">Volver</a>
     </form>
@@ -33,11 +45,13 @@
     <section th:if="${resultado}" class="mt-2" role="status">
       <h2 class="h5">Resultado</h2>
       <p><strong th:text="${resultado.importados}">0</strong> contactos importados,
-        <strong th:text="${resultado.conError}">0</strong> filas con error.</p>
+        <strong th:text="${resultado.omitidos}">0</strong> omitidos porque ya estaban,
+        <strong th:text="${resultado.conError}">0</strong> con error.</p>
       <ul class="collection" th:unless="${resultado.errores.isEmpty()}">
         <li class="collection-item red-text text-darken-3" th:each="e : ${resultado.errores}" th:text="${e}">Línea 2</li>
       </ul>
       <a th:href="@{/contactos}" class="btn indigo">Ver contactos</a>
+      <a th:href="@{/contactos/duplicados}" class="btn-flat">Buscar duplicados</a>
     </section>
   </main>
 
