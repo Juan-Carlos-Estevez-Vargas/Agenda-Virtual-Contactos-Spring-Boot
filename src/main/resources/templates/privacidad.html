@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
-<head th:replace="~{layout/base :: head('Política de privacidad', true)}"></head>
+<head th:replace="~{layout/base :: head(#{pie.privacidad}, true)}"></head>
 
 <body>
   <a th:replace="~{layout/base :: saltar}"></a>
@@ -11,36 +11,30 @@
     <div th:replace="~{layout/base :: mensajes}"></div>
 
     <article class="texto-legal">
-      <h1>Política de privacidad</h1>
-      <p class="ayuda">Versión <span th:text="${@environment.getProperty('app.legal.version-terminos')}">2026-12-10</span>.
-        Cumple la Ley 1581 de 2012 de Colombia (protección de datos personales).</p>
-      <h2>Responsable</h2>
-      <p>Juan Carlos Estevez Vargas, responsable del tratamiento. Para ejercer tus derechos escribe por el
-        <a href="https://github.com/Juan-Carlos-Estevez-Vargas/Agenda-Virtual-Contactos-Spring-Boot/security/advisories/new" rel="noopener">canal privado del repositorio</a>
-        o por el correo que figura en el perfil de GitHub del responsable.</p>
-      <h2>Qué datos guardamos y para qué</h2>
+      <h1 th:text="#{pie.privacidad}">Política de privacidad</h1>
+      <p class="ayuda"><span th:text="#{legal.version(${@environment.getProperty('app.legal.version-terminos')})}">Versión 2026-12-10.</span>
+        <span th:text="#{privacidad.ley}">Cumple la Ley 1581 de 2012 de Colombia.</span></p>
+      <p class="ayuda" th:unless="${#locale.language == 'es'}" th:text="#{legal.traduccion}">Traducción.</p>
+      <h2 th:text="#{privacidad.responsable}">Responsable</h2>
+      <p><span th:text="#{privacidad.responsable.texto}">Juan Carlos Estevez Vargas, responsable del tratamiento. Para ejercer tus derechos escribe por el</span>
+        <a href="https://github.com/Juan-Carlos-Estevez-Vargas/Agenda-Virtual-Contactos-Spring-Boot/security/advisories/new" rel="noopener"
+          th:text="#{privacidad.responsable.canal}">canal privado del repositorio</a>
+        <span th:text="#{privacidad.responsable.correo}">o por el correo que figura en el perfil de GitHub del responsable.</span></p>
+      <h2 th:text="#{privacidad.datos}">Qué datos guardamos y para qué</h2>
       <ul class="browser-default">
-        <li>De tu cuenta: nombre, apellido, usuario, correo, teléfono (opcional) y tu contraseña cifrada con bcrypt.
-          Sirven para que inicies sesión y para identificarte.</li>
-        <li>De tus contactos: lo que tú escribas (nombre, teléfono, correo, dirección, cumpleaños, notas, grupo y, si la subes, una foto reducida a la que le quitamos los datos ocultos, como la ubicación).
-          Solo se usan para mostrártelos a ti.</li>
-        <li>La fecha y versión en que aceptaste esta política, como prueba de tu consentimiento.</li>
-        <li>Si pides recuperar tu contraseña: un código de un solo uso (se guarda solo su hash SHA-256) que vence en
-          30 minutos, y el envío del enlace a tu correo.</li>
+        <li th:text="#{privacidad.datos.1}">De tu cuenta.</li>
+        <li th:text="#{privacidad.datos.2}">De tus contactos.</li>
+        <li th:text="#{privacidad.datos.3}">La fecha y versión en que aceptaste esta política.</li>
+        <li th:text="#{privacidad.datos.4}">Si pides recuperar tu contraseña.</li>
+        <li th:text="#{privacidad.datos.5}">Si usas la API.</li>
       </ul>
-      <p>No vendemos datos, no usamos cookies de rastreo ni analítica. La cookie de sesión es necesaria para que inicies
-        sesión. Si el sitio tiene activo el CAPTCHA de Cloudflare Turnstile, solo en el registro y en la recuperación
-        de contraseña Cloudflare recibe tu IP y datos técnicos del navegador para comprobar que no eres un robot. Si
-        está activa la recuperación de contraseña, el proveedor de correo recibe tu dirección para entregarte el
-        enlace.</p>
-      <h2>Datos de terceros</h2>
-      <p>Al guardar datos de otras personas en tu agenda, declaras que tienes permiso para hacerlo y que los usarás
-        solo para fines personales.</p>
-      <h2>Cuánto tiempo</h2>
-      <p>Mientras tengas la cuenta. Al eliminarla desde tu perfil se borran de inmediato tu cuenta, tus contactos y tus grupos.</p>
-      <h2>Tus derechos</h2>
-      <p>Puedes conocer, actualizar, rectificar y suprimir tus datos desde tu perfil, exportarlos en CSV o vCard,
-        y revocar tu consentimiento borrando la cuenta.</p>
+      <p th:text="#{privacidad.terceros.texto}">No vendemos datos.</p>
+      <h2 th:text="#{privacidad.ajenos}">Datos de terceros</h2>
+      <p th:text="#{privacidad.ajenos.texto}">Al guardar datos de otras personas en tu agenda, declaras que tienes permiso.</p>
+      <h2 th:text="#{privacidad.tiempo}">Cuánto tiempo</h2>
+      <p th:text="#{privacidad.tiempo.texto}">Mientras tengas la cuenta.</p>
+      <h2 th:text="#{privacidad.derechos}">Tus derechos</h2>
+      <p th:text="#{privacidad.derechos.texto}">Puedes conocer, actualizar, rectificar y suprimir tus datos.</p>
     </article>
   </main>
 

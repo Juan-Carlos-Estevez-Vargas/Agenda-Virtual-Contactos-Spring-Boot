@@ -112,7 +112,7 @@ public class ContactoService {
     public Contacto buscar(Long usuarioId, Long contactoId) {
         return contactos
                 .findByIdAndUsuarioId(contactoId, usuarioId)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Contacto no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoException("error.contactoNoEncontrado"));
     }
 
     @Transactional(readOnly = true)
@@ -128,7 +128,7 @@ public class ContactoService {
 
     public Contacto crear(Long usuarioId, ContactoForm form) {
         if (contactos.countByUsuarioId(usuarioId) >= MAX_CONTACTOS) {
-            throw new ReglaNegocioException(null, "Llegaste al máximo de " + MAX_CONTACTOS + " contactos.");
+            throw new ReglaNegocioException(null, "regla.maxContactos", MAX_CONTACTOS);
         }
         Contacto contacto = new Contacto(usuarios.getReferenceById(usuarioId));
         copiar(usuarioId, form, contacto);
@@ -161,13 +161,13 @@ public class ContactoService {
 
     public void restaurar(Long usuarioId, Long contactoId) {
         if (contactos.restaurar(contactoId, usuarioId) == 0) {
-            throw new RecursoNoEncontradoException("Contacto no encontrado en la papelera");
+            throw new RecursoNoEncontradoException("error.contactoNoEncontrado");
         }
     }
 
     public void borrarDefinitivo(Long usuarioId, Long contactoId) {
         if (contactos.borrarDeLaPapelera(contactoId, usuarioId) == 0) {
-            throw new RecursoNoEncontradoException("Contacto no encontrado en la papelera");
+            throw new RecursoNoEncontradoException("error.contactoNoEncontrado");
         }
     }
 

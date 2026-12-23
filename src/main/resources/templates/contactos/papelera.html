@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
-<head th:replace="~{layout/base :: head('Papelera', false)}"></head>
+<head th:replace="~{layout/base :: head(#{papelera.titulo}, false)}"></head>
 
 <body>
   <a th:replace="~{layout/base :: saltar}"></a>
@@ -11,18 +11,18 @@
     <div th:replace="~{layout/base :: mensajes}"></div>
 
     <div class="encabezado">
-      <h1>Papelera</h1>
+      <h1 th:text="#{papelera.titulo}">Papelera</h1>
       <div class="acciones">
-        <a th:href="@{/contactos}" class="btn-flat"><i class="material-icons left" aria-hidden="true">arrow_back</i>Contactos</a>
+        <a th:href="@{/contactos}" class="btn-flat"><i class="material-icons left" aria-hidden="true">arrow_back</i><span th:text="#{nav.contactos}">Contactos</span></a>
         <form th:unless="${contactos.isEmpty()}" th:action="@{/contactos/papelera/vaciar}" method="post" class="form-en-linea"
-          data-confirmar="¿Vaciar la papelera? Estos contactos se borran para siempre.">
-          <button type="submit" class="btn red darken-2"><i class="material-icons left" aria-hidden="true">delete_forever</i>Vaciar</button>
+          th:attr="data-confirmar=#{papelera.confirmarVaciar}">
+          <button type="submit" class="btn red darken-2"><i class="material-icons left" aria-hidden="true">delete_forever</i><span th:text="#{papelera.vaciar}">Vaciar</span></button>
         </form>
       </div>
     </div>
-    <p>Los contactos que borras quedan aquí <span th:text="${dias}">30</span> días. Después se borran para siempre.</p>
+    <p th:text="#{papelera.explicacion(${dias})}">Los contactos que borras quedan aquí 30 días.</p>
 
-    <p class="center-align indigo-text" th:if="${contactos.isEmpty()}">La papelera está vacía.</p>
+    <p class="center-align indigo-text" th:if="${contactos.isEmpty()}" th:text="#{papelera.vacia}">La papelera está vacía.</p>
 
     <ul class="collection" th:unless="${contactos.isEmpty()}">
       <li class="collection-item avatar" th:each="c : ${contactos}">
@@ -31,17 +31,16 @@
         <p>
           <span th:text="${c.telefono}">300</span>
           <br />
-          <span class="ayuda" th:text="'Borrado el ' + ${#temporals.format(c.eliminadoEn, 'd/MM/yyyy HH:mm')}">Borrado</span>
+          <span class="ayuda" th:text="#{papelera.borradoEl(${#temporals.format(c.eliminadoEn, 'd/MM/yyyy HH:mm')})}">Borrado</span>
         </p>
         <div class="secondary-content">
           <form th:action="@{/contactos/papelera/{id}/restaurar(id=${c.id})}" method="post" class="form-en-linea">
-            <button type="submit" class="boton-icono" th:attr="aria-label='Recuperar a ' + ${c.nombre}" title="Recuperar">
+            <button type="submit" class="boton-icono" th:attr="aria-label=#{papelera.recuperarA(${c.nombre})},title=#{papelera.recuperar}">
               <i class="material-icons" aria-hidden="true">restore_from_trash</i></button>
           </form>
           <form th:action="@{/contactos/papelera/{id}/eliminar(id=${c.id})}" method="post" class="form-en-linea"
-            th:attr="data-confirmar='¿Borrar a ' + ${c.nombre} + ' para siempre? No se puede deshacer.'">
-            <button type="submit" class="boton-icono peligro" th:attr="aria-label='Borrar para siempre a ' + ${c.nombre}"
-              title="Borrar para siempre">
+            th:attr="data-confirmar=#{papelera.confirmarBorrar(${c.nombre})}">
+            <button type="submit" class="boton-icono peligro" th:attr="aria-label=#{papelera.borrarA(${c.nombre})},title=#{papelera.borrar}">
               <i class="material-icons" aria-hidden="true">delete_forever</i></button>
           </form>
         </div>

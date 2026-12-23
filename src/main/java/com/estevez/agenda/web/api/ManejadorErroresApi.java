@@ -2,6 +2,7 @@ package com.estevez.agenda.web.api;
 
 import com.estevez.agenda.dominio.RecursoNoEncontradoException;
 import com.estevez.agenda.dominio.ReglaNegocioException;
+import com.estevez.agenda.servicio.Mensajes;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
@@ -16,16 +17,23 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 @RestControllerAdvice(basePackageClasses = ManejadorErroresApi.class)
 public class ManejadorErroresApi {
 
+    private final Mensajes mensajes;
+
+    public ManejadorErroresApi(Mensajes mensajes) {
+        this.mensajes = mensajes;
+    }
+
     @ExceptionHandler(RecursoNoEncontradoException.class)
     public ProblemDetail noEncontrado(RecursoNoEncontradoException e) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, mensajes.t(e.getMessage()));
     }
 
     @ExceptionHandler(ReglaNegocioException.class)
     public ProblemDetail reglaDeNegocio(ReglaNegocioException e) {
-        ProblemDetail p = ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, e.getMessage());
+        String texto = mensajes.t(e);
+        ProblemDetail p = ProblemDetail.forStatusAndDetail(HttpStatus.UNPROCESSABLE_CONTENT, texto);
         if (e.getCampo() != null) {
-            p.setProperty("errores", Map.of(e.getCampo(), e.getMessage()));
+            p.setProperty("errores", Map.of(e.getCampo(), texto));
         }
         return p;
     }
@@ -34,13 +42,13 @@ public class ManejadorErroresApi {
     public ProblemDetail invalido(MethodArgumentNotValidException e) {
         Map<String, String> errores = new LinkedHashMap<>();
         e.getBindingResult().getFieldErrors().forEach(f -> errores.putIfAbsent(f.getField(), f.getDefaultMessage()));
-        ProblemDetail p = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Revisa los datos enviados.");
+        ProblemDetail p = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, mensajes.t("api.revisaDatos"));
         p.setProperty("errores", errores);
         return p;
     }
 
     @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
     public ProblemDetail malFormado() {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "La petición no tiene el formato esperado.");
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, mensajes.t("api.formato"));
     }
 }

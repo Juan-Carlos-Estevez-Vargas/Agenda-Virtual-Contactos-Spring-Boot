@@ -1,11 +1,13 @@
 package com.estevez.agenda.servicio;
 
+import com.estevez.agenda.dominio.Usuario;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.HexFormat;
+import java.util.Locale;
 import java.util.regex.Pattern;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -41,13 +43,16 @@ public class Correo {
     private final String urlBase;
     private final boolean hayServidor;
     private final SecureRandom aleatorio = new SecureRandom();
+    private final Mensajes mensajes;
 
     public Correo(
             ObjectProvider<JavaMailSender> correo,
             @Value("${app.correo.remitente:}") String remitente,
             @Value("${app.url-base:}") String urlBase,
-            @Value("${spring.mail.host:}") String servidorCorreo) {
+            @Value("${spring.mail.host:}") String servidorCorreo,
+            Mensajes mensajes) {
         this.correo = correo;
+        this.mensajes = mensajes;
         this.remitente = remitente == null ? "" : remitente.trim();
         this.urlBase = urlBase == null ? "" : urlBase.trim().replaceAll("/+$", "");
         this.hayServidor = servidorCorreo != null && !servidorCorreo.isBlank();
@@ -80,6 +85,21 @@ public class Correo {
         } catch (MailException e) {
             LOG.warn("No se pudo enviar un correo a la cuenta {}", cuentaId);
         }
+    }
+
+    /** Idioma en que se le escribe a la cuenta. */
+    public static Locale idioma(Usuario usuario) {
+        return Idiomas.admitido(usuario.getIdioma());
+    }
+
+    /** Texto de {@code messages*.properties} en el idioma de la cuenta. */
+    public String texto(Usuario usuario, String clave, Object... argumentos) {
+        return mensajes.t(idioma(usuario), clave, argumentos);
+    }
+
+    /** Envía un correo con asunto y cuerpo traducidos al idioma de la cuenta. */
+    public void enviar(Usuario usuario, String para, String claveAsunto, String claveTexto, Object... argumentos) {
+        enviar(para, texto(usuario, claveAsunto), texto(usuario, claveTexto, argumentos), usuario.getId());
     }
 
     public String nuevoToken() {

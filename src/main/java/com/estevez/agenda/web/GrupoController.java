@@ -4,6 +4,7 @@ import com.estevez.agenda.dominio.ReglaNegocioException;
 import com.estevez.agenda.formulario.GrupoForm;
 import com.estevez.agenda.seguridad.UsuarioAutenticado;
 import com.estevez.agenda.servicio.GrupoService;
+import com.estevez.agenda.servicio.Mensajes;
 import jakarta.validation.Valid;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
@@ -46,7 +47,7 @@ public class GrupoController {
         if (!resultado.hasErrors()) {
             try {
                 grupos.crear(yo.getId(), form.getNombre());
-                flash.addFlashAttribute("msgExito", "Grupo creado.");
+                flash.addFlashAttribute("msgExito", Mensajes.de("aviso.grupoCreado"));
                 return "redirect:/grupos";
             } catch (ReglaNegocioException e) {
                 Errores.aFormulario(e, resultado);
@@ -65,14 +66,14 @@ public class GrupoController {
             RedirectAttributes flash) {
         if (resultado.hasErrors()) {
             flash.addFlashAttribute(
-                    "msgError", resultado.getFieldErrors().getFirst().getDefaultMessage());
+                    "msgError", Mensajes.de(resultado.getFieldErrors().getFirst()));
             return "redirect:/grupos";
         }
         try {
             grupos.renombrar(yo.getId(), id, form.getNombre());
-            flash.addFlashAttribute("msgExito", "Grupo renombrado.");
+            flash.addFlashAttribute("msgExito", Mensajes.de("aviso.grupoRenombrado"));
         } catch (ReglaNegocioException e) {
-            flash.addFlashAttribute("msgError", e.getMessage());
+            flash.addFlashAttribute("msgError", Mensajes.de(e));
         }
         return "redirect:/grupos";
     }
@@ -81,7 +82,7 @@ public class GrupoController {
     public String eliminar(
             @AuthenticationPrincipal UsuarioAutenticado yo, @PathVariable Long id, RedirectAttributes flash) {
         grupos.eliminar(yo.getId(), id);
-        flash.addFlashAttribute("msgExito", "Grupo eliminado. Sus contactos siguen en tu agenda.");
+        flash.addFlashAttribute("msgExito", Mensajes.de("aviso.grupoEliminado"));
         return "redirect:/grupos";
     }
 }

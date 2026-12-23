@@ -5,6 +5,7 @@ import com.estevez.agenda.seguridad.FiltroSegundoPaso;
 import com.estevez.agenda.seguridad.IntentosLoginService;
 import com.estevez.agenda.seguridad.UsuarioAutenticado;
 import com.estevez.agenda.servicio.DosPasosService;
+import com.estevez.agenda.servicio.Mensajes;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -64,7 +65,7 @@ public class DosPasosController {
             new SecurityContextLogoutHandler().logout(request, response, auth);
             return "redirect:/login?bloqueado";
         }
-        model.addAttribute("error", "El código no es válido. Intenta con el que muestra ahora la app.");
+        model.addAttribute("error", Mensajes.de("codigo.error"));
         return "login-codigo";
     }
 
@@ -89,7 +90,7 @@ public class DosPasosController {
             model.addAttribute("respaldos", respaldos);
             return "dos-pasos-respaldos";
         } catch (ReglaNegocioException e) {
-            model.addAttribute("error", e.getMessage());
+            model.addAttribute("error", Mensajes.de(e));
             model.addAttribute("config", dosPasos.iniciar(yo.getId()));
             return "dos-pasos";
         }
@@ -109,9 +110,9 @@ public class DosPasosController {
             RedirectAttributes flash) {
         try {
             dosPasos.desactivar(yo.getId(), password, codigo);
-            flash.addFlashAttribute("msgExito", "Desactivamos la verificación en dos pasos.");
+            flash.addFlashAttribute("msgExito", Mensajes.de("aviso.dosPasosDesactivada"));
         } catch (ReglaNegocioException e) {
-            flash.addFlashAttribute("msgError", "No se desactivó: " + e.getMessage());
+            flash.addFlashAttribute("msgError", Mensajes.de(e));
         }
         return "redirect:/perfil";
     }

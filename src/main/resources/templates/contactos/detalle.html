@@ -13,22 +13,22 @@
     <div class="encabezado">
       <h1>
         <img th:if="${contacto.conFoto}" class="avatar-foto avatar-grande" th:src="@{/contactos/{id}/foto(id=${contacto.id})}"
-          th:alt="'Foto de ' + ${contacto.nombre}" width="96" height="96" />
+          th:alt="#{detalle.fotoDe(${contacto.nombre})}" width="96" height="96" />
         <span th:unless="${contacto.conFoto}" class="avatar-iniciales avatar-grande" aria-hidden="true" th:text="${contacto.iniciales}">AN</span>
         <span th:text="${contacto.nombre}">Ana</span>
-        <i th:if="${contacto.favorito}" class="material-icons estrella" title="Favorito" aria-label="Favorito">star</i>
+        <i th:if="${contacto.favorito}" class="material-icons estrella" th:attr="title=#{contactos.favorito},aria-label=#{contactos.favorito}">star</i>
       </h1>
       <div class="acciones">
         <form th:action="@{/contactos/{id}/favorito(id=${contacto.id})}" method="post" class="form-en-linea">
           <button type="submit" class="btn-flat">
             <i class="material-icons left estrella" aria-hidden="true" th:text="${contacto.favorito} ? 'star' : 'star_border'">star</i>
-            <span th:text="${contacto.favorito} ? 'Quitar de favoritos' : 'Marcar favorito'">Favorito</span>
+            <span th:text="${contacto.favorito} ? #{detalle.quitarFavorito} : #{detalle.marcarFavorito}">Favorito</span>
           </button>
         </form>
-        <a th:href="@{/contactos/{id}/editar(id=${contacto.id})}" class="btn indigo"><i class="material-icons left" aria-hidden="true">edit</i>Editar</a>
+        <a th:href="@{/contactos/{id}/editar(id=${contacto.id})}" class="btn indigo"><i class="material-icons left" aria-hidden="true">edit</i><span th:text="#{detalle.editar}">Editar</span></a>
         <form th:action="@{/contactos/{id}/eliminar(id=${contacto.id})}" method="post" class="form-en-linea"
-          th:attr="data-confirmar='¿Enviar a ' + ${contacto.nombre} + ' a la papelera? Podrás recuperarlo durante 30 días.'">
-          <button type="submit" class="btn red darken-2"><i class="material-icons left" aria-hidden="true">delete</i>A la papelera</button>
+          th:attr="data-confirmar=#{detalle.confirmarPapelera(${contacto.nombre})}">
+          <button type="submit" class="btn red darken-2"><i class="material-icons left" aria-hidden="true">delete</i><span th:text="#{detalle.aLaPapelera}">A la papelera</span></button>
         </form>
       </div>
     </div>
@@ -36,13 +36,13 @@
       <li class="collection-item" th:if="${contacto.telefono}"><i class="material-icons left" aria-hidden="true">phone</i>
         <a th:href="'tel:' + ${contacto.telefono}" th:text="${contacto.telefono}">300</a></li>
       <li class="collection-item" th:each="t : ${contacto.otrosTelefonos}"><i class="material-icons left" aria-hidden="true">phone</i>
-        <a th:href="'tel:' + ${t.valor}" th:text="${t.valor}">300</a> <span class="chip" th:text="${t.etiqueta}">Casa</span></li>
+        <a th:href="'tel:' + ${t.valor}" th:text="${t.valor}">300</a> <span class="chip" th:text="#{${'etiqueta.' + t.claveEtiqueta}}">Casa</span></li>
       <li class="collection-item" th:if="${contacto.email}"><i class="material-icons left" aria-hidden="true">email</i>
         <a th:href="'mailto:' + ${contacto.email}" th:text="${contacto.email}">ana@correo.com</a></li>
       <li class="collection-item" th:each="e : ${contacto.otrosCorreos}"><i class="material-icons left" aria-hidden="true">email</i>
-        <a th:href="'mailto:' + ${e.valor}" th:text="${e.valor}">ana@trabajo.com</a> <span class="chip" th:text="${e.etiqueta}">Trabajo</span></li>
+        <a th:href="'mailto:' + ${e.valor}" th:text="${e.valor}">ana@trabajo.com</a> <span class="chip" th:text="#{${'etiqueta.' + e.claveEtiqueta}}">Trabajo</span></li>
       <li class="collection-item" th:if="${contacto.fechaNacimiento}"><i class="material-icons left" aria-hidden="true">cake</i>
-        <span th:text="${#temporals.format(contacto.fechaNacimiento, 'd ''de'' MMMM ''de'' yyyy')}">1 de enero</span></li>
+        <span th:text="${#temporals.format(contacto.fechaNacimiento, #messages.msg('formato.fechaLarga'))}">1 de enero</span></li>
       <li class="collection-item" th:if="${contacto.direccion}"><i class="material-icons left" aria-hidden="true">home</i>
         <span th:text="${contacto.direccion}">Calle</span></li>
       <li class="collection-item" th:unless="${contacto.grupos.isEmpty()}"><i class="material-icons left" aria-hidden="true">folder</i>
@@ -51,29 +51,27 @@
         <span th:text="${contacto.notas}">Notas</span></li>
     </ul>
     <div class="card-panel">
-      <h2 class="h5">Foto</h2>
-      <p class="ayuda">JPEG o PNG de hasta 1 MB. Se recorta al centro, se reduce a 256 × 256 y se le quitan los datos
-        ocultos (como la ubicación). Solo tú puedes verla.</p>
+      <h2 class="h5" th:text="#{detalle.foto}">Foto</h2>
+      <p class="ayuda" th:text="#{detalle.foto.ayuda}">JPEG o PNG de hasta 1 MB.</p>
       <form th:action="@{/contactos/{id}/foto(id=${contacto.id})}" method="post" enctype="multipart/form-data">
         <div class="file-field input-field">
           <div class="btn indigo">
-            <span th:text="${contacto.conFoto} ? 'Cambiar foto' : 'Elegir foto'">Elegir foto</span>
-            <input type="file" id="foto" name="foto" accept="image/jpeg,image/png" required aria-label="Foto del contacto" />
+            <span th:text="${contacto.conFoto} ? #{detalle.foto.cambiar} : #{detalle.foto.elegir}">Elegir foto</span>
+            <input type="file" id="foto" name="foto" accept="image/jpeg,image/png" required th:attr="aria-label=#{detalle.foto.campo}" />
           </div>
           <div class="file-path-wrapper">
             <input class="file-path" type="text" placeholder="foto.jpg" aria-hidden="true" tabindex="-1" />
           </div>
         </div>
-        <button type="submit" class="btn indigo"><i class="material-icons left" aria-hidden="true">upload</i>Guardar foto</button>
+        <button type="submit" class="btn indigo"><i class="material-icons left" aria-hidden="true">upload</i><span th:text="#{detalle.foto.guardar}">Guardar foto</span></button>
       </form>
       <form th:if="${contacto.conFoto}" th:action="@{/contactos/{id}/foto/eliminar(id=${contacto.id})}" method="post"
-        class="mt-2" data-confirmar="¿Quitar la foto?">
-        <button type="submit" class="btn-flat"><i class="material-icons left" aria-hidden="true">no_photography</i>Quitar foto</button>
+        class="mt-2" th:attr="data-confirmar=#{detalle.foto.confirmarQuitar}">
+        <button type="submit" class="btn-flat"><i class="material-icons left" aria-hidden="true">no_photography</i><span th:text="#{detalle.foto.quitar}">Quitar foto</span></button>
       </form>
     </div>
-    <p class="ayuda">Creado el <span th:text="${#temporals.format(contacto.creadoEn, 'd/MM/yyyy HH:mm')}"></span>
-      · actualizado el <span th:text="${#temporals.format(contacto.actualizadoEn, 'd/MM/yyyy HH:mm')}"></span></p>
-    <a th:href="@{/contactos}" class="btn-flat"><i class="material-icons left" aria-hidden="true">arrow_back</i>Volver a contactos</a>
+    <p class="ayuda" th:text="#{detalle.fechas(${#temporals.format(contacto.creadoEn, 'd/MM/yyyy HH:mm')}, ${#temporals.format(contacto.actualizadoEn, 'd/MM/yyyy HH:mm')})}">Creado el ...</p>
+    <a th:href="@{/contactos}" class="btn-flat"><i class="material-icons left" aria-hidden="true">arrow_back</i><span th:text="#{detalle.volver}">Volver a contactos</span></a>
   </main>
 
   <footer th:replace="~{layout/base :: footer}"></footer>

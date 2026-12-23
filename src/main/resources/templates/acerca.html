@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
-<head th:replace="~{layout/base :: head('Acerca de', true)}"></head>
+<head th:replace="~{layout/base :: head(#{nav.acerca}, true)}"></head>
 
 <body>
   <a th:replace="~{layout/base :: saltar}"></a>
@@ -12,17 +12,16 @@
 
     <div class="row">
       <div class="col s12 m7">
-        <h1>Acerca de AgendeX</h1>
-        <p class="flow-text">AgendeX es una agenda web de código abierto para guardar y organizar contactos.</p>
-        <p>Con tu cuenta puedes registrar contactos con teléfono, correo, dirección, cumpleaños y notas; ordenarlos en
-          tus propios grupos; marcar favoritos; buscarlos; y exportarlos a CSV o vCard para llevarlos a tu celular.</p>
-        <p>Está hecha con Spring Boot, Spring Security, Thymeleaf y Materialize. El código está en
+        <h1 th:text="#{acerca.h1}">Acerca de AgendeX</h1>
+        <p class="flow-text" th:text="#{acerca.lema}">AgendeX es una agenda web de código abierto.</p>
+        <p th:text="#{acerca.texto}">Con tu cuenta puedes registrar contactos.</p>
+        <p><span th:text="#{acerca.tecnologia}">Está hecha con Spring Boot. El código está en</span>
           <a href="https://github.com/Juan-Carlos-Estevez-Vargas/Agenda-Virtual-Contactos-Spring-Boot" rel="noopener">GitHub</a>
-          con licencia MIT.</p>
+          <span th:text="#{acerca.licencia}">con licencia MIT.</span></p>
       </div>
       <div class="col s12 m5 center-align">
         <img th:src="@{/images/hands-about.jpg}" class="responsive-img" width="420" height="280"
-          alt="Manos de varias personas unidas sobre una mesa" />
+          th:alt="#{acerca.imagen}" />
       </div>
     </div>
   </main>

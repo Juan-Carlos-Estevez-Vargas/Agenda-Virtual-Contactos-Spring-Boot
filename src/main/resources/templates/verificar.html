@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
-<head th:replace="~{layout/base :: head('Confirma tu correo', false)}"></head>
+<head th:replace="~{layout/base :: head(#{verificar.titulo}, false)}"></head>
 
 <body>
   <a th:replace="~{layout/base :: saltar}"></a>
@@ -12,24 +12,23 @@
 
     <div class="row">
       <div class="col s12 m8 offset-m2 l6 offset-l3">
-        <h1 class="center-align">Confirma tu correo</h1>
-        <p>Te enviamos un enlace a <strong th:text="${email}">ana@correo.com</strong>. Ábrelo para empezar a usar tu
-          agenda. Vence en 24 horas; revisa también el spam.</p>
+        <h1 class="center-align" th:text="#{verificar.titulo}">Confirma tu correo</h1>
+        <p th:text="#{verificar.texto(${email})}">Te enviamos un enlace.</p>
         <form th:action="@{/verificar/reenviar}" method="post" class="center-align">
-          <button type="submit" class="btn indigo"><i class="material-icons left" aria-hidden="true">send</i>Enviar otro enlace</button>
+          <button type="submit" class="btn indigo"><i class="material-icons left" aria-hidden="true">send</i><span th:text="#{verificar.otro}">Enviar otro enlace</span></button>
         </form>
 
         <div class="card-panel mt-2">
-          <h2 class="h5">¿Escribiste mal tu correo?</h2>
+          <h2 class="h5" th:text="#{verificar.mal}">¿Escribiste mal tu correo?</h2>
           <form th:action="@{/verificar/correo}" method="post">
             <div class="input-field">
               <input id="email" name="email" type="email" autocomplete="email" maxlength="120" required />
-              <label for="email">Correo correcto</label>
+              <label for="email" th:text="#{verificar.correcto}">Correo correcto</label>
             </div>
-            <button type="submit" class="btn-flat">Cambiar y enviar el enlace</button>
+            <button type="submit" class="btn-flat" th:text="#{verificar.cambiar}">Cambiar y enviar el enlace</button>
           </form>
         </div>
-        <p class="ayuda">Si no confirmas el correo en 7 días, borramos la cuenta para que nadie aparte un correo ajeno.</p>
+        <p class="ayuda" th:text="#{verificar.plazo}">Si no confirmas el correo en 7 días, borramos la cuenta.</p>
       </div>
     </div>
   </main>

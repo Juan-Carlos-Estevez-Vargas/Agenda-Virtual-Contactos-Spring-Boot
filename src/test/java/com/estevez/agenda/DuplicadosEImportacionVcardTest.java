@@ -133,7 +133,7 @@ class DuplicadosEImportacionVcardTest extends PruebaIntegracion {
         assertThat(grupos.getFirst().contactos())
                 .extracting(Contacto::getId)
                 .containsExactlyInAnyOrder(a.getId(), b.getId(), c.getId());
-        assertThat(grupos.getFirst().motivos()).contains("mismo teléfono", "mismo correo");
+        assertThat(grupos.getFirst().motivos()).contains("telefono", "correo");
 
         String html = mvc.perform(get("/contactos/duplicados").with(como(yo)))
                 .andExpect(status().isOk())

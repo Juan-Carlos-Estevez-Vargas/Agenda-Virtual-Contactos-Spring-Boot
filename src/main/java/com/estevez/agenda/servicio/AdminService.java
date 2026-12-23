@@ -98,9 +98,10 @@ public class AdminService {
 
     private Usuario otraCuenta(Long adminId, Long usuarioId) {
         if (adminId.equals(usuarioId)) {
-            throw new ReglaNegocioException(null, "No puedes hacer esto con tu propia cuenta desde el panel.");
+            throw new ReglaNegocioException(null, "regla.adminPropia");
         }
-        return usuarios.findById(usuarioId).orElseThrow(() -> new RecursoNoEncontradoException("Cuenta no encontrada"));
+        return usuarios.findById(usuarioId)
+                .orElseThrow(() -> new RecursoNoEncontradoException("error.cuentaNoEncontrada"));
     }
 
     /** Al arrancar, da el rol de administrador a las cuentas de {@code ADMIN_USUARIOS}. */

@@ -2,6 +2,7 @@ package com.estevez.agenda.web;
 
 import com.estevez.agenda.dominio.ReglaNegocioException;
 import com.estevez.agenda.seguridad.UsuarioAutenticado;
+import com.estevez.agenda.servicio.Mensajes;
 import com.estevez.agenda.servicio.TokenApiService;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
@@ -43,7 +44,7 @@ public class ClavesApiController {
         try {
             model.addAttribute("claveNueva", tokens.crear(yo.getId(), nombre).clave());
         } catch (ReglaNegocioException e) {
-            model.addAttribute("msgError", e.getMessage());
+            model.addAttribute("msgError", Mensajes.de(e));
         }
         return ver(yo, model);
     }
@@ -52,7 +53,7 @@ public class ClavesApiController {
     public String revocar(
             @AuthenticationPrincipal UsuarioAutenticado yo, @PathVariable Long id, RedirectAttributes flash) {
         tokens.revocar(yo.getId(), id);
-        flash.addFlashAttribute("msgExito", "Clave revocada. Las apps que la usaban ya no pueden entrar.");
+        flash.addFlashAttribute("msgExito", Mensajes.de("aviso.claveRevocada"));
         return "redirect:/perfil/api";
     }
 }

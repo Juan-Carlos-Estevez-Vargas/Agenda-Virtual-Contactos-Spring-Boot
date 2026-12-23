@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
-<head th:replace="~{layout/base :: head('Nueva contraseña', false)}"></head>
+<head th:replace="~{layout/base :: head(#{restablecer.titulo}, false)}"></head>
 
 <body>
   <a th:replace="~{layout/base :: saltar}"></a>
@@ -12,7 +12,7 @@
 
     <div class="row">
       <div class="col s12 m8 offset-m2 l6 offset-l3">
-        <h1 class="center-align">Crea una contraseña nueva</h1>
+        <h1 class="center-align" th:text="#{restablecer.h1}">Crea una contraseña nueva</h1>
         <form th:action="@{/recuperar/{t}(t=${token})}" th:object="${form}" method="post" novalidate>
           <div class="card-panel red lighten-4" th:if="${#fields.hasGlobalErrors()}" role="alert">
             <p class="sin-margen" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></p>
@@ -21,20 +21,20 @@
             <i class="material-icons prefix" aria-hidden="true">lock</i>
             <input id="nueva" type="password" th:field="*{nueva}" autocomplete="new-password" minlength="8" maxlength="72"
               required autofocus th:attrappend="aria-invalid=${#fields.hasErrors('nueva')} ? 'true' : null" />
-            <label for="nueva">Contraseña nueva</label>
-            <span class="helper-text">Mínimo 8 caracteres.</span>
+            <label for="nueva" th:text="#{perfil.passwordNueva}">Contraseña nueva</label>
+            <span class="helper-text" th:text="#{registro.password.ayuda}">Mínimo 8 caracteres.</span>
             <div class="error-campo" th:if="${#fields.hasErrors('nueva')}" th:errors="*{nueva}"></div>
           </div>
           <div class="input-field">
             <i class="material-icons prefix" aria-hidden="true">lock</i>
             <input id="confirmar" type="password" th:field="*{confirmar}" autocomplete="new-password" required
               th:attrappend="aria-invalid=${#fields.hasErrors('confirmar')} ? 'true' : null" />
-            <label for="confirmar">Repite la contraseña</label>
+            <label for="confirmar" th:text="#{registro.confirmar}">Repite la contraseña</label>
             <div class="error-campo" th:if="${#fields.hasErrors('confirmar')}" th:errors="*{confirmar}"></div>
             <div class="error-campo" th:if="${#fields.hasErrors('confirmada')}" th:errors="*{confirmada}"></div>
           </div>
           <div class="center-align mt-2">
-            <button class="btn indigo" type="submit">Guardar contraseña</button>
+            <button class="btn indigo" type="submit" th:text="#{restablecer.guardar}">Guardar contraseña</button>
           </div>
         </form>
       </div>

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
-<head th:replace="~{layout/base :: head('Administración', false)}"></head>
+<head th:replace="~{layout/base :: head(#{admin.titulo}, false)}"></head>
 
 <body>
   <a th:replace="~{layout/base :: saltar}"></a>
@@ -10,18 +10,18 @@
   <main id="contenido" class="container">
     <div th:replace="~{layout/base :: mensajes}"></div>
 
-    <h1>Administración</h1>
-    <p class="ayuda">Aquí ves las cuentas y sus totales. Los contactos de cada persona son privados: no se muestran.</p>
+    <h1 th:text="#{admin.titulo}">Administración</h1>
+    <p class="ayuda" th:text="#{admin.intro}">Aquí ves las cuentas y sus totales.</p>
 
     <div class="row">
       <div class="col s6 m4 l2" th:each="e : ${ {
-          {'Cuentas', estadisticas.cuentas},
-          {'Nuevas (7 días)', estadisticas.nuevasUltimaSemana},
-          {'Sin confirmar', estadisticas.sinVerificar},
-          {'Con dos pasos', estadisticas.conDosPasos},
-          {'Suspendidas', estadisticas.suspendidas},
-          {'Contactos', estadisticas.contactos}} }">
-        <div class="card-panel tarjeta-numero"><span class="numero" th:text="${e[1]}">0</span> <span th:text="${e[0]}">Cuentas</span></div>
+          {'admin.cuentas', estadisticas.cuentas},
+          {'admin.nuevas', estadisticas.nuevasUltimaSemana},
+          {'admin.sinConfirmar', estadisticas.sinVerificar},
+          {'admin.conDosPasos', estadisticas.conDosPasos},
+          {'admin.suspendidas', estadisticas.suspendidas},
+          {'admin.contactos', estadisticas.contactos}} }">
+        <div class="card-panel tarjeta-numero"><span class="numero" th:text="${e[1]}">0</span> <span th:text="#{${e[0]}}">Cuentas</span></div>
       </div>
     </div>
 
@@ -29,20 +29,20 @@
       <div class="input-field col s12 m8">
         <i class="material-icons prefix" aria-hidden="true">search</i>
         <input id="q" name="q" type="search" th:value="${q}" maxlength="120" />
-        <label for="q">Buscar por usuario o correo</label>
+        <label for="q" th:text="#{admin.buscar}">Buscar por usuario o correo</label>
       </div>
-      <div class="col s12 m4"><button type="submit" class="btn indigo mt-2">Buscar</button></div>
+      <div class="col s12 m4"><button type="submit" class="btn indigo mt-2" th:text="#{contactos.buscar}">Buscar</button></div>
     </form>
 
     <table class="striped responsive-table">
       <thead>
         <tr>
-          <th scope="col">Usuario</th>
-          <th scope="col">Correo</th>
-          <th scope="col">Creada</th>
-          <th scope="col">Contactos</th>
-          <th scope="col">Estado</th>
-          <th scope="col">Acciones</th>
+          <th scope="col" th:text="#{login.usuario}">Usuario</th>
+          <th scope="col" th:text="#{duplicados.correo}">Correo</th>
+          <th scope="col" th:text="#{admin.creada}">Creada</th>
+          <th scope="col" th:text="#{admin.contactos}">Contactos</th>
+          <th scope="col" th:text="#{admin.estado}">Estado</th>
+          <th scope="col" th:text="#{admin.acciones}">Acciones</th>
         </tr>
       </thead>
       <tbody>
@@ -50,25 +50,25 @@
           <td><span th:text="${u.username}">ana</span>
             <span th:if="${u.esAdmin()}" class="chip">admin</span></td>
           <td><span th:text="${u.email}">ana@correo.com</span>
-            <span th:unless="${u.emailVerificado}" class="chip orange lighten-4">sin confirmar</span></td>
+            <span th:unless="${u.emailVerificado}" class="chip orange lighten-4" th:text="#{admin.chip.sinConfirmar}">sin confirmar</span></td>
           <td th:text="${#temporals.format(u.creadoEn, 'd/MM/yyyy')}">1/01/2026</td>
           <td th:text="${f.contactos}">0</td>
           <td>
-            <span th:if="${u.suspendido}" class="chip red lighten-4">suspendida</span>
-            <span th:unless="${u.suspendido}" class="chip green lighten-4">activa</span>
-            <span th:if="${u.totpActivo}" class="chip">2 pasos</span>
+            <span th:if="${u.suspendido}" class="chip red lighten-4" th:text="#{admin.chip.suspendida}">suspendida</span>
+            <span th:unless="${u.suspendido}" class="chip green lighten-4" th:text="#{admin.chip.activa}">activa</span>
+            <span th:if="${u.totpActivo}" class="chip" th:text="#{admin.chip.dosPasos}">2 pasos</span>
           </td>
           <td th:unless="${u.id == #authentication.principal.id}">
             <form th:action="@{/admin/cuentas/{id}/suspender(id=${u.id})}" method="post" class="form-en-linea">
               <input type="hidden" name="suspender" th:value="${!u.suspendido}" />
-              <button type="submit" class="btn-flat btn-small" th:text="${u.suspendido} ? 'Reactivar' : 'Suspender'">Suspender</button>
+              <button type="submit" class="btn-flat btn-small" th:text="${u.suspendido} ? #{admin.reactivar} : #{admin.suspender}">Suspender</button>
             </form>
             <form th:action="@{/admin/cuentas/{id}/eliminar(id=${u.id})}" method="post" class="form-en-linea"
-              th:attr="data-confirmar='¿Borrar la cuenta ' + ${u.username} + ' y todos sus contactos? No se puede deshacer.'">
-              <button type="submit" class="btn-flat btn-small red-text">Borrar</button>
+              th:attr="data-confirmar=#{admin.confirmarBorrar(${u.username})}">
+              <button type="submit" class="btn-flat btn-small red-text" th:text="#{admin.borrar}">Borrar</button>
             </form>
           </td>
-          <td th:if="${u.id == #authentication.principal.id}" class="ayuda">Tu cuenta</td>
+          <td th:if="${u.id == #authentication.principal.id}" class="ayuda" th:text="#{admin.tuCuenta}">Tu cuenta</td>
         </tr>
       </tbody>
     </table>

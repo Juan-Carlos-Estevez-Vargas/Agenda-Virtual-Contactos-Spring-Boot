@@ -35,11 +35,13 @@ spring:
       mail.smtp.timeout: 5000
       mail.smtp.writetimeout: 5000
   # Textos de la interfaz en messages*.properties. El idioma se elige al pie
-  # de la página (cookie); por defecto, español (ver WebConfig).
+  # de la página (cookie); si no, el del navegador; si no, español (ver WebConfig).
   messages:
     basename: messages
     encoding: UTF-8
     fallback-to-system-locale: false
+    # Todos los textos pasan por MessageFormat: el apóstrofo se escribe ''.
+    always-use-message-format: true
 
 # Monitoreo de errores con Sentry. Solo se activa si existe la variable
 # SENTRY_DSN (Spring la lee como sentry.dsn). Envía las excepciones sin

@@ -85,11 +85,11 @@ public class VerificacionService {
     public void corregir(Long usuarioId, String email) {
         Usuario usuario = buscar(usuarioId);
         if (usuario.isEmailVerificado()) {
-            throw new ReglaNegocioException("email", "Tu correo ya está confirmado; cámbialo desde tu perfil.");
+            throw new ReglaNegocioException("email", "regla.correoYaConfirmado");
         }
         String nuevo = Texto.normalizarEmail(email);
         if (usuarios.existsByEmailIgnoreCaseAndIdNot(nuevo, usuarioId)) {
-            throw new ReglaNegocioException("email", "Ya hay una cuenta con ese correo.");
+            throw new ReglaNegocioException("email", "regla.correoEnUso");
         }
         usuario.setEmail(nuevo);
         enviar(usuario, nuevo, false);
@@ -178,20 +178,19 @@ public class VerificacionService {
         String token = correo.nuevoToken();
         LocalDateTime ahora = LocalDateTime.now(reloj);
         tokens.save(new TokenVerificacion(usuario, Correo.hash(token), email, ahora, ahora.plus(VIGENCIA)));
-        String motivo = esCambio
-                ? "Pediste usar este correo en tu cuenta de AgendeX."
-                : "Creaste una cuenta en AgendeX con este correo.";
+        String motivo = correo.texto(usuario, esCambio ? "correo.verificar.cambio" : "correo.verificar.nueva");
         correo.enviar(
+                usuario,
                 email,
-                "AgendeX: confirma tu correo",
-                "Hola, " + usuario.getNombre() + ".\n\n"
-                        + motivo + " Para confirmarlo, abre este enlace en las próximas 24 horas:\n\n"
-                        + correo.enlace("/confirmar-correo/" + token) + "\n\n"
-                        + "Si no fuiste tú, ignora este correo.\n",
-                usuario.getId());
+                "correo.verificar.asunto",
+                "correo.verificar.texto",
+                usuario.getNombre(),
+                motivo,
+                correo.enlace("/confirmar-correo/" + token));
     }
 
     private Usuario buscar(Long usuarioId) {
-        return usuarios.findById(usuarioId).orElseThrow(() -> new RecursoNoEncontradoException("Cuenta no encontrada"));
+        return usuarios.findById(usuarioId)
+                .orElseThrow(() -> new RecursoNoEncontradoException("error.cuentaNoEncontrada"));
     }
 }

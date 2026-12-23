@@ -61,6 +61,7 @@ erDiagram
     boolean totp_activo
     boolean suspendido
     boolean tutorial_visto
+    varchar idioma "es, en, pt o fr"
     varchar password "bcrypt"
     varchar nombre
     varchar apellido

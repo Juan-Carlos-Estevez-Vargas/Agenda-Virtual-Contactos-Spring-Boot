@@ -11,39 +11,37 @@ import lombok.Data;
 @Data
 public class RegistroForm {
 
-    @NotBlank(message = "Escribe tu nombre.")
-    @Size(max = 50, message = "El nombre puede tener hasta 50 caracteres.")
+    @NotBlank(message = "{validacion.tuNombre}")
+    @Size(max = 50, message = "{validacion.nombre50}")
     private String nombre;
 
-    @NotBlank(message = "Escribe tu apellido.")
-    @Size(max = 50, message = "El apellido puede tener hasta 50 caracteres.")
+    @NotBlank(message = "{validacion.tuApellido}")
+    @Size(max = 50, message = "{validacion.apellido50}")
     private String apellido;
 
     @Pattern(regexp = Validaciones.TELEFONO, message = Validaciones.TELEFONO_MENSAJE)
     private String telefono;
 
-    @NotBlank(message = "Elige un nombre de usuario.")
-    @Pattern(
-            regexp = "^[A-Za-z0-9._-]{3,50}$",
-            message = "Usa de 3 a 50 letras sin tilde, números, punto, guion o guion bajo.")
+    @NotBlank(message = "{validacion.usuario}")
+    @Pattern(regexp = "^[A-Za-z0-9._-]{3,50}$", message = "{validacion.usuarioFormato}")
     private String username;
 
-    @NotBlank(message = "Escribe tu correo.")
-    @Email(message = "El correo no es válido.")
-    @Size(max = 120, message = "El correo puede tener hasta 120 caracteres.")
+    @NotBlank(message = "{validacion.tuCorreo}")
+    @Email(message = "{validacion.correoInvalido}")
+    @Size(max = 120, message = "{validacion.correo120}")
     private String email;
 
-    @NotBlank(message = "Escribe una contraseña.")
-    @Size(min = 8, max = 72, message = "La contraseña debe tener entre 8 y 72 caracteres.")
+    @NotBlank(message = "{validacion.password}")
+    @Size(min = 8, max = 72, message = "{validacion.passwordLargo}")
     private String password;
 
-    @NotBlank(message = "Repite la contraseña.")
+    @NotBlank(message = "{validacion.repite}")
     private String confirmarPassword;
 
-    @AssertTrue(message = "Debes aceptar la política de privacidad y los términos.")
+    @AssertTrue(message = "{validacion.aceptarTerminos}")
     private boolean aceptaTerminos;
 
-    @AssertTrue(message = "Las contraseñas no coinciden.")
+    @AssertTrue(message = "{validacion.noCoinciden}")
     public boolean isPasswordConfirmada() {
         return password == null || password.equals(confirmarPassword);
     }

@@ -18,6 +18,7 @@ import com.estevez.agenda.repositorio.ContactoRepository;
 import com.estevez.agenda.repositorio.FotoContactoRepository;
 import com.estevez.agenda.servicio.ContactoService;
 import com.estevez.agenda.servicio.FotoServiceTest;
+import com.estevez.agenda.servicio.Mensajes;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -61,7 +62,7 @@ class FotosTest extends PruebaIntegracion {
                         .with(como(duena))
                         .with(csrf()))
                 .andExpect(redirectedUrl("/contactos/" + contacto.getId()))
-                .andExpect(flash().attribute("msgExito", "Foto guardada."));
+                .andExpect(flash().attribute("msgExito", Mensajes.de("aviso.fotoGuardada")));
         assertThat(contactoRepository.findById(contacto.getId()).orElseThrow().isConFoto())
                 .isTrue();
 
@@ -79,7 +80,7 @@ class FotosTest extends PruebaIntegracion {
         mvc.perform(get("/contactos").with(como(duena))).andExpect(content().string(Matchers.containsString(ruta)));
 
         mvc.perform(post(ruta + "/eliminar").with(como(duena)).with(csrf()))
-                .andExpect(flash().attribute("msgExito", "Foto quitada."));
+                .andExpect(flash().attribute("msgExito", Mensajes.de("aviso.fotoQuitada")));
         mvc.perform(get(ruta).with(como(duena))).andExpect(status().isNotFound());
         assertThat(fotos.findById(contacto.getId())).isEmpty();
     }
@@ -110,7 +111,7 @@ class FotosTest extends PruebaIntegracion {
                         .file(new MockMultipartFile("foto", "foto.png", "image/png", "<script>".getBytes()))
                         .with(como(duena))
                         .with(csrf()))
-                .andExpect(flash().attribute("msgError", Matchers.containsString("JPEG o PNG")));
+                .andExpect(flash().attribute("msgError", Mensajes.de("regla.fotoFormato")));
         assertThat(fotos.findById(contacto.getId())).isEmpty();
     }
 

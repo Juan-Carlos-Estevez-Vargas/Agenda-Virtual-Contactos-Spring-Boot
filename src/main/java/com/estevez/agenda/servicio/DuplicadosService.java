@@ -58,9 +58,9 @@ public class DuplicadosService {
         Map<Integer, Set<String>> motivosPorRaiz = new HashMap<>();
         List<int[]> uniones = new ArrayList<>();
         List<String> motivoDeUnion = new ArrayList<>();
-        unir(todos, Claves::telefonos, "mismo teléfono", uniones, motivoDeUnion);
-        unir(todos, Claves::correos, "mismo correo", uniones, motivoDeUnion);
-        unir(todos, c -> List.of(Claves.nombre(c.getNombre())), "mismo nombre", uniones, motivoDeUnion);
+        unir(todos, Claves::telefonos, "telefono", uniones, motivoDeUnion);
+        unir(todos, Claves::correos, "correo", uniones, motivoDeUnion);
+        unir(todos, c -> List.of(Claves.nombre(c.getNombre())), "nombre", uniones, motivoDeUnion);
         for (int[] u : uniones) {
             uf.unir(u[0], u[1]);
         }
@@ -104,7 +104,7 @@ public class DuplicadosService {
                 .map(id -> contactos.buscar(usuarioId, id))
                 .toList();
         if (otros.isEmpty()) {
-            throw new ReglaNegocioException(null, "Elige al menos dos contactos para fusionar.");
+            throw new ReglaNegocioException(null, "regla.fusionarDos");
         }
         List<String> notas = new ArrayList<>();
         if (principal.getNotas() != null) {

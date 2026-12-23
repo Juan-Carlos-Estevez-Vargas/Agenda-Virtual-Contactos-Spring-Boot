@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
-<head th:replace="~{layout/base :: head(${grupoActual} ? ${grupoActual.nombre} : 'Contactos', false)}"></head>
+<head th:replace="~{layout/base :: head(${grupoActual} ? ${grupoActual.nombre} : #{contactos.titulo}, false)}"></head>
 
 <body>
   <a th:replace="~{layout/base :: saltar}"></a>
@@ -11,12 +11,12 @@
     <div th:replace="~{layout/base :: mensajes}"></div>
 
     <div class="encabezado">
-      <h1 th:text="${grupoActual} ? ${grupoActual.nombre} : 'Contactos'">Contactos</h1>
+      <h1 th:text="${grupoActual} ? ${grupoActual.nombre} : #{contactos.titulo}">Contactos</h1>
       <div class="acciones">
-        <a th:href="@{/contactos/nuevo(grupo=${grupoId})}" class="btn indigo"><i class="material-icons left" aria-hidden="true">person_add</i>Nuevo</a>
-        <a th:href="@{/contactos/importar}" class="btn-flat"><i class="material-icons left" aria-hidden="true">upload</i>Importar</a>
-        <a th:href="@{/contactos/duplicados}" class="btn-flat"><i class="material-icons left" aria-hidden="true">call_merge</i>Duplicados</a>
-        <a th:href="@{/contactos/papelera}" class="btn-flat"><i class="material-icons left" aria-hidden="true">delete</i>Papelera<span th:if="${enPapelera > 0}" th:text="' (' + ${enPapelera} + ')'"></span></a>
+        <a th:href="@{/contactos/nuevo(grupo=${grupoId})}" class="btn indigo"><i class="material-icons left" aria-hidden="true">person_add</i><span th:text="#{contactos.nuevo}">Nuevo</span></a>
+        <a th:href="@{/contactos/importar}" class="btn-flat"><i class="material-icons left" aria-hidden="true">upload</i><span th:text="#{contactos.importar}">Importar</span></a>
+        <a th:href="@{/contactos/duplicados}" class="btn-flat"><i class="material-icons left" aria-hidden="true">call_merge</i><span th:text="#{contactos.duplicados}">Duplicados</span></a>
+        <a th:href="@{/contactos/papelera}" class="btn-flat"><i class="material-icons left" aria-hidden="true">delete</i><span th:text="#{contactos.papelera}">Papelera</span><span th:if="${enPapelera > 0}" th:text="' (' + ${enPapelera} + ')'"></span></a>
         <a th:href="@{/contactos/exportar.csv}" class="btn-flat"><i class="material-icons left" aria-hidden="true">download</i>CSV</a>
         <a th:href="@{/contactos/exportar.vcf}" class="btn-flat"><i class="material-icons left" aria-hidden="true">contact_phone</i>vCard</a>
       </div>
@@ -26,38 +26,38 @@
       <div class="input-field col s12 m5">
         <i class="material-icons prefix" aria-hidden="true">search</i>
         <input id="q" name="q" type="search" th:value="${q}" maxlength="80" />
-        <label for="q">Buscar por nombre, teléfono o correo</label>
+        <label for="q" th:text="#{contactos.buscar.campo}">Buscar por nombre, teléfono o correo</label>
       </div>
       <div class="col s6 m3">
-        <label for="grupo">Grupo</label>
+        <label for="grupo" th:text="#{contactos.grupo}">Grupo</label>
         <select id="grupo" name="grupo" class="browser-default" data-enviar-al-cambiar>
-          <option value="">Todos</option>
+          <option value="" th:text="#{contactos.todos}">Todos</option>
           <option th:each="g : ${grupos}" th:value="${g.id}" th:text="${g.nombre}" th:selected="${g.id == grupoId}">Familia</option>
         </select>
       </div>
       <div class="col s6 m2">
-        <label for="orden">Orden</label>
+        <label for="orden" th:text="#{contactos.orden}">Orden</label>
         <select id="orden" name="orden" class="browser-default" data-enviar-al-cambiar>
-          <option value="nombre" th:selected="${orden == 'nombre'}">Nombre</option>
-          <option value="recientes" th:selected="${orden == 'recientes'}">Recientes</option>
+          <option value="nombre" th:selected="${orden == 'nombre'}" th:text="#{contactos.orden.nombre}">Nombre</option>
+          <option value="recientes" th:selected="${orden == 'recientes'}" th:text="#{contactos.orden.recientes}">Recientes</option>
         </select>
       </div>
       <div class="col s12 m2">
         <p>
           <label>
             <input type="checkbox" name="favoritos" value="true" th:checked="${favoritos}" data-enviar-al-cambiar />
-            <span>Solo favoritos</span>
+            <span th:text="#{contactos.soloFavoritos}">Solo favoritos</span>
           </label>
         </p>
       </div>
       <div class="col s12">
-        <button type="submit" class="btn-small indigo">Buscar</button>
-        <a th:href="@{/contactos}" class="btn-flat btn-small">Limpiar</a>
+        <button type="submit" class="btn-small indigo" th:text="#{contactos.buscar}">Buscar</button>
+        <a th:href="@{/contactos}" class="btn-flat btn-small" th:text="#{contactos.limpiar}">Limpiar</a>
       </div>
     </form>
 
-    <p th:text="${contactos.totalElements} + (${contactos.totalElements == 1} ? ' contacto' : ' contactos')">0 contactos</p>
-    <p class="center-align indigo-text" th:if="${contactos.isEmpty()}">No hay contactos que coincidan.</p>
+    <p th:text="#{contactos.total(${contactos.totalElements})}">0 contactos</p>
+    <p class="center-align indigo-text" th:if="${contactos.isEmpty()}" th:text="#{contactos.vacio}">No hay contactos que coincidan.</p>
 
     <ul class="collection" th:unless="${contactos.isEmpty()}">
       <li class="collection-item avatar" th:each="c : ${contactos}">
@@ -65,7 +65,7 @@
           th:src="@{/contactos/{id}/foto(id=${c.id})}" />
         <span th:unless="${c.conFoto}" class="avatar-iniciales" aria-hidden="true" th:text="${c.iniciales}">AN</span>
         <a class="title" th:href="@{/contactos/{id}(id=${c.id})}" th:text="${c.nombre}">Ana</a>
-        <i th:if="${c.favorito}" class="material-icons tiny estrella" title="Favorito" aria-label="Favorito">star</i>
+        <i th:if="${c.favorito}" class="material-icons tiny estrella" th:attr="title=#{contactos.favorito},aria-label=#{contactos.favorito}">star</i>
         <p>
           <span th:text="${c.telefono}">300</span>
           <span th:if="${c.email}" th:text="' · ' + ${c.email}">ana@correo.com</span>
@@ -76,15 +76,15 @@
           <form th:action="@{/contactos/{id}/favorito(id=${c.id})}" method="post" class="form-en-linea">
             <input type="hidden" name="volver" th:value="${urlBase} + '&page=' + ${contactos.number}" />
             <button type="submit" class="boton-icono"
-              th:attr="aria-label=${c.favorito} ? 'Quitar de favoritos a ' + ${c.nombre} : 'Marcar como favorito a ' + ${c.nombre}">
+              th:attr="aria-label=${c.favorito} ? #{contactos.quitarFavoritoA(${c.nombre})} : #{contactos.marcarFavoritoA(${c.nombre})}">
               <i class="material-icons estrella" aria-hidden="true" th:text="${c.favorito} ? 'star' : 'star_border'">star_border</i>
             </button>
           </form>
-          <a class="boton-icono" th:href="@{/contactos/{id}/editar(id=${c.id})}" th:attr="aria-label='Editar a ' + ${c.nombre}">
+          <a class="boton-icono" th:href="@{/contactos/{id}/editar(id=${c.id})}" th:attr="aria-label=#{contactos.editarA(${c.nombre})}">
             <i class="material-icons" aria-hidden="true">edit</i></a>
           <form th:action="@{/contactos/{id}/eliminar(id=${c.id})}" method="post" class="form-en-linea"
-            th:attr="data-confirmar='¿Enviar a ' + ${c.nombre} + ' a la papelera?'">
-            <button type="submit" class="boton-icono peligro" th:attr="aria-label='Enviar a la papelera a ' + ${c.nombre}">
+            th:attr="data-confirmar=#{contactos.confirmarPapelera(${c.nombre})}">
+            <button type="submit" class="boton-icono peligro" th:attr="aria-label=#{contactos.papeleraA(${c.nombre})}">
               <i class="material-icons" aria-hidden="true">delete</i></button>
           </form>
         </div>

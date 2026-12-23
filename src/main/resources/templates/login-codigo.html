@@ -12,7 +12,7 @@
       <div class="col s12 m8 offset-m2 l6 offset-l3">
         <h1 class="center-align" th:text="#{codigo.h1}">Verificación en dos pasos</h1>
         <p th:text="#{codigo.texto}">Abre tu app de códigos.</p>
-        <div class="card-panel red lighten-4 red-text text-darken-4" th:if="${error}" th:text="${error}" role="alert"></div>
+        <div class="card-panel red lighten-4 red-text text-darken-4" th:if="${error}" th:text="${@mensajes.texto(error)}" role="alert"></div>
         <form th:action="@{/login/codigo}" method="post">
           <div class="input-field">
             <i class="material-icons prefix" aria-hidden="true">dialpad</i>

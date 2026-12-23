@@ -91,7 +91,7 @@ public final class Csv {
             i++;
         }
         if (enComillas) {
-            throw new IllegalArgumentException("El archivo tiene una comilla sin cerrar.");
+            throw new IllegalArgumentException("comilla sin cerrar");
         }
         fila.add(celda.toString());
         agregarSiNoVacia(filas, fila);

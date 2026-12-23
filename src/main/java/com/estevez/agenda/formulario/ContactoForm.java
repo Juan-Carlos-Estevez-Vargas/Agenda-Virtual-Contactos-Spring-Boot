@@ -24,36 +24,36 @@ import org.springframework.format.annotation.DateTimeFormat;
 @Data
 public class ContactoForm {
 
-    @NotBlank(message = "Escribe el nombre del contacto.")
-    @Size(max = 80, message = "El nombre puede tener hasta 80 caracteres.")
+    @NotBlank(message = "{validacion.contactoNombre}")
+    @Size(max = 80, message = "{validacion.nombre80}")
     private String nombre;
 
     @Pattern(regexp = Validaciones.TELEFONO, message = Validaciones.TELEFONO_MENSAJE)
     private String telefono;
 
-    @Email(message = "El correo no es válido.")
-    @Size(max = 120, message = "El correo puede tener hasta 120 caracteres.")
+    @Email(message = "{validacion.correoInvalido}")
+    @Size(max = 120, message = "{validacion.correo120}")
     private String email;
 
-    @PastOrPresent(message = "La fecha de nacimiento no puede estar en el futuro.")
+    @PastOrPresent(message = "{validacion.fechaFutura}")
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate fechaNacimiento;
 
-    @Size(max = 150, message = "La dirección puede tener hasta 150 caracteres.")
+    @Size(max = 150, message = "{validacion.direccion150}")
     private String direccion;
 
-    @Size(max = 500, message = "Las notas pueden tener hasta 500 caracteres.")
+    @Size(max = 500, message = "{validacion.notas500}")
     private String notas;
 
     /** Grupos del contacto (puede estar en varios). */
     private List<Long> grupoIds = new ArrayList<>();
 
     @Valid
-    @Size(max = MAX_ADICIONALES, message = "Puedes guardar hasta 5 teléfonos adicionales.")
+    @Size(max = MAX_ADICIONALES, message = "{validacion.maxTelefonos}")
     private List<TelefonoForm> otrosTelefonos = new ArrayList<>();
 
     @Valid
-    @Size(max = MAX_ADICIONALES, message = "Puedes guardar hasta 5 correos adicionales.")
+    @Size(max = MAX_ADICIONALES, message = "{validacion.maxCorreos}")
     private List<CorreoForm> otrosCorreos = new ArrayList<>();
 
     private boolean favorito;
@@ -85,8 +85,8 @@ public class ContactoForm {
     @AllArgsConstructor
     public static class CorreoForm {
 
-        @Email(message = "El correo adicional no es válido.")
-        @Size(max = 120, message = "El correo puede tener hasta 120 caracteres.")
+        @Email(message = "{validacion.correoAdicionalInvalido}")
+        @Size(max = 120, message = "{validacion.correo120}")
         private String valor;
 
         private String etiqueta = DatoContacto.OTRO;

@@ -1,6 +1,7 @@
 package com.estevez.agenda.web;
 
 import com.estevez.agenda.seguridad.UsuarioAutenticado;
+import com.estevez.agenda.servicio.Mensajes;
 import com.estevez.agenda.servicio.UsuarioService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -39,7 +40,7 @@ public class TerminosController {
             Model model) {
         if (!acepta) {
             model.addAttribute("version", usuarios.versionTerminos());
-            model.addAttribute("error", "Marca la casilla para aceptar y seguir.");
+            model.addAttribute("error", Mensajes.de("aviso.marcarCasilla"));
             return "terminos-aceptar";
         }
         usuarios.aceptarTerminos(yo.getId());

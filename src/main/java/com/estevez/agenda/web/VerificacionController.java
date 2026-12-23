@@ -5,6 +5,7 @@ import com.estevez.agenda.dominio.Usuario;
 import com.estevez.agenda.seguridad.LimitadorSolicitudes;
 import com.estevez.agenda.seguridad.LimitadorSolicitudes.Accion;
 import com.estevez.agenda.seguridad.UsuarioAutenticado;
+import com.estevez.agenda.servicio.Mensajes;
 import com.estevez.agenda.servicio.UsuarioService;
 import com.estevez.agenda.servicio.VerificacionService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -54,11 +55,11 @@ public class VerificacionController {
             RedirectAttributes flash) {
         String destino = "perfil".equals(volver) ? "redirect:/perfil" : "redirect:/verificar";
         if (!limitador.permitir(Accion.VERIFICACION, request.getRemoteAddr())) {
-            flash.addFlashAttribute("msgError", AuthController.MSG_LIMITE);
+            flash.addFlashAttribute("msgError", Mensajes.de(AuthController.MSG_LIMITE));
             return destino;
         }
         verificacion.reenviar(yo.getId());
-        flash.addFlashAttribute("msgExito", "Te enviamos un enlace nuevo. Revisa también el spam.");
+        flash.addFlashAttribute("msgExito", Mensajes.de("aviso.enlaceNuevo"));
         return destino;
     }
 
@@ -70,18 +71,18 @@ public class VerificacionController {
             HttpServletRequest request,
             RedirectAttributes flash) {
         if (!limitador.permitir(Accion.VERIFICACION, request.getRemoteAddr())) {
-            flash.addFlashAttribute("msgError", AuthController.MSG_LIMITE);
+            flash.addFlashAttribute("msgError", Mensajes.de(AuthController.MSG_LIMITE));
             return "redirect:/verificar";
         }
         if (!pareceCorreo(email)) {
-            flash.addFlashAttribute("msgError", "Escribe un correo válido.");
+            flash.addFlashAttribute("msgError", Mensajes.de("aviso.correoValido"));
             return "redirect:/verificar";
         }
         try {
             verificacion.corregir(yo.getId(), email);
-            flash.addFlashAttribute("msgExito", "Listo. Te enviamos el enlace a tu correo nuevo.");
+            flash.addFlashAttribute("msgExito", Mensajes.de("aviso.enlaceCorreoNuevo"));
         } catch (ReglaNegocioException e) {
-            flash.addFlashAttribute("msgError", e.getMessage());
+            flash.addFlashAttribute("msgError", Mensajes.de(e));
         }
         return "redirect:/verificar";
     }
@@ -110,7 +111,7 @@ public class VerificacionController {
     @PostMapping("/verificar/cancelar-cambio")
     public String cancelarCambio(@AuthenticationPrincipal UsuarioAutenticado yo, RedirectAttributes flash) {
         verificacion.cancelarCambio(yo.getId());
-        flash.addFlashAttribute("msgExito", "Cancelamos el cambio de correo.");
+        flash.addFlashAttribute("msgExito", Mensajes.de("aviso.cambioCancelado"));
         return "redirect:/perfil";
     }
 
@@ -127,10 +128,10 @@ public class VerificacionController {
                 && yo.getId().equals(cuenta.get());
         if (conSesion) {
             sesion.setAttribute(InterceptorVerificacion.ATRIBUTO, Boolean.TRUE);
-            flash.addFlashAttribute("msgExito", "¡Correo confirmado!");
+            flash.addFlashAttribute("msgExito", Mensajes.de("aviso.correoConfirmado"));
             return "redirect:/inicio";
         }
-        flash.addFlashAttribute("msgExito", "¡Correo confirmado! Ya puedes iniciar sesión.");
+        flash.addFlashAttribute("msgExito", Mensajes.de("aviso.correoConfirmadoLogin"));
         return "redirect:/login";
     }
 }

@@ -61,13 +61,19 @@
 
   <!-- ?idioma= solo se usa si es uno de los idiomas admitidos (WebConfig.IDIOMAS). -->
   <Match>
-    <Class name="com.estevez.agenda.web.WebConfig$1"/>
+    <Class name="com.estevez.agenda.web.InterceptorIdioma"/>
     <Bug pattern="SERVLET_PARAMETER"/>
   </Match>
 
   <!-- La cabecera Authorization es la credencial de la API: se compara su SHA-256 con las claves guardadas. -->
   <Match>
     <Class name="com.estevez.agenda.seguridad.FiltroTokenApi"/>
+    <Bug pattern="SERVLET_HEADER"/>
+  </Match>
+
+  <!-- Accept-Language solo elige entre los idiomas admitidos; cualquier otro valor deja español. -->
+  <Match>
+    <Class name="com.estevez.agenda.web.WebConfig"/>
     <Bug pattern="SERVLET_HEADER"/>
   </Match>
 </FindBugsFilter>

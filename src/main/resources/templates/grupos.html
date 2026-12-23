@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
-<head th:replace="~{layout/base :: head('Grupos', false)}"></head>
+<head th:replace="~{layout/base :: head(#{grupos.titulo}, false)}"></head>
 
 <body>
   <a th:replace="~{layout/base :: saltar}"></a>
@@ -11,7 +11,7 @@
     <div th:replace="~{layout/base :: mensajes}"></div>
 
     <div class="encabezado">
-      <h1>Grupos</h1>
+      <h1 th:text="#{grupos.titulo}">Grupos</h1>
     </div>
     <form th:action="@{/grupos}" th:object="${grupo}" method="post" class="row" novalidate>
       <div class="col s12 m8">
@@ -19,36 +19,36 @@
             <i class="material-icons prefix" aria-hidden="true">create_new_folder</i>
             <input id="nombre" type="text" th:field="*{nombre}" maxlength="40" required
               th:attrappend="aria-invalid=${#fields.hasErrors('nombre')} ? 'true' : null" />
-            <label for="nombre">Nombre del grupo nuevo</label>
+            <label for="nombre" th:text="#{grupos.nombreNuevo}">Nombre del grupo nuevo</label>
             <div class="error-campo" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></div>
           </div>
       </div>
       <div class="col s12 m4 input-field">
-        <button type="submit" class="btn indigo"><i class="material-icons left" aria-hidden="true">add</i>Crear grupo</button>
+        <button type="submit" class="btn indigo"><i class="material-icons left" aria-hidden="true">add</i><span th:text="#{grupos.crear}">Crear grupo</span></button>
       </div>
     </form>
 
-    <p th:if="${resumen.isEmpty()}">Aún no tienes grupos.</p>
+    <p th:if="${resumen.isEmpty()}" th:text="#{formulario.sinGrupos}">Aún no tienes grupos.</p>
     <ul class="collection" th:unless="${resumen.isEmpty()}">
       <li class="collection-item" th:each="r : ${resumen}">
         <a th:href="@{/contactos(grupo=${r.grupo.id})}"><strong th:text="${r.grupo.nombre}">Familia</strong></a>
-        <span class="grey-text text-darken-2" th:text="'· ' + ${r.total} + (${r.total == 1} ? ' contacto' : ' contactos')">· 0 contactos</span>
+        <span class="grey-text text-darken-2" th:text="'· ' + #{contactos.total(${r.total})}">· 0 contactos</span>
         <div class="secondary-content">
-          <button type="button" class="boton-icono" th:attr="data-alternar='renombrar-' + ${r.grupo.id}, aria-label='Renombrar ' + ${r.grupo.nombre}">
+          <button type="button" class="boton-icono" th:attr="data-alternar='renombrar-' + ${r.grupo.id}, aria-label=#{grupos.renombrarA(${r.grupo.nombre})}">
             <i class="material-icons" aria-hidden="true">edit</i></button>
           <form th:action="@{/grupos/{id}/eliminar(id=${r.grupo.id})}" method="post" class="form-en-linea"
-            th:attr="data-confirmar='¿Eliminar el grupo ' + ${r.grupo.nombre} + '? Sus contactos no se borran.'">
-            <button type="submit" class="boton-icono peligro" th:attr="aria-label='Eliminar ' + ${r.grupo.nombre}">
+            th:attr="data-confirmar=#{grupos.confirmarEliminar(${r.grupo.nombre})}">
+            <button type="submit" class="boton-icono peligro" th:attr="aria-label=#{grupos.eliminarA(${r.grupo.nombre})}">
               <i class="material-icons" aria-hidden="true">delete</i></button>
           </form>
         </div>
         <form th:id="'renombrar-' + ${r.grupo.id}" th:action="@{/grupos/{id}(id=${r.grupo.id})}" method="post" class="row oculto">
           <div class="input-field col s12 m8">
             <input type="text" name="nombre" th:id="'nombre-' + ${r.grupo.id}" th:value="${r.grupo.nombre}" maxlength="40" required />
-            <label th:for="'nombre-' + ${r.grupo.id}" class="active">Nuevo nombre</label>
+            <label th:for="'nombre-' + ${r.grupo.id}" class="active" th:text="#{grupos.nuevoNombre}">Nuevo nombre</label>
           </div>
           <div class="input-field col s12 m4">
-            <button type="submit" class="btn-small indigo">Guardar</button>
+            <button type="submit" class="btn-small indigo" th:text="#{comun.guardar}">Guardar</button>
           </div>
         </form>
       </li>

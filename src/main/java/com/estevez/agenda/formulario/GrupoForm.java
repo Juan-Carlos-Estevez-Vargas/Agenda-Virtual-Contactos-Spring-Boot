@@ -7,7 +7,7 @@ import lombok.Data;
 @Data
 public class GrupoForm {
 
-    @NotBlank(message = "Escribe el nombre del grupo.")
-    @Size(max = 40, message = "El nombre puede tener hasta 40 caracteres.")
+    @NotBlank(message = "{validacion.grupoNombre}")
+    @Size(max = 40, message = "{validacion.nombre40}")
     private String nombre;
 }

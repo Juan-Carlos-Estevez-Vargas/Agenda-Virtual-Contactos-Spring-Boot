@@ -45,7 +45,7 @@ public class FotoService {
     static final int MAX_LADO_ORIGINAL = 6000;
     static final long MAX_PIXELES_ORIGINAL = 25_000_000L;
 
-    private static final String MSG_FORMATO = "La foto debe ser una imagen JPEG o PNG.";
+    private static final String MSG_FORMATO = "regla.fotoFormato";
 
     private final ContactoService contactos;
     private final FotoContactoRepository fotos;
@@ -81,7 +81,7 @@ public class FotoService {
         Contacto contacto = contactos.buscar(usuarioId, contactoId);
         return fotos.findById(contacto.getId())
                 .map(FotoContacto::getContenido)
-                .orElseThrow(() -> new RecursoNoEncontradoException("El contacto no tiene foto"));
+                .orElseThrow(() -> new RecursoNoEncontradoException("error.sinFoto"));
     }
 
     static byte[] miniatura(byte[] archivo) {
@@ -96,7 +96,7 @@ public class FotoService {
                 return jpeg;
             }
         }
-        throw new ReglaNegocioException(null, "No se pudo reducir la foto. Prueba con otra imagen.");
+        throw new ReglaNegocioException(null, "regla.fotoReducir");
     }
 
     private static boolean esJpeg(byte[] b) {
@@ -134,8 +134,7 @@ public class FotoService {
                         || ancho > MAX_LADO_ORIGINAL
                         || alto > MAX_LADO_ORIGINAL
                         || (long) ancho * alto > MAX_PIXELES_ORIGINAL) {
-                    throw new ReglaNegocioException(
-                            null, "La foto es demasiado grande: máximo 6.000 píxeles por lado.");
+                    throw new ReglaNegocioException(null, "regla.fotoGrande");
                 }
                 return lector.read(0);
             } finally {
@@ -145,7 +144,7 @@ public class FotoService {
             if (e instanceof ReglaNegocioException regla) {
                 throw regla;
             }
-            throw new ReglaNegocioException(null, "No se pudo leer la foto. Prueba con otra imagen.");
+            throw new ReglaNegocioException(null, "regla.fotoLeer");
         }
     }
 

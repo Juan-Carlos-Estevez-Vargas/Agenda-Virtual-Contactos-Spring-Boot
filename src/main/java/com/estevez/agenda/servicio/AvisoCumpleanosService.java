@@ -9,7 +9,6 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
-import java.util.Locale;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -29,8 +28,6 @@ public class AvisoCumpleanosService {
     public static final List<Integer> OPCIONES = List.of(0, 1, 3, 7);
 
     private static final Logger LOG = LoggerFactory.getLogger(AvisoCumpleanosService.class);
-    private static final DateTimeFormatter FECHA =
-            DateTimeFormatter.ofPattern("EEEE d 'de' MMMM", Locale.forLanguageTag("es-CO"));
 
     private final UsuarioRepository usuarios;
     private final ContactoService contactos;
@@ -52,10 +49,10 @@ public class AvisoCumpleanosService {
     @Transactional
     public void configurar(Long usuarioId, Integer dias) {
         if (dias != null && !OPCIONES.contains(dias)) {
-            throw new ReglaNegocioException(null, "Elige una de las opciones.");
+            throw new ReglaNegocioException(null, "regla.elegirOpcion");
         }
         Usuario u = usuarios.findById(usuarioId)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Cuenta no encontrada"));
+                .orElseThrow(() -> new RecursoNoEncontradoException("error.cuentaNoEncontrada"));
         u.setAvisoCumpleanosDias(dias);
     }
 
@@ -76,7 +73,7 @@ public class AvisoCumpleanosService {
             if (lista.isEmpty()) {
                 continue;
             }
-            correo.enviar(u.getEmail(), asunto(lista, dias), texto(u, lista, dias), u.getId());
+            correo.enviar(u.getEmail(), asunto(u, lista, dias), texto(u, lista, dias), u.getId());
             enviados++;
         }
         if (enviados > 0) {
@@ -85,24 +82,31 @@ public class AvisoCumpleanosService {
         return enviados;
     }
 
-    static String asunto(List<Cumpleanos> lista, int dias) {
-        String quien = lista.size() == 1 ? lista.getFirst().contacto().getNombre() : lista.size() + " contactos";
-        return "AgendeX: " + quien
-                + (dias == 0 ? " cumple hoy" : lista.size() == 1 ? " cumple pronto" : " cumplen pronto");
+    private String asunto(Usuario u, List<Cumpleanos> lista, int dias) {
+        if (lista.size() == 1) {
+            String nombre = lista.getFirst().contacto().getNombre();
+            return correo.texto(u, dias == 0 ? "correo.cumple.asuntoUnoHoy" : "correo.cumple.asuntoUno", nombre);
+        }
+        return correo.texto(
+                u, dias == 0 ? "correo.cumple.asuntoVariosHoy" : "correo.cumple.asuntoVarios", lista.size());
     }
 
     private String texto(Usuario u, List<Cumpleanos> lista, int dias) {
-        StringBuilder sb = new StringBuilder("Hola, " + u.getNombre() + ".\n\n");
-        sb.append(dias == 0 ? "Hoy es el cumpleaños de:\n\n" : "Se acercan estos cumpleaños:\n\n");
+        DateTimeFormatter fecha =
+                DateTimeFormatter.ofPattern(correo.texto(u, "correo.cumple.formatoFecha"), Correo.idioma(u));
+        StringBuilder sb = new StringBuilder(correo.texto(u, "correo.saludo", u.getNombre()));
+        sb.append("\n\n")
+                .append(correo.texto(u, dias == 0 ? "correo.cumple.hoy" : "correo.cumple.pronto"))
+                .append("\n\n");
         for (Cumpleanos c : lista) {
             sb.append("• ").append(c.contacto().getNombre());
             if (c.edad() > 0) {
-                sb.append(" (cumple ").append(c.edad()).append(")");
+                sb.append(' ').append(correo.texto(u, "correo.cumple.edad", c.edad()));
             }
-            sb.append(", ").append(c.fecha().format(FECHA)).append('\n');
+            sb.append(", ").append(c.fecha().format(fecha)).append('\n');
         }
-        sb.append("\nPuedes cambiar o apagar este aviso en tu perfil: ")
-                .append(correo.enlace("/perfil"))
+        sb.append('\n')
+                .append(correo.texto(u, "correo.cumple.pie", correo.enlace("/perfil")))
                 .append('\n');
         return sb.toString();
     }
