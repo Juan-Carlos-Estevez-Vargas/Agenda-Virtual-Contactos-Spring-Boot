@@ -25,7 +25,8 @@ public class LimitadorSolicitudes {
     public enum Accion {
         REGISTRO,
         RECUPERACION,
-        VERIFICACION
+        VERIFICACION,
+        API
     }
 
     private static final int MAX_ENTRADAS = 10_000;
@@ -40,9 +41,14 @@ public class LimitadorSolicitudes {
             @Value("${app.limites.registro:5}") int registro,
             @Value("${app.limites.recuperacion:5}") int recuperacion,
             @Value("${app.limites.verificacion:5}") int verificacion,
+            @Value("${app.limites.api:1000}") int api,
             @Value("${app.limites.ventana:1h}") Duration ventana) {
         this(
-                Map.of(Accion.REGISTRO, registro, Accion.RECUPERACION, recuperacion, Accion.VERIFICACION, verificacion),
+                Map.of(
+                        Accion.REGISTRO, registro,
+                        Accion.RECUPERACION, recuperacion,
+                        Accion.VERIFICACION, verificacion,
+                        Accion.API, api),
                 ventana,
                 Clock.systemUTC());
     }

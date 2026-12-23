@@ -1,11 +1,15 @@
 package com.estevez.agenda.seguridad;
 
+import com.estevez.agenda.servicio.TokenApiService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.session.SessionRegistry;
 import org.springframework.security.core.session.SessionRegistryImpl;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
@@ -13,6 +17,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.context.RequestAttributeSecurityContextRepository;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 import org.springframework.security.web.session.HttpSessionEventPublisher;
 
@@ -30,6 +35,8 @@ import org.springframework.security.web.session.HttpSessionEventPublisher;
  *       solo deja ver la página del código.
  *   <li>Registro de sesiones: al cambiar la contraseña se cierran las demás.
  *   <li>CAPTCHA opcional (Cloudflare Turnstile): solo amplía la CSP si está activo.
+ *   <li>API REST ({@code /api/**}) en una cadena aparte: sin sesión ni cookies, con
+ *       clave personal en la cabecera {@code Authorization} ({@link FiltroTokenApi}).
  * </ul>
  */
 @Configuration
@@ -76,6 +83,53 @@ public class SeguridadConfig {
     @Bean
     HttpSessionEventPublisher publicadorDeSesiones() {
         return new HttpSessionEventPublisher();
+    }
+
+    /**
+     * API REST: sin estado. No lee la sesión del navegador (así un sitio ajeno
+     * no puede usar la cookie de alguien), por eso no necesita CSRF.
+     */
+    @Bean
+    @Order(1)
+    SecurityFilterChain cadenaApi(
+            HttpSecurity http,
+            TokenApiService tokens,
+            LimitadorSolicitudes limitador,
+            @Value("${app.seguridad.forzar-https:false}") boolean forzarHttps)
+            throws Exception {
+        http.securityMatcher("/api/**")
+                .authorizeHttpRequests(auth -> auth.anyRequest().authenticated())
+                // Sin cookies no hay CSRF posible: la clave va en una cabecera que un sitio ajeno no puede poner.
+                .csrf(csrf -> csrf.ignoringRequestMatchers("/api/**"))
+                .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .securityContext(c -> c.securityContextRepository(new RequestAttributeSecurityContextRepository()))
+                .requestCache(cache -> cache.disable())
+                .formLogin(form -> form.disable())
+                .httpBasic(basic -> basic.disable())
+                .logout(logout -> logout.disable())
+                .exceptionHandling(e -> e.authenticationEntryPoint((request, response, ex) -> {
+                            response.setStatus(HttpStatus.UNAUTHORIZED.value());
+                            response.setHeader("WWW-Authenticate", "Bearer");
+                            response.setContentType("application/problem+json");
+                            response.getWriter()
+                                    .write("{\"status\":401,\"title\":\"Unauthorized\","
+                                            + "\"detail\":\"Falta una clave de API válida.\"}");
+                        })
+                        .accessDeniedHandler((request, response, ex) -> {
+                            response.setStatus(HttpStatus.FORBIDDEN.value());
+                            response.setContentType("application/problem+json");
+                            response.getWriter().write("{\"status\":403,\"title\":\"Forbidden\"}");
+                        }))
+                .headers(h -> h.contentSecurityPolicy(
+                                csp -> csp.policyDirectives("default-src 'none'; frame-ancestors 'none'"))
+                        .frameOptions(f -> f.deny())
+                        .httpStrictTransportSecurity(
+                                hsts -> hsts.includeSubDomains(true).maxAgeInSeconds(31_536_000)))
+                .addFilterBefore(new FiltroTokenApi(tokens, limitador), AuthorizationFilter.class);
+        if (forzarHttps) {
+            http.redirectToHttps(Customizer.withDefaults());
+        }
+        return http.build();
     }
 
     @Bean

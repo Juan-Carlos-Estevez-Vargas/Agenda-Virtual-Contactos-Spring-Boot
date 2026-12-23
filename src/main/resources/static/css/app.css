@@ -474,3 +474,9 @@ html[data-tema="oscuro"] .tutorial-dialogo h2 {
 html[data-tema="oscuro"] .tutorial-dialogo .tutorial-progreso {
   color: #bdbdbd;
 }
+
+/* Clave de la API recién creada: que se pueda leer y copiar entera. */
+.clave-api {
+  word-break: break-all;
+  user-select: all;
+}

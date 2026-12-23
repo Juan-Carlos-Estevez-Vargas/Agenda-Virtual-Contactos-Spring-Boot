@@ -41,6 +41,21 @@ spring:
     encoding: UTF-8
     fallback-to-system-locale: false
 
+# Monitoreo de errores con Sentry. Solo se activa si existe la variable
+# SENTRY_DSN (Spring la lee como sentry.dsn). Envía las excepciones sin
+# atender y los log de nivel ERROR; nunca datos personales ni cookies.
+sentry:
+  send-default-pii: false
+  environment: ${SENTRY_ENTORNO:produccion}
+  in-app-includes: com.estevez.agenda
+  logging:
+    minimum-event-level: error
+    minimum-breadcrumb-level: info
+  ignored-exceptions-for-type:
+    - com.estevez.agenda.dominio.RecursoNoEncontradoException
+    - com.estevez.agenda.dominio.ReglaNegocioException
+    - org.springframework.web.servlet.resource.NoResourceFoundException
+
 server:
   port: ${PORT:9090}
   # Tipo correcto del manifiesto de la app instalable (PWA).
@@ -90,6 +105,8 @@ app:
     registro: 5
     recuperacion: 5
     verificacion: 5
+    # Peticiones a la API REST por IP y por ventana.
+    api: ${LIMITE_API:1000}
     ventana: 1h
   # CAPTCHA de Cloudflare Turnstile: se activa solo si están las dos claves.
   turnstile:

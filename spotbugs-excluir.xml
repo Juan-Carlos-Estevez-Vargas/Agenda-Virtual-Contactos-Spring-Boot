@@ -64,4 +64,10 @@
     <Class name="com.estevez.agenda.web.WebConfig$1"/>
     <Bug pattern="SERVLET_PARAMETER"/>
   </Match>
+
+  <!-- La cabecera Authorization es la credencial de la API: se compara su SHA-256 con las claves guardadas. -->
+  <Match>
+    <Class name="com.estevez.agenda.seguridad.FiltroTokenApi"/>
+    <Bug pattern="SERVLET_HEADER"/>
+  </Match>
 </FindBugsFilter>
