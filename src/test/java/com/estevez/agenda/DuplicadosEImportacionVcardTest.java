@@ -102,7 +102,7 @@ class DuplicadosEImportacionVcardTest extends PruebaIntegracion {
                 .findFirst()
                 .orElseThrow();
         assertThat(beto.getFechaNacimiento()).isEqualTo(LocalDate.of(1992, 3, 4));
-        assertThat(beto.getGrupo().getNombre()).isEqualTo("Fútbol");
+        assertThat(beto.getGrupos()).extracting("nombre").containsExactly("Fútbol");
 
         // Sin omitir, el repetido entra.
         subir("contactos.VCF", vcf, false);

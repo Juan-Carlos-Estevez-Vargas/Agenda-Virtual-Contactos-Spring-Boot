@@ -81,7 +81,7 @@ public class GrupoController {
     public String eliminar(
             @AuthenticationPrincipal UsuarioAutenticado yo, @PathVariable Long id, RedirectAttributes flash) {
         grupos.eliminar(yo.getId(), id);
-        flash.addFlashAttribute("msgExito", "Grupo eliminado. Sus contactos siguen en tu agenda, sin grupo.");
+        flash.addFlashAttribute("msgExito", "Grupo eliminado. Sus contactos siguen en tu agenda.");
         return "redirect:/grupos";
     }
 }

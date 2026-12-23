@@ -59,7 +59,7 @@
               <td><a th:href="@{/contactos/{id}(id=${c.id})}" th:text="${c.nombre}">Ana</a></td>
               <td th:text="${c.telefono} ?: '—'">300</td>
               <td th:text="${c.email} ?: '—'">ana@correo.com</td>
-              <td th:text="${c.grupo} ? ${c.grupo.nombre} : '—'">Familia</td>
+              <td th:text="${c.grupos.isEmpty()} ? '—' : ${#strings.listJoin(c.grupos.![nombre], ', ')}">Familia</td>
             </tr>
           </tbody>
         </table>

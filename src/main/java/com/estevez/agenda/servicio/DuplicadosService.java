@@ -1,8 +1,10 @@
 package com.estevez.agenda.servicio;
 
 import com.estevez.agenda.dominio.Contacto;
+import com.estevez.agenda.dominio.DatoContacto;
 import com.estevez.agenda.dominio.FotoContacto;
 import com.estevez.agenda.dominio.ReglaNegocioException;
+import com.estevez.agenda.formulario.ContactoForm;
 import com.estevez.agenda.repositorio.ContactoRepository;
 import com.estevez.agenda.repositorio.FotoContactoRepository;
 import java.time.Clock;
@@ -56,9 +58,9 @@ public class DuplicadosService {
         Map<Integer, Set<String>> motivosPorRaiz = new HashMap<>();
         List<int[]> uniones = new ArrayList<>();
         List<String> motivoDeUnion = new ArrayList<>();
-        unir(todos, c -> Claves.telefono(c.getTelefono()), "mismo teléfono", uniones, motivoDeUnion);
-        unir(todos, c -> Claves.email(c.getEmail()), "mismo correo", uniones, motivoDeUnion);
-        unir(todos, c -> Claves.nombre(c.getNombre()), "mismo nombre", uniones, motivoDeUnion);
+        unir(todos, Claves::telefonos, "mismo teléfono", uniones, motivoDeUnion);
+        unir(todos, Claves::correos, "mismo correo", uniones, motivoDeUnion);
+        unir(todos, c -> List.of(Claves.nombre(c.getNombre())), "mismo nombre", uniones, motivoDeUnion);
         for (int[] u : uniones) {
             uf.unir(u[0], u[1]);
         }
@@ -121,9 +123,13 @@ public class DuplicadosService {
             if (principal.getDireccion() == null) {
                 principal.setDireccion(otro.getDireccion());
             }
-            if (principal.getGrupo() == null) {
-                principal.setGrupo(otro.getGrupo());
-            }
+            principal.getGrupos().addAll(otro.getGrupos());
+            agregarDatos(
+                    principal.getOtrosTelefonos(),
+                    principal.getTelefono(),
+                    otro.getTelefono(),
+                    otro.getOtrosTelefonos());
+            agregarDatos(principal.getOtrosCorreos(), principal.getEmail(), otro.getEmail(), otro.getOtrosCorreos());
             if (otro.isFavorito()) {
                 principal.setFavorito(true);
             }
@@ -142,39 +148,68 @@ public class DuplicadosService {
         String juntas = String.join("\n", notas);
         principal.setNotas(
                 juntas.isEmpty() ? null : juntas.length() > MAX_NOTAS ? juntas.substring(0, MAX_NOTAS) : juntas);
-        repositorio.deleteAll(otros);
+        // Los demás van a la papelera: si la fusión fue un error, se pueden recuperar.
+        LocalDateTime ahora = LocalDateTime.now(reloj);
+        otros.forEach(o -> o.setEliminadoEn(ahora));
+        repositorio.flush();
         return principal;
+    }
+
+    /**
+     * Pasa a {@code destino} (los adicionales del principal) el dato principal
+     * y los adicionales del otro contacto, sin repetir y hasta el máximo.
+     */
+    private static void agregarDatos(
+            List<DatoContacto> destino,
+            String principalDelPrincipal,
+            String principalDelOtro,
+            List<DatoContacto> otros) {
+        List<DatoContacto> candidatos = new ArrayList<>();
+        if (principalDelOtro != null) {
+            candidatos.add(new DatoContacto(principalDelOtro, DatoContacto.OTRO));
+        }
+        candidatos.addAll(otros);
+        for (DatoContacto d : candidatos) {
+            // Los correos ya vienen en minúsculas y los teléfonos se comparan tal cual.
+            boolean repetido = d.getValor().equals(principalDelPrincipal)
+                    || destino.stream().anyMatch(x -> x.getValor().equals(d.getValor()));
+            if (!repetido && destino.size() < ContactoForm.MAX_ADICIONALES) {
+                destino.add(d);
+            }
+        }
     }
 
     /** Cuántos campos tiene llenos: el más completo queda como principal sugerido. */
     static int completitud(Contacto c) {
         int n = 0;
-        for (Object campo : new Object[] {
-            c.getTelefono(), c.getEmail(), c.getFechaNacimiento(), c.getDireccion(), c.getNotas(), c.getGrupo()
-        }) {
+        for (Object campo :
+                new Object[] {c.getTelefono(), c.getEmail(), c.getFechaNacimiento(), c.getDireccion(), c.getNotas()}) {
             if (campo != null) {
                 n++;
             }
         }
-        return n + (c.isConFoto() ? 1 : 0) + (c.isFavorito() ? 1 : 0);
+        return n
+                + c.getGrupos().size()
+                + c.getOtrosTelefonos().size()
+                + c.getOtrosCorreos().size()
+                + (c.isConFoto() ? 1 : 0)
+                + (c.isFavorito() ? 1 : 0);
     }
 
     private static void unir(
             List<Contacto> todos,
-            Function<Contacto, String> clave,
+            Function<Contacto, List<String>> claves,
             String motivo,
             List<int[]> uniones,
             List<String> motivos) {
         Map<String, Integer> primero = new HashMap<>();
         for (int i = 0; i < todos.size(); i++) {
-            String k = clave.apply(todos.get(i));
-            if (k == null) {
-                continue;
-            }
-            Integer anterior = primero.putIfAbsent(k, i);
-            if (anterior != null) {
-                uniones.add(new int[] {anterior, i});
-                motivos.add(motivo);
+            for (String k : claves.apply(todos.get(i))) {
+                Integer anterior = primero.putIfAbsent(k, i);
+                if (anterior != null && anterior != i) {
+                    uniones.add(new int[] {anterior, i});
+                    motivos.add(motivo);
+                }
             }
         }
     }

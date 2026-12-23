@@ -26,6 +26,8 @@ class VcardTest {
         Vcard.Tarjeta t = tarjetas.getFirst();
         assertThat(t.nombre()).isEqualTo("José Pérez");
         assertThat(t.telefono()).isEqualTo("300 123 4567");
+        assertThat(t.telefonos())
+                .containsExactly(new Vcard.Dato("300 123 4567", "Móvil"), new Vcard.Dato("601 555 0000", "Casa"));
         assertThat(t.email()).isEqualTo("jose@ejemplo.com");
         assertThat(t.notas()).isEqualTo("Línea uno\r\nLínea dos");
     }
@@ -48,7 +50,7 @@ class VcardTest {
         assertThat(t.direccion()).isEqualTo("Calle 10 # 5-20, apto 3, Bogotá, 110111, Colombia");
         assertThat(t.cumpleanos()).isEqualTo("1990-01-31");
         assertThat(t.notas()).isEqualTo("Una nota muy larga que el celular dobló en dos líneas");
-        assertThat(t.categoria()).isEqualTo("Trabajo");
+        assertThat(t.categorias()).containsExactly("Trabajo", "Amigos");
     }
 
     @Test

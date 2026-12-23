@@ -62,7 +62,7 @@ public class GrupoService {
         return grupo;
     }
 
-    /** Borra el grupo. Sus contactos no se borran: quedan sin grupo. */
+    /** Borra el grupo. Sus contactos no se borran: solo salen del grupo. */
     public void eliminar(Long usuarioId, Long grupoId) {
         grupos.delete(buscar(usuarioId, grupoId));
     }

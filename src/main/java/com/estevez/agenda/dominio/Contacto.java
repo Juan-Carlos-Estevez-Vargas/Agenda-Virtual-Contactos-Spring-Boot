@@ -1,6 +1,8 @@
 package com.estevez.agenda.dominio;
 
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
 import jakarta.persistence.FetchType;
@@ -8,20 +10,37 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OrderBy;
+import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.BatchSize;
+import org.hibernate.annotations.SQLRestriction;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
-/** Contacto de la agenda. Siempre pertenece a un único usuario. */
+/**
+ * Contacto de la agenda. Siempre pertenece a un único usuario.
+ *
+ * <p>Los contactos en la papelera ({@code eliminado_en} con fecha) no existen
+ * para JPA: {@link SQLRestriction} los filtra en toda consulta. Solo las
+ * consultas nativas de la papelera los ven.
+ */
 @Entity
 @Table(name = "contactos")
+@SQLRestriction("eliminado_en is null")
 @EntityListeners(AuditingEntityListener.class)
 @Getter
 @Setter
@@ -36,9 +55,28 @@ public class Contacto {
     @JoinColumn(name = "usuario_id", nullable = false, updatable = false)
     private Usuario usuario;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "grupo_id")
-    private Grupo grupo;
+    @ManyToMany
+    @JoinTable(
+            name = "contacto_grupos",
+            joinColumns = @JoinColumn(name = "contacto_id"),
+            inverseJoinColumns = @JoinColumn(name = "grupo_id"))
+    @OrderBy("nombre")
+    @BatchSize(size = 50)
+    private Set<Grupo> grupos = new LinkedHashSet<>();
+
+    /** Teléfonos además del principal. */
+    @ElementCollection
+    @CollectionTable(name = "contacto_telefonos", joinColumns = @JoinColumn(name = "contacto_id"))
+    @OrderColumn(name = "posicion")
+    @BatchSize(size = 50)
+    private List<DatoContacto> otrosTelefonos = new ArrayList<>();
+
+    /** Correos además del principal. */
+    @ElementCollection
+    @CollectionTable(name = "contacto_correos", joinColumns = @JoinColumn(name = "contacto_id"))
+    @OrderColumn(name = "posicion")
+    @BatchSize(size = 50)
+    private List<DatoContacto> otrosCorreos = new ArrayList<>();
 
     @Column(nullable = false, length = 80)
     private String nombre;
@@ -72,6 +110,10 @@ public class Contacto {
     @LastModifiedDate
     @Column(name = "actualizado_en", nullable = false)
     private LocalDateTime actualizadoEn;
+
+    /** Cuándo se envió a la papelera; {@code null} si está activo. */
+    @Column(name = "eliminado_en")
+    private LocalDateTime eliminadoEn;
 
     public Contacto(Usuario usuario) {
         this.usuario = usuario;

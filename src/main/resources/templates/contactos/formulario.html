@@ -42,6 +42,45 @@
             <div class="error-campo" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
           </div>
 
+          <fieldset class="datos-extra">
+            <legend>Otros teléfonos</legend>
+            <div class="row sin-margen" th:each="t, i : *{otrosTelefonos}">
+              <div class="input-field col s7 m8">
+                <input type="tel" th:id="'otroTel' + ${i.index}" th:field="*{otrosTelefonos[__${i.index}__].valor}" maxlength="20"
+                  th:attrappend="aria-invalid=${#fields.hasErrors('otrosTelefonos[__${i.index}__].valor')} ? 'true' : null" />
+                <label th:for="'otroTel' + ${i.index}">Teléfono adicional</label>
+                <div class="error-campo" th:if="${#fields.hasErrors('otrosTelefonos[__${i.index}__].valor')}"
+                  th:errors="*{otrosTelefonos[__${i.index}__].valor}"></div>
+              </div>
+              <div class="col s5 m4">
+                <label th:for="'otroTelEtiqueta' + ${i.index}">Tipo</label>
+                <select th:id="'otroTelEtiqueta' + ${i.index}" th:field="*{otrosTelefonos[__${i.index}__].etiqueta}" class="browser-default">
+                  <option th:each="e : ${etiquetas}" th:value="${e}" th:text="${e}">Móvil</option>
+                </select>
+              </div>
+            </div>
+            <p class="ayuda">Deja vacío para quitarlo. Guarda para agregar otro (hasta 5).</p>
+          </fieldset>
+
+          <fieldset class="datos-extra">
+            <legend>Otros correos</legend>
+            <div class="row sin-margen" th:each="c, i : *{otrosCorreos}">
+              <div class="input-field col s7 m8">
+                <input type="email" th:id="'otroCorreo' + ${i.index}" th:field="*{otrosCorreos[__${i.index}__].valor}" maxlength="120"
+                  th:attrappend="aria-invalid=${#fields.hasErrors('otrosCorreos[__${i.index}__].valor')} ? 'true' : null" />
+                <label th:for="'otroCorreo' + ${i.index}">Correo adicional</label>
+                <div class="error-campo" th:if="${#fields.hasErrors('otrosCorreos[__${i.index}__].valor')}"
+                  th:errors="*{otrosCorreos[__${i.index}__].valor}"></div>
+              </div>
+              <div class="col s5 m4">
+                <label th:for="'otroCorreoEtiqueta' + ${i.index}">Tipo</label>
+                <select th:id="'otroCorreoEtiqueta' + ${i.index}" th:field="*{otrosCorreos[__${i.index}__].etiqueta}" class="browser-default">
+                  <option th:each="e : ${etiquetas}" th:value="${e}" th:text="${e}">Trabajo</option>
+                </select>
+              </div>
+            </div>
+          </fieldset>
+
           <div class="input-field">
             <i class="material-icons prefix" aria-hidden="true">cake</i>
             <input id="fechaNacimiento" type="date" th:field="*{fechaNacimiento}" 
@@ -65,14 +104,17 @@
             <div class="error-campo" th:if="${#fields.hasErrors('notas')}" th:errors="*{notas}"></div>
           </div>
           <div class="row">
-            <div class="col s12 m6">
-              <label for="grupoId">Grupo</label>
-              <select id="grupoId" th:field="*{grupoId}" class="browser-default">
-                <option value="">Sin grupo</option>
-                <option th:each="g : ${grupos}" th:value="${g.id}" th:text="${g.nombre}">Familia</option>
-              </select>
+            <fieldset class="col s12 m6 datos-extra">
+              <legend>Grupos</legend>
+              <p th:if="${grupos.isEmpty()}" class="ayuda">Aún no tienes grupos.</p>
+              <p class="sin-margen" th:each="g : ${grupos}">
+                <label>
+                  <input type="checkbox" th:field="*{grupoIds}" th:value="${g.id}" />
+                  <span th:text="${g.nombre}">Familia</span>
+                </label>
+              </p>
               <a th:href="@{/grupos}" class="ayuda">Crear o editar grupos</a>
-            </div>
+            </fieldset>
             <div class="col s12 m6">
               <p>
                 <label>

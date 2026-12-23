@@ -16,6 +16,7 @@
         <a th:href="@{/contactos/nuevo(grupo=${grupoId})}" class="btn indigo"><i class="material-icons left" aria-hidden="true">person_add</i>Nuevo</a>
         <a th:href="@{/contactos/importar}" class="btn-flat"><i class="material-icons left" aria-hidden="true">upload</i>Importar</a>
         <a th:href="@{/contactos/duplicados}" class="btn-flat"><i class="material-icons left" aria-hidden="true">call_merge</i>Duplicados</a>
+        <a th:href="@{/contactos/papelera}" class="btn-flat"><i class="material-icons left" aria-hidden="true">delete</i>Papelera<span th:if="${enPapelera > 0}" th:text="' (' + ${enPapelera} + ')'"></span></a>
         <a th:href="@{/contactos/exportar.csv}" class="btn-flat"><i class="material-icons left" aria-hidden="true">download</i>CSV</a>
         <a th:href="@{/contactos/exportar.vcf}" class="btn-flat"><i class="material-icons left" aria-hidden="true">contact_phone</i>vCard</a>
       </div>
@@ -68,8 +69,8 @@
         <p>
           <span th:text="${c.telefono}">300</span>
           <span th:if="${c.email}" th:text="' · ' + ${c.email}">ana@correo.com</span>
-          <br th:if="${c.grupo}" />
-          <span th:if="${c.grupo}" class="chip chip-grupo" th:text="${c.grupo.nombre}">Familia</span>
+          <br th:unless="${c.grupos.isEmpty()}" />
+          <span th:each="g : ${c.grupos}" class="chip chip-grupo" th:text="${g.nombre}">Familia</span>
         </p>
         <div class="secondary-content">
           <form th:action="@{/contactos/{id}/favorito(id=${c.id})}" method="post" class="form-en-linea">
@@ -82,8 +83,8 @@
           <a class="boton-icono" th:href="@{/contactos/{id}/editar(id=${c.id})}" th:attr="aria-label='Editar a ' + ${c.nombre}">
             <i class="material-icons" aria-hidden="true">edit</i></a>
           <form th:action="@{/contactos/{id}/eliminar(id=${c.id})}" method="post" class="form-en-linea"
-            th:attr="data-confirmar='¿Eliminar a ' + ${c.nombre} + '? No se puede deshacer.'">
-            <button type="submit" class="boton-icono peligro" th:attr="aria-label='Eliminar a ' + ${c.nombre}">
+            th:attr="data-confirmar='¿Enviar a ' + ${c.nombre} + ' a la papelera?'">
+            <button type="submit" class="boton-icono peligro" th:attr="aria-label='Enviar a la papelera a ' + ${c.nombre}">
               <i class="material-icons" aria-hidden="true">delete</i></button>
           </form>
         </div>

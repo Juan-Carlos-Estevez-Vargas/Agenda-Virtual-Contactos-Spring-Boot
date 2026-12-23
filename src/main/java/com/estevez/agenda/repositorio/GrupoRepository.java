@@ -23,10 +23,10 @@ public interface GrupoRepository extends JpaRepository<Grupo, Long> {
 
     /** Grupos del usuario con cuántos contactos tiene cada uno. */
     @Query("""
-            select g as grupo, count(c) as total
-            from Grupo g left join Contacto c on c.grupo = g
+            select g as grupo,
+                   (select count(c) from Contacto c join c.grupos cg where cg = g) as total
+            from Grupo g
             where g.usuario.id = :usuarioId
-            group by g
             order by g.nombre
             """)
     List<GrupoConTotal> resumen(Long usuarioId);

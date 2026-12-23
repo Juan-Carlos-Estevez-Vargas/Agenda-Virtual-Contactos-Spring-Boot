@@ -60,7 +60,8 @@ Más pantallas en [`docs/capturas/`](docs/capturas/).
 | Aceptar la política y los términos cuando cambian | `/terminos/aceptar` | Con sesión |
 | Panel: totales, favoritos y cumpleaños de los próximos 30 días | `/inicio` | Con sesión |
 | Contactos: buscar, filtrar por grupo o favoritos, ordenar, paginar | `/contactos` | Con sesión, solo los propios |
-| Crear, ver, editar, borrar y marcar favorito | `/contactos/nuevo`, `/contactos/{id}` | Con sesión, solo los propios |
+| Crear, ver, editar, borrar y marcar favorito; varios teléfonos, correos y grupos por contacto | `/contactos/nuevo`, `/contactos/{id}` | Con sesión, solo los propios |
+| Papelera: deshacer, recuperar o borrar para siempre (se vacía sola a los 30 días) | `/contactos/papelera` | Con sesión, solo los propios |
 | Foto del contacto (JPEG o PNG, guardada en privado) | `/contactos/{id}/foto` | Con sesión, solo los propios |
 | Exportar a CSV o vCard | `/contactos/exportar.csv`, `/contactos/exportar.vcf` | Con sesión, solo los propios |
 | Importar CSV o vCard del celular (1 MB, 1.000 contactos, validación por contacto, omite los repetidos) | `/contactos/importar` | Con sesión |

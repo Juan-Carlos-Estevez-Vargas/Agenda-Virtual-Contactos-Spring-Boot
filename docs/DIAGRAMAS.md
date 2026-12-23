@@ -42,7 +42,9 @@ flowchart LR
 erDiagram
   USUARIOS ||--o{ CONTACTOS : "es dueño de"
   USUARIOS ||--o{ GRUPOS : "es dueño de"
-  GRUPOS |o--o{ CONTACTOS : agrupa
+  GRUPOS }o--o{ CONTACTOS : "contacto_grupos"
+  CONTACTOS ||--o{ CONTACTO_TELEFONOS : "otros teléfonos"
+  CONTACTOS ||--o{ CONTACTO_CORREOS : "otros correos"
   USUARIOS }o--o{ ROLES : "usuario_roles"
   USUARIOS ||--o{ TOKENS_RECUPERACION : "pide"
   USUARIOS ||--o{ TOKENS_VERIFICACION : "confirma"
@@ -96,7 +98,7 @@ erDiagram
   CONTACTOS {
     bigint id PK
     bigint usuario_id FK "ON DELETE CASCADE"
-    bigint grupo_id FK "ON DELETE SET NULL"
+    bigint grupo_id "sin uso desde V5 (varios grupos)"
     varchar nombre
     varchar telefono
     varchar email
@@ -105,8 +107,21 @@ erDiagram
     varchar notas
     boolean favorito
     boolean con_foto
+    datetime eliminado_en "papelera: 30 días"
     datetime creado_en
     datetime actualizado_en
+  }
+  CONTACTO_TELEFONOS {
+    bigint contacto_id PK "FK ON DELETE CASCADE"
+    int posicion PK
+    varchar valor
+    varchar etiqueta "Móvil, Casa, Trabajo, Otro"
+  }
+  CONTACTO_CORREOS {
+    bigint contacto_id PK "FK ON DELETE CASCADE"
+    int posicion PK
+    varchar valor
+    varchar etiqueta "Móvil, Casa, Trabajo, Otro"
   }
 ```
 

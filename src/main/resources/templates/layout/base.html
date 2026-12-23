@@ -72,7 +72,14 @@
   </header>
 
   <div th:fragment="mensajes" class="mensajes" role="status" aria-live="polite">
-    <div class="card-panel green lighten-4 green-text text-darken-4" th:if="${msgExito}" th:text="${msgExito}"></div>
+    <div class="card-panel green lighten-4 green-text text-darken-4" th:if="${msgExito}">
+      <span th:text="${msgExito}">Listo.</span>
+      <form th:if="${deshacerId}" th:action="@{/contactos/papelera/{id}/restaurar(id=${deshacerId})}" method="post"
+        class="form-en-linea">
+        <input type="hidden" name="volver" value="/contactos" />
+        <button type="submit" class="btn-flat btn-small">Deshacer</button>
+      </form>
+    </div>
     <div class="card-panel red lighten-4 red-text text-darken-4" th:if="${msgError}" th:text="${msgError}"></div>
   </div>
 
