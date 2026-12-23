@@ -82,6 +82,10 @@ public class Usuario {
     @Column(name = "tutorial_visto", nullable = false)
     private boolean tutorialVisto;
 
+    /** Idioma de la interfaz y de los correos ({@code es}, {@code en}, {@code pt}, {@code fr}). */
+    @Column(nullable = false, length = 5)
+    private String idioma = "es";
+
     @Column(name = "terminos_version", nullable = false, length = 20)
     private String terminosVersion;
 

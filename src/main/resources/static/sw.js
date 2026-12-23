@@ -3,12 +3,13 @@
 // Privacidad: solo se guardan en caché los archivos estáticos (estilos,
 // scripts, íconos) y la página "sin conexión". Las páginas con tus contactos
 // NUNCA se guardan en el dispositivo: siempre se piden al servidor.
-const VERSION = "agendex-v1";
+const VERSION = "agendex-v2";
 const ESTATICOS = [
   "/offline.html",
   "/css/app.css",
   "/js/app.js",
   "/js/tema.js",
+  "/js/offline.js",
   "/vendor/materialize/materialize.min.css",
   "/vendor/materialize/materialize.min.js",
   "/vendor/material-icons/material-icons.css",

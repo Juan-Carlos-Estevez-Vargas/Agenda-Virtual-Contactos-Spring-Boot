@@ -8,6 +8,7 @@ import com.estevez.agenda.seguridad.SesionesActivas;
 import com.estevez.agenda.seguridad.UsuarioAutenticado;
 import com.estevez.agenda.servicio.AvisoCumpleanosService;
 import com.estevez.agenda.servicio.DosPasosService;
+import com.estevez.agenda.servicio.Mensajes;
 import com.estevez.agenda.servicio.UsuarioService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -79,8 +80,8 @@ public class PerfilController {
                 flash.addFlashAttribute(
                         "msgExito",
                         pendiente
-                                ? "Perfil actualizado. Te enviamos un enlace a tu correo nuevo para confirmarlo."
-                                : "Perfil actualizado.");
+                                ? Mensajes.de("aviso.perfilActualizadoCorreo")
+                                : Mensajes.de("aviso.perfilActualizado"));
                 return "redirect:/perfil";
             } catch (ReglaNegocioException e) {
                 Errores.aFormulario(e, resultado);
@@ -101,8 +102,7 @@ public class PerfilController {
             try {
                 usuarios.cambiarPassword(yo.getId(), form);
                 sesiones.cerrarOtras(yo.getId(), request.getSession().getId());
-                flash.addFlashAttribute(
-                        "msgExito", "Contraseña cambiada. Cerramos tu sesión en los demás dispositivos.");
+                flash.addFlashAttribute("msgExito", Mensajes.de("aviso.passwordCambiada"));
                 return "redirect:/perfil";
             } catch (ReglaNegocioException e) {
                 Errores.aFormulario(e, resultado);
@@ -120,11 +120,9 @@ public class PerfilController {
             avisos.configurar(yo.getId(), dias);
             flash.addFlashAttribute(
                     "msgExito",
-                    dias == null
-                            ? "Apagamos el aviso de cumpleaños."
-                            : "Listo, te avisaremos de los cumpleaños por correo.");
+                    dias == null ? Mensajes.de("aviso.cumpleApagado") : Mensajes.de("aviso.cumpleEncendido"));
         } catch (ReglaNegocioException e) {
-            flash.addFlashAttribute("msgError", e.getMessage());
+            flash.addFlashAttribute("msgError", Mensajes.de(e));
         }
         return "redirect:/perfil";
     }
@@ -137,9 +135,8 @@ public class PerfilController {
         flash.addFlashAttribute(
                 "msgExito",
                 cerradas == 0
-                        ? "No tenías sesiones abiertas en otros dispositivos."
-                        : "Cerramos " + cerradas + (cerradas == 1 ? " sesión" : " sesiones")
-                                + " en otros dispositivos.");
+                        ? Mensajes.de("aviso.sinOtrasSesiones")
+                        : Mensajes.de("aviso.sesionesCerradas", cerradas));
         return "redirect:/perfil";
     }
 
@@ -155,7 +152,7 @@ public class PerfilController {
         try {
             usuarios.eliminarCuenta(yo.getId(), password);
         } catch (ReglaNegocioException e) {
-            flash.addFlashAttribute("msgError", "No se borró la cuenta: " + e.getMessage());
+            flash.addFlashAttribute("msgError", Mensajes.de(e));
             // Desde la página de términos nuevos se vuelve allá (el perfil está bloqueado hasta aceptar).
             return "terminos".equals(volver) ? "redirect:/terminos/aceptar" : "redirect:/perfil";
         }

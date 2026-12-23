@@ -30,4 +30,21 @@ public class DatoContacto {
         this.valor = valor;
         this.etiqueta = ETIQUETAS.contains(etiqueta) ? etiqueta : OTRO;
     }
+
+    /**
+     * Clave de traducción de la etiqueta ({@code etiqueta.movil}, ...). La
+     * etiqueta se guarda siempre en español y se traduce al mostrarla.
+     */
+    public static String claveDe(String etiqueta) {
+        return switch (etiqueta == null ? OTRO : etiqueta) {
+            case "Móvil" -> "movil";
+            case "Casa" -> "casa";
+            case "Trabajo" -> "trabajo";
+            default -> "otro";
+        };
+    }
+
+    public String getClaveEtiqueta() {
+        return claveDe(etiqueta);
+    }
 }

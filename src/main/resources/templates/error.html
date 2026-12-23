@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
-<head th:replace="~{layout/base :: head('Error', false)}"></head>
+<head th:replace="~{layout/base :: head(#{error.titulo}, false)}"></head>
 
 <body>
   <a th:replace="~{layout/base :: saltar}"></a>
@@ -12,17 +12,17 @@
 
     <div class="center-align mt-2">
       <h1 th:switch="${status}">
-        <span th:case="404">No encontramos esa página</span>
-        <span th:case="403">No tienes permiso para ver esto</span>
-        <span th:case="*">Algo salió mal</span>
+        <span th:case="404" th:text="#{error.404.titulo}">No encontramos esa página</span>
+        <span th:case="403" th:text="#{error.403.titulo}">No tienes permiso para ver esto</span>
+        <span th:case="*" th:text="#{error.otro.titulo}">Algo salió mal</span>
       </h1>
       <p class="flow-text" th:switch="${status}">
-        <span th:case="404">Puede que el enlace esté mal o que el contenido ya no exista.</span>
-        <span th:case="403">Si crees que es un error, vuelve a iniciar sesión.</span>
-        <span th:case="*">Inténtalo de nuevo en un momento.</span>
+        <span th:case="404" th:text="#{error.404.texto}">Puede que el enlace esté mal.</span>
+        <span th:case="403" th:text="#{error.403.texto}">Si crees que es un error, vuelve a iniciar sesión.</span>
+        <span th:case="*" th:text="#{error.otro.texto}">Inténtalo de nuevo en un momento.</span>
       </p>
-      <p class="ayuda" th:text="'Código ' + ${status}">Código 500</p>
-      <a th:href="@{/}" class="btn indigo">Ir al inicio</a>
+      <p class="ayuda" th:text="#{error.codigo(${status})}">Código 500</p>
+      <a th:href="@{/}" class="btn indigo" th:text="#{error.inicio}">Ir al inicio</a>
     </div>
   </main>
 

@@ -39,13 +39,13 @@ public class GrupoService {
     @Transactional(readOnly = true)
     public Grupo buscar(Long usuarioId, Long grupoId) {
         return grupos.findByIdAndUsuarioId(grupoId, usuarioId)
-                .orElseThrow(() -> new RecursoNoEncontradoException("Grupo no encontrado"));
+                .orElseThrow(() -> new RecursoNoEncontradoException("error.grupoNoEncontrado"));
     }
 
     public Grupo crear(Long usuarioId, String nombre) {
         String limpio = validarNombre(usuarioId, nombre, null);
         if (grupos.countByUsuarioId(usuarioId) >= MAX_GRUPOS) {
-            throw new ReglaNegocioException("nombre", "Puedes tener hasta " + MAX_GRUPOS + " grupos.");
+            throw new ReglaNegocioException("nombre", "regla.maxGrupos", MAX_GRUPOS);
         }
         return grupos.save(new Grupo(usuarios.getReferenceById(usuarioId), limpio));
     }
@@ -70,13 +70,13 @@ public class GrupoService {
     private String validarNombre(Long usuarioId, String nombre, Long grupoId) {
         String limpio = Texto.limpiar(nombre);
         if (limpio == null || limpio.length() > 40) {
-            throw new ReglaNegocioException("nombre", "El nombre debe tener entre 1 y 40 caracteres.");
+            throw new ReglaNegocioException("nombre", "regla.grupoNombre");
         }
         boolean repetido = grupoId == null
                 ? grupos.existsByUsuarioIdAndNombreIgnoreCase(usuarioId, limpio)
                 : grupos.existsByUsuarioIdAndNombreIgnoreCaseAndIdNot(usuarioId, limpio, grupoId);
         if (repetido) {
-            throw new ReglaNegocioException("nombre", "Ya tienes un grupo con ese nombre.");
+            throw new ReglaNegocioException("nombre", "regla.grupoRepetido");
         }
         return limpio;
     }

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
-<head th:replace="~{layout/base :: head('Perfil', false)}"></head>
+<head th:replace="~{layout/base :: head(#{nav.perfil}, false)}"></head>
 
 <body>
   <a th:replace="~{layout/base :: saltar}"></a>
@@ -11,62 +11,60 @@
     <div th:replace="~{layout/base :: mensajes}"></div>
 
     <div class="encabezado">
-      <h1>Tu perfil</h1>
+      <h1 th:text="#{perfil.titulo}">Tu perfil</h1>
     </div>
-    <p>Usuario: <strong th:text="${usuario.username}">ana</strong> · cuenta creada el
-      <span th:text="${#temporals.format(usuario.creadoEn, 'd/MM/yyyy')}">1/01/2026</span></p>
+    <p th:text="#{perfil.resumen(${usuario.username}, ${#temporals.format(usuario.creadoEn, 'd/MM/yyyy')})}">Usuario: ana</p>
 
     <div class="row">
       <section class="col s12 l6">
         <div class="card-panel">
-          <h2 class="h5">Datos personales</h2>
+          <h2 class="h5" th:text="#{perfil.datos}">Datos personales</h2>
           <form th:action="@{/perfil}" th:object="${perfil}" method="post" novalidate>
           <div class="input-field">
             <input id="nombre" type="text" th:field="*{nombre}" autocomplete="given-name" maxlength="50" required
               th:attrappend="aria-invalid=${#fields.hasErrors('nombre')} ? 'true' : null" />
-            <label for="nombre">Nombre</label>
+            <label for="nombre" th:text="#{registro.nombre}">Nombre</label>
             <div class="error-campo" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></div>
           </div>
 
           <div class="input-field">
             <input id="apellido" type="text" th:field="*{apellido}" autocomplete="family-name" maxlength="50" required
               th:attrappend="aria-invalid=${#fields.hasErrors('apellido')} ? 'true' : null" />
-            <label for="apellido">Apellido</label>
+            <label for="apellido" th:text="#{registro.apellido}">Apellido</label>
             <div class="error-campo" th:if="${#fields.hasErrors('apellido')}" th:errors="*{apellido}"></div>
           </div>
 
           <div class="input-field">
             <input id="email" type="email" th:field="*{email}" autocomplete="email" maxlength="120" required
               th:attrappend="aria-invalid=${#fields.hasErrors('email')} ? 'true' : null" />
-            <label for="email">Correo electrónico</label>
+            <label for="email" th:text="#{registro.email}">Correo electrónico</label>
             <div class="error-campo" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
           </div>
 
           <div class="input-field">
             <input id="telefono" type="tel" th:field="*{telefono}" autocomplete="tel" maxlength="20"
               th:attrappend="aria-invalid=${#fields.hasErrors('telefono')} ? 'true' : null" />
-            <label for="telefono">Teléfono</label>
+            <label for="telefono" th:text="#{formulario.telefono}">Teléfono</label>
             <div class="error-campo" th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}"></div>
           </div>
 
-            <button type="submit" class="btn indigo">Guardar cambios</button>
+            <button type="submit" class="btn indigo" th:text="#{perfil.guardar}">Guardar cambios</button>
           </form>
           <div class="card-panel orange lighten-5 mt-2" th:if="${usuario.emailPendiente}" role="status">
-            <p class="sin-margen">Tu correo nuevo, <strong th:text="${usuario.emailPendiente}">nuevo@correo.com</strong>,
-              espera confirmación. Mientras tanto seguimos usando <span th:text="${usuario.email}">ana@correo.com</span>.</p>
+            <p class="sin-margen" th:text="#{perfil.correoPendiente(${usuario.emailPendiente}, ${usuario.email})}">Tu correo nuevo espera confirmación.</p>
             <form th:action="@{/verificar/reenviar}" method="post" class="form-en-linea">
               <input type="hidden" name="volver" value="perfil" />
-              <button type="submit" class="btn-flat">Reenviar enlace</button>
+              <button type="submit" class="btn-flat" th:text="#{verificar.reenviar}">Reenviar enlace</button>
             </form>
             <form th:action="@{/verificar/cancelar-cambio}" method="post" class="form-en-linea">
-              <button type="submit" class="btn-flat">Cancelar cambio</button>
+              <button type="submit" class="btn-flat" th:text="#{perfil.cancelarCambio}">Cancelar cambio</button>
             </form>
           </div>
         </div>
       </section>
       <section class="col s12 l6">
         <div class="card-panel">
-          <h2 class="h5">Cambiar contraseña</h2>
+          <h2 class="h5" th:text="#{perfil.cambiarPassword}">Cambiar contraseña</h2>
           <form th:action="@{/perfil/password}" th:object="${cambio}" method="post" novalidate>
             <div class="card-panel red lighten-4" th:if="${#fields.hasGlobalErrors()}" role="alert">
               <p class="sin-margen" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></p>
@@ -74,96 +72,95 @@
           <div class="input-field">
             <input id="actual" type="password" th:field="*{actual}" autocomplete="current-password" required
               th:attrappend="aria-invalid=${#fields.hasErrors('actual')} ? 'true' : null" />
-            <label for="actual">Contraseña actual</label>
+            <label for="actual" th:text="#{perfil.passwordActual}">Contraseña actual</label>
             <div class="error-campo" th:if="${#fields.hasErrors('actual')}" th:errors="*{actual}"></div>
           </div>
 
           <div class="input-field">
             <input id="nueva" type="password" th:field="*{nueva}" autocomplete="new-password" minlength="8" maxlength="72" required
               th:attrappend="aria-invalid=${#fields.hasErrors('nueva')} ? 'true' : null" />
-            <label for="nueva">Contraseña nueva</label>
-            <span class="helper-text">Mínimo 8 caracteres.</span>
+            <label for="nueva" th:text="#{perfil.passwordNueva}">Contraseña nueva</label>
+            <span class="helper-text" th:text="#{registro.password.ayuda}">Mínimo 8 caracteres.</span>
             <div class="error-campo" th:if="${#fields.hasErrors('nueva')}" th:errors="*{nueva}"></div>
           </div>
 
           <div class="input-field">
             <input id="confirmar" type="password" th:field="*{confirmar}" autocomplete="new-password" required
               th:attrappend="aria-invalid=${#fields.hasErrors('confirmar')} ? 'true' : null" />
-            <label for="confirmar">Repite la contraseña nueva</label>
+            <label for="confirmar" th:text="#{perfil.passwordRepetir}">Repite la contraseña nueva</label>
             <div class="error-campo" th:if="${#fields.hasErrors('confirmar')}" th:errors="*{confirmar}"></div>
           </div>
 
-            <button type="submit" class="btn indigo">Cambiar contraseña</button>
+            <button type="submit" class="btn indigo" th:text="#{perfil.cambiarPassword}">Cambiar contraseña</button>
           </form>
         </div>
         <div class="card-panel">
-          <h2 class="h5">Tus datos</h2>
-          <p>Descarga todos tus contactos cuando quieras.</p>
-          <a th:href="@{/contactos/exportar.csv}" class="btn-flat">Exportar CSV</a>
-          <a th:href="@{/contactos/exportar.vcf}" class="btn-flat">Exportar vCard</a>
+          <h2 class="h5" th:text="#{perfil.tusDatos}">Tus datos</h2>
+          <p th:text="#{perfil.tusDatos.texto}">Descarga todos tus contactos cuando quieras.</p>
+          <a th:href="@{/contactos/exportar.csv}" class="btn-flat" th:text="#{perfil.exportarCsv}">Exportar CSV</a>
+          <a th:href="@{/contactos/exportar.vcf}" class="btn-flat" th:text="#{perfil.exportarVcard}">Exportar vCard</a>
         </div>
         <div class="card-panel" id="dos-pasos">
-          <h2 class="h5">Verificación en dos pasos</h2>
+          <h2 class="h5" th:text="#{codigo.h1}">Verificación en dos pasos</h2>
           <th:block th:unless="${usuario.totpActivo}">
-            <p>Protege tu cuenta con un código del celular además de la contraseña.</p>
-            <a th:href="@{/perfil/dos-pasos}" class="btn indigo"><i class="material-icons left" aria-hidden="true">security</i>Activar</a>
+            <p th:text="#{perfil.dosPasos.texto}">Protege tu cuenta con un código del celular además de la contraseña.</p>
+            <a th:href="@{/perfil/dos-pasos}" class="btn indigo"><i class="material-icons left" aria-hidden="true">security</i><span th:text="#{perfil.dosPasos.activar}">Activar</span></a>
           </th:block>
           <th:block th:if="${usuario.totpActivo}">
-            <p><i class="material-icons left green-text" aria-hidden="true">verified_user</i>Activa. Te quedan
-              <strong th:text="${respaldosDisponibles}">8</strong> códigos de respaldo.</p>
+            <p><i class="material-icons left green-text" aria-hidden="true">verified_user</i><span
+                th:text="#{perfil.dosPasos.activa(${respaldosDisponibles})}">Activa. Te quedan 8 códigos de respaldo.</span></p>
             <form th:action="@{/perfil/dos-pasos/respaldos}" method="post" class="form-en-linea"
-              data-confirmar="¿Generar códigos nuevos? Los anteriores dejan de servir.">
-              <button type="submit" class="btn-flat">Generar códigos de respaldo nuevos</button>
+              th:attr="data-confirmar=#{perfil.dosPasos.confirmarCodigos}">
+              <button type="submit" class="btn-flat" th:text="#{perfil.dosPasos.nuevosCodigos}">Generar códigos de respaldo nuevos</button>
             </form>
             <form th:action="@{/perfil/dos-pasos/desactivar}" method="post" class="mt-2">
               <div class="input-field">
                 <input id="password-2fa" name="password" type="password" autocomplete="current-password" required />
-                <label for="password-2fa">Contraseña</label>
+                <label for="password-2fa" th:text="#{login.password}">Contraseña</label>
               </div>
               <div class="input-field">
                 <input id="codigo-2fa" name="codigo" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="11" required />
-                <label for="codigo-2fa">Código de la app o de respaldo</label>
+                <label for="codigo-2fa" th:text="#{perfil.dosPasos.codigo}">Código de la app o de respaldo</label>
               </div>
-              <button type="submit" class="btn-flat red-text">Desactivar</button>
+              <button type="submit" class="btn-flat red-text" th:text="#{perfil.dosPasos.desactivar}">Desactivar</button>
             </form>
           </th:block>
         </div>
         <div class="card-panel" id="api">
-          <h2 class="h5">Acceso por API</h2>
-          <p>Crea una clave para conectar tus contactos con otras apps o scripts mediante la API REST.</p>
-          <a th:href="@{/perfil/api}" class="btn-flat"><i class="material-icons left" aria-hidden="true">vpn_key</i>Administrar claves</a>
+          <h2 class="h5" th:text="#{perfil.api}">Acceso por API</h2>
+          <p th:text="#{perfil.api.texto}">Crea una clave para conectar tus contactos con otras apps.</p>
+          <a th:href="@{/perfil/api}" class="btn-flat"><i class="material-icons left" aria-hidden="true">vpn_key</i><span th:text="#{perfil.api.administrar}">Administrar claves</span></a>
         </div>
         <div class="card-panel" id="aviso-cumpleanos" th:if="${avisoDisponible}">
-          <h2 class="h5">Aviso de cumpleaños</h2>
-          <p>Te enviamos un correo cuando se acerque el cumpleaños de tus contactos.</p>
+          <h2 class="h5" th:text="#{perfil.aviso}">Aviso de cumpleaños</h2>
+          <p th:text="#{perfil.aviso.texto}">Te enviamos un correo cuando se acerque el cumpleaños de tus contactos.</p>
           <form th:action="@{/perfil/cumpleanos}" method="post">
-            <label for="dias-aviso">Avisarme</label>
+            <label for="dias-aviso" th:text="#{perfil.aviso.avisarme}">Avisarme</label>
             <select id="dias-aviso" name="dias" class="browser-default">
-              <option value="" th:selected="${usuario.avisoCumpleanosDias == null}">No, gracias</option>
+              <option value="" th:selected="${usuario.avisoCumpleanosDias == null}" th:text="#{perfil.aviso.no}">No, gracias</option>
               <option th:each="d : ${opcionesAviso}" th:value="${d}" th:selected="${usuario.avisoCumpleanosDias == d}"
-                th:text="${d == 0} ? 'El mismo día' : (${d == 1} ? 'Un día antes' : ${d} + ' días antes')">Un día antes</option>
+                th:text="#{perfil.aviso.dias(${d})}">Un día antes</option>
             </select>
-            <button type="submit" class="btn-flat mt-2">Guardar</button>
+            <button type="submit" class="btn-flat mt-2" th:text="#{comun.guardar}">Guardar</button>
           </form>
         </div>
         <div class="card-panel">
-          <h2 class="h5">Sesiones abiertas</h2>
-          <p>Tienes <strong th:text="${sesionesAbiertas}">1</strong> sesión(es) abierta(s), contando esta. Si usaste la
-            agenda en un equipo ajeno o perdiste un dispositivo, ciérralas.</p>
+          <h2 class="h5" th:text="#{perfil.sesiones}">Sesiones abiertas</h2>
+          <p th:text="#{perfil.sesiones.texto(${sesionesAbiertas})}">Tienes 1 sesión abierta.</p>
           <form th:action="@{/perfil/sesiones/cerrar}" method="post">
-            <button type="submit" class="btn-flat">Cerrar sesión en los demás dispositivos</button>
+            <button type="submit" class="btn-flat" th:text="#{perfil.sesiones.cerrar}">Cerrar sesión en los demás dispositivos</button>
           </form>
         </div>
         <div class="card-panel peligro-zona">
-          <h2 class="h5 red-text text-darken-2">Eliminar cuenta</h2>
-          <p>Se borran tu cuenta, tus contactos y tus grupos. No se puede deshacer.</p>
+          <h2 class="h5 red-text text-darken-2" th:text="#{perfil.eliminar}">Eliminar cuenta</h2>
+          <p th:text="#{perfil.eliminar.texto}">Se borran tu cuenta, tus contactos y tus grupos. No se puede deshacer.</p>
           <form th:action="@{/perfil/eliminar}" method="post"
-            data-confirmar="¿Seguro que quieres borrar tu cuenta y todos tus contactos?">
+            th:attr="data-confirmar=#{perfil.eliminar.confirmar}">
             <div class="input-field">
               <input id="password-eliminar" name="password" type="password" autocomplete="current-password" required />
-              <label for="password-eliminar">Escribe tu contraseña para confirmar</label>
+              <label for="password-eliminar" th:text="#{perfil.eliminar.password}">Escribe tu contraseña para confirmar</label>
             </div>
-            <button type="submit" class="btn red darken-2">Eliminar mi cuenta</button>
+            <button type="submit" class="btn red darken-2" th:text="#{perfil.eliminar.boton}">Eliminar mi cuenta</button>
           </form>
         </div>
       </section>

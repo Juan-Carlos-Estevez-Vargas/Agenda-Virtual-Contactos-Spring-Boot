@@ -38,11 +38,13 @@ public class ImportacionService {
     private final ContactoService contactos;
     private final GrupoService grupos;
     private final Validator validator;
+    private final Mensajes mensajes;
 
-    public ImportacionService(ContactoService contactos, GrupoService grupos, Validator validator) {
+    public ImportacionService(ContactoService contactos, GrupoService grupos, Validator validator, Mensajes mensajes) {
         this.contactos = contactos;
         this.grupos = grupos;
         this.validator = validator;
+        this.mensajes = mensajes;
     }
 
     /** Resultado: cuántos se importaron, cuántos se omitieron por repetidos y los errores. */
@@ -66,24 +68,25 @@ public class ImportacionService {
         try {
             filas = Csv.leer(texto);
         } catch (IllegalArgumentException e) {
-            throw new ReglaNegocioException("archivo", e.getMessage());
+            throw new ReglaNegocioException("archivo", "regla.csvComilla");
         }
         if (filas.isEmpty()) {
-            throw new ReglaNegocioException("archivo", "El archivo está vacío.");
+            throw new ReglaNegocioException("archivo", "regla.archivoVacio");
         }
         Map<String, Integer> columnas = columnas(filas.get(0));
         if (!columnas.containsKey("nombre")) {
-            throw new ReglaNegocioException(
-                    "archivo", "La primera fila debe tener los títulos de las columnas, al menos «nombre».");
+            throw new ReglaNegocioException("archivo", "regla.csvTitulos");
         }
         if (filas.size() - 1 > MAX_FILAS) {
-            throw new ReglaNegocioException("archivo", "Puedes importar hasta " + MAX_FILAS + " contactos a la vez.");
+            throw new ReglaNegocioException("archivo", "regla.maxImportar", MAX_FILAS);
         }
         List<Entrada> entradas = new ArrayList<>();
         for (int i = 1; i < filas.size(); i++) {
             List<String> fila = filas.get(i);
             entradas.add(new Entrada(
-                    "Línea " + (i + 1), () -> aFormulario(fila, columnas), lista(valor(fila, columnas, "grupo"))));
+                    mensajes.t("importar.linea", i + 1),
+                    () -> aFormulario(fila, columnas),
+                    lista(valor(fila, columnas, "grupo"))));
         }
         return procesar(usuarioId, entradas, omitirRepetidos);
     }
@@ -91,15 +94,17 @@ public class ImportacionService {
     public Resultado importarVcard(Long usuarioId, String texto, boolean omitirRepetidos) {
         List<Vcard.Tarjeta> tarjetas = Vcard.leer(texto);
         if (tarjetas.isEmpty()) {
-            throw new ReglaNegocioException("archivo", "No encontramos contactos en el archivo .vcf.");
+            throw new ReglaNegocioException("archivo", "regla.vcfVacio");
         }
         if (tarjetas.size() > MAX_FILAS) {
-            throw new ReglaNegocioException("archivo", "Puedes importar hasta " + MAX_FILAS + " contactos a la vez.");
+            throw new ReglaNegocioException("archivo", "regla.maxImportar", MAX_FILAS);
         }
         List<Entrada> entradas = new ArrayList<>();
         for (int i = 0; i < tarjetas.size(); i++) {
             Vcard.Tarjeta t = tarjetas.get(i);
-            String etiqueta = "Contacto " + (i + 1) + (t.nombre() == null ? "" : " (" + t.nombre() + ")");
+            String etiqueta = t.nombre() == null
+                    ? mensajes.t("importar.contacto", i + 1)
+                    : mensajes.t("importar.contactoNombre", i + 1, t.nombre());
             entradas.add(new Entrada(etiqueta, () -> aFormulario(t), t.categorias()));
         }
         return procesar(usuarioId, entradas, omitirRepetidos);
@@ -126,7 +131,7 @@ public class ImportacionService {
                             .map(ConstraintViolation::getMessage)
                             .sorted(Comparator.naturalOrder())
                             .findFirst()
-                            .orElse("Datos inválidos.");
+                            .orElse(mensajes.t("importar.datosInvalidos"));
                     anotar(errores, entrada.etiqueta(), mensaje);
                     continue;
                 }
@@ -149,7 +154,9 @@ public class ImportacionService {
                 anotar(
                         errores,
                         entrada.etiqueta(),
-                        e instanceof DateTimeParseException ? "Fecha inválida (usa AAAA-MM-DD)." : e.getMessage());
+                        e instanceof ReglaNegocioException regla
+                                ? mensajes.t(regla)
+                                : mensajes.t("importar.fechaInvalida"));
             }
         }
         return new Resultado(importados, omitidos, conError, errores);

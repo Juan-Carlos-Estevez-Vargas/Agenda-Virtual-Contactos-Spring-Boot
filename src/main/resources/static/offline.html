@@ -16,11 +16,12 @@
 <body>
   <main class="container center-align">
     <img src="/images/contactos.png" alt="" width="96" height="96" class="mt-2" />
-    <h1 class="h4">Sin conexión</h1>
-    <p>No hay internet en este momento. Tus contactos no se guardan en el dispositivo (por privacidad), así que
+    <h1 class="h4" id="offline-titulo">Sin conexión</h1>
+    <p id="offline-texto">No hay internet en este momento. Tus contactos no se guardan en el dispositivo (por privacidad), así que
       necesitas conexión para verlos.</p>
-    <a href="/inicio" class="btn indigo">Reintentar</a>
+    <a href="/inicio" class="btn indigo" id="offline-reintentar">Reintentar</a>
   </main>
+  <script src="/js/offline.js"></script>
 </body>
 
 </html>

@@ -3,6 +3,7 @@ package com.estevez.agenda.web;
 import com.estevez.agenda.dominio.ReglaNegocioException;
 import com.estevez.agenda.seguridad.UsuarioAutenticado;
 import com.estevez.agenda.servicio.FotoService;
+import com.estevez.agenda.servicio.Mensajes;
 import java.io.IOException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -65,13 +66,13 @@ public class FotoController {
             RedirectAttributes flash)
             throws IOException {
         if (archivo.isEmpty()) {
-            flash.addFlashAttribute("msgError", "Elige una foto.");
+            flash.addFlashAttribute("msgError", Mensajes.de("aviso.elegirFoto"));
         } else {
             try {
                 fotos.guardar(yo.getId(), id, archivo.getBytes());
-                flash.addFlashAttribute("msgExito", "Foto guardada.");
+                flash.addFlashAttribute("msgExito", Mensajes.de("aviso.fotoGuardada"));
             } catch (ReglaNegocioException e) {
-                flash.addFlashAttribute("msgError", e.getMessage());
+                flash.addFlashAttribute("msgError", Mensajes.de(e));
             }
         }
         return "redirect:/contactos/" + id;
@@ -81,7 +82,7 @@ public class FotoController {
     public String eliminar(
             @AuthenticationPrincipal UsuarioAutenticado yo, @PathVariable Long id, RedirectAttributes flash) {
         fotos.borrar(yo.getId(), id);
-        flash.addFlashAttribute("msgExito", "Foto quitada.");
+        flash.addFlashAttribute("msgExito", Mensajes.de("aviso.fotoQuitada"));
         return "redirect:/contactos/" + id;
     }
 }

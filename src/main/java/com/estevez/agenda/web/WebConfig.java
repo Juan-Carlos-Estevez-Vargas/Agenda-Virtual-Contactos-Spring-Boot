@@ -1,6 +1,8 @@
 package com.estevez.agenda.web;
 
+import com.estevez.agenda.servicio.Idiomas;
 import java.time.Duration;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import org.springframework.context.annotation.Bean;
@@ -9,7 +11,6 @@ import org.springframework.web.servlet.LocaleResolver;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import org.springframework.web.servlet.i18n.CookieLocaleResolver;
-import org.springframework.web.servlet.i18n.LocaleChangeInterceptor;
 
 /** Configuración de Spring MVC: interceptores e idioma. */
 @Configuration
@@ -39,25 +40,34 @@ public class WebConfig implements WebMvcConfigurer {
     };
 
     /** Idiomas de la interfaz. */
-    public static final List<Locale> IDIOMAS = List.of(Locale.forLanguageTag("es"), Locale.ENGLISH);
+    public static final List<Locale> IDIOMAS = Idiomas.ADMITIDOS;
 
     private final InterceptorVerificacion verificacion;
     private final InterceptorTerminos terminos;
+    private final InterceptorIdioma idioma;
 
-    public WebConfig(InterceptorVerificacion verificacion, InterceptorTerminos terminos) {
+    public WebConfig(InterceptorVerificacion verificacion, InterceptorTerminos terminos, InterceptorIdioma idioma) {
         this.verificacion = verificacion;
         this.terminos = terminos;
+        this.idioma = idioma;
     }
 
     /**
-     * El idioma elegido se guarda en una cookie por un año. Sin elección, la
-     * app sale en español (no se toma del navegador: la app es primero en
-     * español y así todos ven lo mismo hasta que eligen).
+     * El idioma elegido se guarda en una cookie por un año. Sin elección, se
+     * usa el del navegador si es uno de los admitidos; si no, español.
      */
     @Bean
     LocaleResolver localeResolver() {
         CookieLocaleResolver resolver = new CookieLocaleResolver("AGENDA_IDIOMA");
         resolver.setDefaultLocale(IDIOMAS.getFirst());
+        // Sin elección guardada, el idioma del navegador si es uno de los admitidos.
+        resolver.setDefaultLocaleFunction(request -> request.getHeader("Accept-Language") == null
+                ? IDIOMAS.getFirst()
+                : Collections.list(request.getLocales()).stream()
+                        .filter(l -> Idiomas.esAdmitido(l.getLanguage()))
+                        .findFirst()
+                        .map(Idiomas::admitido)
+                        .orElse(IDIOMAS.getFirst()));
         resolver.setCookieMaxAge(Duration.ofDays(365));
         resolver.setCookieHttpOnly(true);
         resolver.setCookieSameSite("Lax");
@@ -66,23 +76,6 @@ public class WebConfig implements WebMvcConfigurer {
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        // ?idioma=en cambia el idioma (solo a uno de los admitidos).
-        LocaleChangeInterceptor idioma = new LocaleChangeInterceptor() {
-            @Override
-            public boolean preHandle(
-                    jakarta.servlet.http.HttpServletRequest request,
-                    jakarta.servlet.http.HttpServletResponse response,
-                    Object handler)
-                    throws jakarta.servlet.ServletException {
-                String pedido = request.getParameter(getParamName());
-                if (pedido != null
-                        && IDIOMAS.stream().noneMatch(l -> l.getLanguage().equals(pedido))) {
-                    return true;
-                }
-                return super.preHandle(request, response, handler);
-            }
-        };
-        idioma.setParamName("idioma");
         registry.addInterceptor(idioma);
         // Primero el correo: sin confirmarlo no tiene sentido aceptar términos nuevos.
         registry.addInterceptor(verificacion)

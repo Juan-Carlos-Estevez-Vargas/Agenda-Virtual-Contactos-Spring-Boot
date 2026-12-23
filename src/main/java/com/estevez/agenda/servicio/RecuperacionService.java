@@ -73,14 +73,12 @@ public class RecuperacionService {
         tokens.save(new TokenRecuperacion(usuario, Correo.hash(token), ahora, ahora.plus(VIGENCIA)));
 
         correo.enviar(
+                usuario,
                 usuario.getEmail(),
-                "AgendeX: cambia tu contraseña",
-                "Hola, " + usuario.getNombre() + ".\n\n"
-                        + "Alguien pidió cambiar la contraseña de tu cuenta de AgendeX. Si fuiste tú, abre este enlace"
-                        + " en los próximos 30 minutos:\n\n"
-                        + correo.enlace("/recuperar/" + token) + "\n\n"
-                        + "Si no lo pediste, ignora este correo: tu contraseña sigue igual.\n",
-                usuario.getId());
+                "correo.recuperar.asunto",
+                "correo.recuperar.texto",
+                usuario.getNombre(),
+                correo.enlace("/recuperar/" + token));
     }
 
     /** {@code true} si el enlace existe, no se usó y no ha vencido. */
@@ -92,9 +90,8 @@ public class RecuperacionService {
     /** Cambia la contraseña, gasta el enlace y devuelve el id de la cuenta. */
     @Transactional
     public Long restablecer(String token, String nueva) {
-        TokenRecuperacion t = buscarVigente(token)
-                .orElseThrow(() -> new ReglaNegocioException(
-                        null, "El enlace ya no sirve. Pide uno nuevo desde la página de recuperación."));
+        TokenRecuperacion t =
+                buscarVigente(token).orElseThrow(() -> new ReglaNegocioException(null, "regla.enlaceRecuperacion"));
         t.getUsuario().setPassword(passwordEncoder.encode(nueva));
         t.marcarUsado(LocalDateTime.now(reloj));
         return t.getUsuario().getId();

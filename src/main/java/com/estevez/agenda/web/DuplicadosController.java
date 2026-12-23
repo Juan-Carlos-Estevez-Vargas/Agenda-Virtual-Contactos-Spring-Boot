@@ -4,6 +4,7 @@ import com.estevez.agenda.dominio.Contacto;
 import com.estevez.agenda.dominio.ReglaNegocioException;
 import com.estevez.agenda.seguridad.UsuarioAutenticado;
 import com.estevez.agenda.servicio.DuplicadosService;
+import com.estevez.agenda.servicio.Mensajes;
 import java.util.List;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
@@ -39,9 +40,9 @@ public class DuplicadosController {
             RedirectAttributes flash) {
         try {
             Contacto fusionado = duplicados.fusionar(yo.getId(), principal, ids == null ? List.of() : ids);
-            flash.addFlashAttribute("msgExito", "Contactos fusionados en «" + fusionado.getNombre() + "».");
+            flash.addFlashAttribute("msgExito", Mensajes.de("aviso.fusionados", fusionado.getNombre()));
         } catch (ReglaNegocioException e) {
-            flash.addFlashAttribute("msgError", e.getMessage());
+            flash.addFlashAttribute("msgError", Mensajes.de(e));
         }
         return "redirect:/contactos/duplicados";
     }

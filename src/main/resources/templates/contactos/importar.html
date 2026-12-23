@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
-<head th:replace="~{layout/base :: head('Importar contactos', false)}"></head>
+<head th:replace="~{layout/base :: head(#{importar.titulo}, false)}"></head>
 
 <body>
   <a th:replace="~{layout/base :: saltar}"></a>
@@ -10,48 +10,44 @@
   <main id="contenido" class="container">
     <div th:replace="~{layout/base :: mensajes}"></div>
 
-    <h1>Importar contactos</h1>
-    <p>Sube un archivo de hasta 1 MB y 1.000 contactos, en UTF-8:</p>
+    <h1 th:text="#{importar.titulo}">Importar contactos</h1>
+    <p th:text="#{importar.intro}">Sube un archivo de hasta 1 MB y 1.000 contactos, en UTF-8:</p>
     <ul class="browser-default">
-      <li><strong>vCard (.vcf)</strong>: el archivo que exportas desde los contactos de tu celular (Android o iPhone),
-        Google Contactos u Outlook. Tomamos el nombre, el primer teléfono, el primer correo, el cumpleaños, la
-        dirección, las notas y la primera etiqueta como grupo.</li>
-      <li><strong>CSV</strong>: la primera fila lleva los títulos de las columnas; solo <code>nombre</code> es
-        obligatoria. Puedes usar como modelo el archivo que descargas con
-        <a th:href="@{/contactos/exportar.csv}">Exportar CSV</a>.</li>
+      <li><strong>vCard (.vcf)</strong>: <span th:text="#{importar.vcard}">el archivo que exportas desde tu celular.</span></li>
+      <li><strong>CSV</strong>: <span th:text="#{importar.csv}">la primera fila lleva los títulos de las columnas.</span>
+        <a th:href="@{/contactos/exportar.csv}" th:text="#{importar.csv.modelo}">Exportar CSV</a>.</li>
     </ul>
-    <p class="ayuda">Columnas del CSV: <code>nombre, telefono, email, fecha_nacimiento (AAAA-MM-DD), direccion, notas, grupo, favorito (si/no)</code>.
-      Los grupos que no existan se crean.</p>
+    <p class="ayuda"><span th:text="#{importar.columnas}">Columnas del CSV:</span>
+      <code>nombre, telefono, email, fecha_nacimiento (AAAA-MM-DD), direccion, notas, grupo, favorito (si/no), otros_telefonos, otros_correos</code>.
+      <span th:text="#{importar.columnas.ayuda}">Los grupos que no existan se crean.</span></p>
     <form th:action="@{/contactos/importar}" method="post" enctype="multipart/form-data">
       <div class="file-field input-field">
         <div class="btn indigo">
-          <span>Elegir archivo</span>
-          <input type="file" id="archivo" name="archivo" accept=".csv,.vcf,text/csv,text/vcard" required aria-label="Archivo CSV o vCard" />
+          <span th:text="#{importar.elegir}">Elegir archivo</span>
+          <input type="file" id="archivo" name="archivo" accept=".csv,.vcf,text/csv,text/vcard" required th:attr="aria-label=#{importar.archivo}" />
         </div>
         <div class="file-path-wrapper">
-          <input class="file-path" type="text" placeholder="contactos.vcf o contactos.csv" aria-hidden="true" tabindex="-1" />
+          <input class="file-path" type="text" th:placeholder="#{importar.archivo.ejemplo}" aria-hidden="true" tabindex="-1" />
         </div>
       </div>
       <p>
         <label>
           <input type="checkbox" name="omitirRepetidos" value="true" checked />
-          <span>Omitir los contactos que ya tengo (mismo nombre y mismo teléfono o correo)</span>
+          <span th:text="#{importar.omitir}">Omitir los contactos que ya tengo</span>
         </label>
       </p>
-      <button type="submit" class="btn indigo"><i class="material-icons left" aria-hidden="true">upload</i>Importar</button>
-      <a th:href="@{/contactos}" class="btn-flat">Volver</a>
+      <button type="submit" class="btn indigo"><i class="material-icons left" aria-hidden="true">upload</i><span th:text="#{contactos.importar}">Importar</span></button>
+      <a th:href="@{/contactos}" class="btn-flat" th:text="#{comun.volver}">Volver</a>
     </form>
 
     <section th:if="${resultado}" class="mt-2" role="status">
-      <h2 class="h5">Resultado</h2>
-      <p><strong th:text="${resultado.importados}">0</strong> contactos importados,
-        <strong th:text="${resultado.omitidos}">0</strong> omitidos porque ya estaban,
-        <strong th:text="${resultado.conError}">0</strong> con error.</p>
+      <h2 class="h5" th:text="#{importar.resultado}">Resultado</h2>
+      <p th:text="#{importar.resumen(${resultado.importados}, ${resultado.omitidos}, ${resultado.conError})}">0 contactos importados</p>
       <ul class="collection" th:unless="${resultado.errores.isEmpty()}">
         <li class="collection-item red-text text-darken-3" th:each="e : ${resultado.errores}" th:text="${e}">Línea 2</li>
       </ul>
-      <a th:href="@{/contactos}" class="btn indigo">Ver contactos</a>
-      <a th:href="@{/contactos/duplicados}" class="btn-flat">Buscar duplicados</a>
+      <a th:href="@{/contactos}" class="btn indigo" th:text="#{importar.verContactos}">Ver contactos</a>
+      <a th:href="@{/contactos/duplicados}" class="btn-flat" th:text="#{importar.buscarDuplicados}">Buscar duplicados</a>
     </section>
   </main>
 

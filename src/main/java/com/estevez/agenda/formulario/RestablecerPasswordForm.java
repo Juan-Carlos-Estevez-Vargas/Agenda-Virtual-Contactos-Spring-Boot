@@ -9,14 +9,14 @@ import lombok.Data;
 @Data
 public class RestablecerPasswordForm {
 
-    @NotBlank(message = "Escribe la contraseña nueva.")
-    @Size(min = 8, max = 72, message = "La contraseña debe tener entre 8 y 72 caracteres.")
+    @NotBlank(message = "{validacion.passwordNueva}")
+    @Size(min = 8, max = 72, message = "{validacion.passwordLargo}")
     private String nueva;
 
-    @NotBlank(message = "Repite la contraseña nueva.")
+    @NotBlank(message = "{validacion.repiteNueva}")
     private String confirmar;
 
-    @AssertTrue(message = "Las contraseñas no coinciden.")
+    @AssertTrue(message = "{validacion.noCoinciden}")
     public boolean isConfirmada() {
         return nueva == null || nueva.equals(confirmar);
     }

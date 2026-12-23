@@ -80,7 +80,7 @@ public class DosPasosService {
     public Configuracion iniciar(Long usuarioId) {
         Usuario u = buscar(usuarioId);
         if (u.isTotpActivo()) {
-            throw new ReglaNegocioException(null, "La verificación en dos pasos ya está activa.");
+            throw new ReglaNegocioException(null, "regla.dosPasosActiva");
         }
         if (u.getTotpSecreto() == null) {
             u.setTotpSecreto(Totp.nuevoSecreto());
@@ -93,11 +93,10 @@ public class DosPasosService {
     public List<String> activar(Long usuarioId, String codigo) {
         Usuario u = buscar(usuarioId);
         if (u.isTotpActivo() || u.getTotpSecreto() == null) {
-            throw new ReglaNegocioException("codigo", "Empieza de nuevo la configuración.");
+            throw new ReglaNegocioException("codigo", "regla.dosPasosReiniciar");
         }
         if (!Totp.verificar(u.getTotpSecreto(), codigo, reloj.instant().getEpochSecond())) {
-            throw new ReglaNegocioException(
-                    "codigo", "El código no coincide. Revisa la hora del celular e intenta otra vez.");
+            throw new ReglaNegocioException("codigo", "regla.codigoNoCoincide");
         }
         u.setTotpActivo(true);
         return nuevosRespaldos(u);
@@ -107,10 +106,10 @@ public class DosPasosService {
     public void desactivar(Long usuarioId, String password, String codigo) {
         Usuario u = buscar(usuarioId);
         if (password == null || !passwordEncoder.matches(password, u.getPassword())) {
-            throw new ReglaNegocioException("password", "La contraseña no es correcta.");
+            throw new ReglaNegocioException("password", "regla.passwordIncorrecta");
         }
         if (!verificar(usuarioId, codigo)) {
-            throw new ReglaNegocioException("codigo", "El código no es válido.");
+            throw new ReglaNegocioException("codigo", "regla.codigoInvalido");
         }
         u.setTotpActivo(false);
         u.setTotpSecreto(null);
@@ -121,7 +120,7 @@ public class DosPasosService {
     public List<String> regenerarRespaldos(Long usuarioId) {
         Usuario u = buscar(usuarioId);
         if (!u.isTotpActivo()) {
-            throw new ReglaNegocioException(null, "Primero activa la verificación en dos pasos.");
+            throw new ReglaNegocioException(null, "regla.dosPasosInactiva");
         }
         return nuevosRespaldos(u);
     }
@@ -188,6 +187,7 @@ public class DosPasosService {
     }
 
     private Usuario buscar(Long usuarioId) {
-        return usuarios.findById(usuarioId).orElseThrow(() -> new RecursoNoEncontradoException("Cuenta no encontrada"));
+        return usuarios.findById(usuarioId)
+                .orElseThrow(() -> new RecursoNoEncontradoException("error.cuentaNoEncontrada"));
     }
 }

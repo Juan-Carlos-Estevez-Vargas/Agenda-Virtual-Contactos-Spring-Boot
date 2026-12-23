@@ -5,6 +5,7 @@ import com.estevez.agenda.formulario.RegistroForm;
 import com.estevez.agenda.seguridad.LimitadorSolicitudes;
 import com.estevez.agenda.seguridad.LimitadorSolicitudes.Accion;
 import com.estevez.agenda.seguridad.VerificadorCaptcha;
+import com.estevez.agenda.servicio.Mensajes;
 import com.estevez.agenda.servicio.RecuperacionService;
 import com.estevez.agenda.servicio.UsuarioService;
 import jakarta.servlet.http.HttpServletRequest;
@@ -24,8 +25,10 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 public class AuthController {
 
-    static final String MSG_LIMITE = "Hiciste demasiadas solicitudes seguidas. Espera una hora e inténtalo de nuevo.";
-    static final String MSG_CAPTCHA = "Confirma que no eres un robot e inténtalo de nuevo.";
+    /** Claves de los avisos de límite y CAPTCHA (en messages*.properties). */
+    static final String MSG_LIMITE = "aviso.limite";
+
+    static final String MSG_CAPTCHA = "aviso.captcha";
 
     private final UsuarioService usuarios;
     private final LimitadorSolicitudes limitador;
@@ -75,14 +78,14 @@ public class AuthController {
             RedirectAttributes flash) {
         String ip = request.getRemoteAddr();
         if (!limitador.permitir(Accion.REGISTRO, ip)) {
-            resultado.reject("limite", MSG_LIMITE);
+            resultado.reject(MSG_LIMITE);
             return "registro";
         }
         if (resultado.hasErrors()) {
             return "registro";
         }
         if (!captcha.verificar(tokenCaptcha, ip)) {
-            resultado.reject("captcha", MSG_CAPTCHA);
+            resultado.reject(MSG_CAPTCHA);
             return "registro";
         }
         boolean porConfirmar;
@@ -94,9 +97,7 @@ public class AuthController {
         }
         flash.addFlashAttribute(
                 "msgExito",
-                porConfirmar
-                        ? "Tu cuenta está lista. Te enviamos un enlace para confirmar tu correo; ábrelo y luego inicia sesión."
-                        : "Tu cuenta está lista. Ya puedes iniciar sesión.");
+                porConfirmar ? Mensajes.de("aviso.cuentaListaConfirmar") : Mensajes.de("aviso.cuentaLista"));
         return "redirect:/login";
     }
 

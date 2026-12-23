@@ -9,7 +9,7 @@ terceros (sus contactos). No hace cobros.
 | Términos y condiciones | ✅ | `/terminos` ([plantilla](../src/main/resources/templates/terminos.html)) |
 | Consentimiento con prueba (casilla desmarcada, fecha y versión guardadas) | ✅ | Casilla obligatoria en el registro; se guardan `terminos_version` y `terminos_aceptados_en` |
 | Aceptar de nuevo cuando cambia el texto | ✅ | Al subir `app.legal.version-terminos`, cada cuenta pasa por `/terminos/aceptar` (casilla desmarcada). Quien no acepte puede exportar sus contactos y borrar la cuenta desde ahí |
-| Cookies y banner | ✅ | Solo la cookie de sesión, que es necesaria: no requiere banner. Sin analítica ni rastreo. Turnstile, si se activa, es una medida de seguridad necesaria y solo carga en registro y recuperación |
+| Cookies y banner | ✅ | Solo las cookies de sesión y de idioma, que son necesarias: no requieren banner. Sin analítica ni rastreo. Turnstile, si se activa, es una medida de seguridad necesaria y solo carga en registro y recuperación |
 | Borrado de cuenta | ✅ | Perfil → Eliminar cuenta (pide contraseña; borra contactos y grupos en cascada) |
 | Portabilidad | ✅ | Exportación a CSV y vCard |
 | Fotos de terceros | ✅ | Opcionales; los términos piden tener permiso de la persona. Se guardan reducidas, sin metadatos (EXIF, GPS) y solo las ve el dueño de la agenda |

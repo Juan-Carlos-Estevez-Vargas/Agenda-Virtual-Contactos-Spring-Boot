@@ -11,6 +11,7 @@ import com.estevez.agenda.servicio.ContactoService.Orden;
 import com.estevez.agenda.servicio.ExportacionService;
 import com.estevez.agenda.servicio.GrupoService;
 import com.estevez.agenda.servicio.ImportacionService;
+import com.estevez.agenda.servicio.Mensajes;
 import jakarta.validation.Valid;
 import java.io.IOException;
 import java.nio.ByteBuffer;
@@ -117,7 +118,7 @@ public class ContactoController {
         }
         try {
             Contacto nuevo = contactos.crear(yo.getId(), form);
-            flash.addFlashAttribute("msgExito", "Contacto guardado.");
+            flash.addFlashAttribute("msgExito", Mensajes.de("aviso.contactoGuardado"));
             return "redirect:/contactos/" + nuevo.getId();
         } catch (ReglaNegocioException e) {
             Errores.aFormulario(e, resultado);
@@ -149,7 +150,7 @@ public class ContactoController {
             return formulario(yo, model, id);
         }
         contactos.actualizar(yo.getId(), id, form);
-        flash.addFlashAttribute("msgExito", "Contacto actualizado.");
+        flash.addFlashAttribute("msgExito", Mensajes.de("aviso.contactoActualizado"));
         return "redirect:/contactos/" + id;
     }
 
@@ -157,7 +158,7 @@ public class ContactoController {
     public String eliminar(
             @AuthenticationPrincipal UsuarioAutenticado yo, @PathVariable Long id, RedirectAttributes flash) {
         Contacto enviado = contactos.eliminar(yo.getId(), id);
-        flash.addFlashAttribute("msgExito", "Enviamos a «" + enviado.getNombre() + "» a la papelera.");
+        flash.addFlashAttribute("msgExito", Mensajes.de("aviso.enviadoPapelera", enviado.getNombre()));
         flash.addFlashAttribute("deshacerId", enviado.getId());
         return "redirect:/contactos";
     }
@@ -176,7 +177,7 @@ public class ContactoController {
             @RequestParam(name = "volver", required = false) String volver,
             RedirectAttributes flash) {
         contactos.restaurar(yo.getId(), id);
-        flash.addFlashAttribute("msgExito", "Contacto recuperado.");
+        flash.addFlashAttribute("msgExito", Mensajes.de("aviso.contactoRecuperado"));
         return "redirect:" + volverSeguro(volver, "/contactos/" + id);
     }
 
@@ -184,7 +185,7 @@ public class ContactoController {
     public String borrarDefinitivo(
             @AuthenticationPrincipal UsuarioAutenticado yo, @PathVariable Long id, RedirectAttributes flash) {
         contactos.borrarDefinitivo(yo.getId(), id);
-        flash.addFlashAttribute("msgExito", "Contacto borrado para siempre.");
+        flash.addFlashAttribute("msgExito", Mensajes.de("aviso.contactoBorrado"));
         return "redirect:/contactos/papelera";
     }
 
@@ -192,7 +193,8 @@ public class ContactoController {
     public String vaciarPapelera(@AuthenticationPrincipal UsuarioAutenticado yo, RedirectAttributes flash) {
         int borrados = contactos.vaciarPapelera(yo.getId());
         flash.addFlashAttribute(
-                "msgExito", borrados == 0 ? "La papelera ya estaba vacía." : "Papelera vaciada (" + borrados + ").");
+                "msgExito",
+                borrados == 0 ? Mensajes.de("aviso.papeleraYaVacia") : Mensajes.de("aviso.papeleraVaciada", borrados));
         return "redirect:/contactos/papelera";
     }
 
@@ -203,7 +205,8 @@ public class ContactoController {
             @RequestParam(name = "volver", required = false) String volver,
             RedirectAttributes flash) {
         boolean ahora = contactos.alternarFavorito(yo.getId(), id);
-        flash.addFlashAttribute("msgExito", ahora ? "Agregado a favoritos." : "Quitado de favoritos.");
+        flash.addFlashAttribute(
+                "msgExito", ahora ? Mensajes.de("aviso.favoritoAgregado") : Mensajes.de("aviso.favoritoQuitado"));
         return "redirect:" + volverSeguro(volver, "/contactos/" + id);
     }
 
@@ -236,7 +239,7 @@ public class ContactoController {
         String nombre = original == null ? "" : original.toLowerCase(Locale.ROOT);
         boolean esVcard = nombre.endsWith(".vcf") || nombre.endsWith(".vcard");
         if (archivo.isEmpty() || !(esVcard || nombre.endsWith(".csv"))) {
-            flash.addFlashAttribute("msgError", "Elige un archivo .csv o .vcf con tus contactos.");
+            flash.addFlashAttribute("msgError", Mensajes.de("aviso.elegirArchivo"));
             return "redirect:/contactos/importar";
         }
         String texto;
@@ -247,8 +250,7 @@ public class ContactoController {
                     .decode(ByteBuffer.wrap(archivo.getBytes()))
                     .toString();
         } catch (CharacterCodingException e) {
-            flash.addFlashAttribute(
-                    "msgError", "Guarda el archivo en UTF-8 (en Excel: «CSV UTF-8») e inténtalo de nuevo.");
+            flash.addFlashAttribute("msgError", Mensajes.de("aviso.archivoUtf8"));
             return "redirect:/contactos/importar";
         }
         try {
@@ -258,7 +260,7 @@ public class ContactoController {
                             ? importacion.importarVcard(yo.getId(), texto, omitirRepetidos)
                             : importacion.importarCsv(yo.getId(), texto, omitirRepetidos));
         } catch (ReglaNegocioException e) {
-            model.addAttribute("msgError", e.getMessage());
+            model.addAttribute("msgError", Mensajes.de(e));
         }
         return "contactos/importar";
     }

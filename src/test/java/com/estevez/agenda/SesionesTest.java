@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.estevez.agenda.dominio.Usuario;
+import com.estevez.agenda.servicio.Mensajes;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpSession;
@@ -34,7 +35,7 @@ class SesionesTest extends PruebaIntegracion {
         MockHttpSession deOtra = entrar(otra);
 
         mvc.perform(get("/perfil").session(computador))
-                .andExpect(content().string(Matchers.containsString("<strong>2</strong>")));
+                .andExpect(content().string(Matchers.containsString("2 sesiones abiertas")));
 
         mvc.perform(post("/perfil/password")
                         .session(computador)
@@ -58,12 +59,12 @@ class SesionesTest extends PruebaIntegracion {
 
         mvc.perform(post("/perfil/sesiones/cerrar").session(aqui).with(csrf()))
                 .andExpect(redirectedUrl("/perfil"))
-                .andExpect(flash().attribute("msgExito", "Cerramos 1 sesión en otros dispositivos."));
+                .andExpect(flash().attribute("msgExito", Mensajes.de("aviso.sesionesCerradas", 1)));
         mvc.perform(get("/inicio").session(alla)).andExpect(redirectedUrl("/login?sesionCerrada"));
         mvc.perform(get("/login?sesionCerrada"))
                 .andExpect(content().string(Matchers.containsString("Tu sesión se cerró")));
 
         mvc.perform(post("/perfil/sesiones/cerrar").session(aqui).with(csrf()))
-                .andExpect(flash().attribute("msgExito", "No tenías sesiones abiertas en otros dispositivos."));
+                .andExpect(flash().attribute("msgExito", Mensajes.de("aviso.sinOtrasSesiones")));
     }
 }

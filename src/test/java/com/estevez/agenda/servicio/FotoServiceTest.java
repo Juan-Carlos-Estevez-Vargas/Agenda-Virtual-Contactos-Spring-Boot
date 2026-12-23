@@ -60,7 +60,7 @@ public class FotoServiceTest {
     void rechazaLoQueNoEsJpegNiPng() throws IOException {
         assertThatThrownBy(() -> FotoService.miniatura(imagen("gif", 50, 50)))
                 .isInstanceOf(ReglaNegocioException.class)
-                .hasMessageContaining("JPEG o PNG");
+                .hasMessage("regla.fotoFormato");
         assertThatThrownBy(() -> FotoService.miniatura("<svg onload=alert(1)>".getBytes(StandardCharsets.UTF_8)))
                 .isInstanceOf(ReglaNegocioException.class);
         assertThatThrownBy(() -> FotoService.miniatura(null)).isInstanceOf(ReglaNegocioException.class);
@@ -75,6 +75,6 @@ public class FotoServiceTest {
         byte[] ancho = imagen("png", FotoService.MAX_LADO_ORIGINAL + 1, 2);
         assertThatThrownBy(() -> FotoService.miniatura(ancho))
                 .isInstanceOf(ReglaNegocioException.class)
-                .hasMessageContaining("demasiado grande");
+                .hasMessage("regla.fotoGrande");
     }
 }

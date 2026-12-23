@@ -72,7 +72,7 @@ Más pantallas en [`docs/capturas/`](docs/capturas/).
 | Aviso de cumpleaños por correo (el mismo día, 1, 3 o 7 días antes; si hay correo configurado) | `/perfil` | Con sesión, solo la propia |
 | Tutorial guiado la primera vez que se entra (se repite desde el pie de página) | `/inicio?tutorial=1` | Con sesión |
 | Modo oscuro (sigue al sistema o se elige con el botón de la barra) | Todas | Todas |
-| Español e inglés (enlace en el pie de página, se recuerda en una cookie) | `?idioma=es`, `?idioma=en` | Todas |
+| Español, inglés, portugués y francés: toda la app y los correos (enlace en el pie; se recuerda en una cookie y en la cuenta; sin elegir, el del navegador) | `?idioma=es`, `en`, `pt`, `fr` | Todas |
 | App instalable (PWA) con página sin conexión | `/manifest.webmanifest`, `/sw.js` | Público |
 | API REST de contactos y grupos con claves personales ([docs/API.md](docs/API.md)) | `/api/v1/contactos`, `/api/v1/grupos`, `/perfil/api` | Con clave, solo los propios |
 | Panel de administración: cuentas, totales, suspender, reactivar y borrar (sin ver contactos) | `/admin` | Solo `ADMIN_USUARIOS` |
@@ -154,10 +154,13 @@ Estado de cada punto en [SEGURIDAD_OWASP.md](docs/SEGURIDAD_OWASP.md) y en
 Se busca WCAG 2.2 AA: enlace para saltar al contenido, foco visible, etiquetas
 en todos los campos, `alt` en las imágenes, botones con nombre accesible y
 menos animación si el sistema lo pide. Hay modo oscuro con buen contraste.
-La interfaz está en español y en inglés (`messages*.properties`, `lang` según el
-idioma elegido). La barra, el pie, la portada, el inicio de sesión, el registro,
-el inicio y el tutorial ya están traducidos; el resto de pantallas sigue en
-español por ahora. Solo se indexan la portada y las páginas informativas;
+Toda la app está en español, inglés, portugués y francés: pantallas, avisos,
+errores de validación, correos y errores de la API (`messages*.properties`,
+`lang` según el idioma). Sin elección se usa el idioma del navegador si es uno
+de esos; si no, español. El idioma elegido se guarda en la cuenta para escribir
+los correos en ese idioma. Para agregar un idioma: copia `messages_en.properties`
+como `messages_<código>.properties`, tradúcelo (el apóstrofo se escribe `''`) y
+súmalo a `Idiomas.ADMITIDOS`; `TraduccionTest` revisa que no falte ninguna clave. Solo se indexan la portada y las páginas informativas;
 las privadas llevan `noindex` y `robots.txt` las excluye.
 
 ## Despliegue y versiones

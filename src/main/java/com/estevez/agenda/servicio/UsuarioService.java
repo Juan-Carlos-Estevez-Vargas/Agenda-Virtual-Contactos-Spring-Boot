@@ -14,8 +14,10 @@ import com.estevez.agenda.repositorio.UsuarioRepository;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,8 +27,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 public class UsuarioService {
 
-    /** Grupos con los que empieza cada cuenta nueva. */
-    static final List<String> GRUPOS_INICIALES = List.of("Familia", "Amigos", "Trabajo", "Estudio");
+    /** Grupos con los que empieza cada cuenta nueva (claves; se crean en el idioma de la persona). */
+    static final List<String> GRUPOS_INICIALES =
+            List.of("grupo.inicial.familia", "grupo.inicial.amigos", "grupo.inicial.trabajo", "grupo.inicial.estudio");
 
     private final UsuarioRepository usuarios;
     private final RolRepository roles;
@@ -35,6 +38,7 @@ public class UsuarioService {
     private final VerificacionService verificacion;
     private final String versionTerminos;
     private final Clock reloj;
+    private final Mensajes mensajes;
 
     public UsuarioService(
             UsuarioRepository usuarios,
@@ -43,7 +47,8 @@ public class UsuarioService {
             PasswordEncoder passwordEncoder,
             VerificacionService verificacion,
             @Value("${app.legal.version-terminos}") String versionTerminos,
-            Clock reloj) {
+            Clock reloj,
+            Mensajes mensajes) {
         this.usuarios = usuarios;
         this.roles = roles;
         this.grupos = grupos;
@@ -51,6 +56,7 @@ public class UsuarioService {
         this.verificacion = verificacion;
         this.versionTerminos = versionTerminos;
         this.reloj = reloj;
+        this.mensajes = mensajes;
     }
 
     /** Crea la cuenta con el rol de usuario y los grupos iniciales. */
@@ -58,10 +64,10 @@ public class UsuarioService {
         String username = form.getUsername().trim();
         String email = Texto.normalizarEmail(form.getEmail());
         if (usuarios.existsByUsernameIgnoreCase(username)) {
-            throw new ReglaNegocioException("username", "Ese nombre de usuario ya está en uso.");
+            throw new ReglaNegocioException("username", "regla.usuarioEnUso");
         }
         if (usuarios.existsByEmailIgnoreCase(email)) {
-            throw new ReglaNegocioException("email", "Ya hay una cuenta con ese correo.");
+            throw new ReglaNegocioException("email", "regla.correoEnUso");
         }
         Rol rolUsuario = roles.findByNombre(Rol.USUARIO)
                 .orElseThrow(() -> new IllegalStateException("Falta el rol " + Rol.USUARIO + " en la base"));
@@ -77,16 +83,22 @@ public class UsuarioService {
         usuario.setRoles(Set.of(rolUsuario));
         usuario.setTerminosVersion(versionTerminos);
         usuario.setTerminosAceptadosEn(LocalDateTime.now(reloj));
+        // Fuera de una petición web (tareas, pruebas) no hay idioma pedido: español.
+        Locale idioma = LocaleContextHolder.getLocaleContext() == null
+                ? Idiomas.POR_DEFECTO
+                : Idiomas.admitido(LocaleContextHolder.getLocale());
+        usuario.setIdioma(idioma.getLanguage());
         Usuario guardado = usuarios.save(usuario);
 
-        GRUPOS_INICIALES.forEach(nombre -> grupos.save(new Grupo(guardado, nombre)));
+        GRUPOS_INICIALES.forEach(clave -> grupos.save(new Grupo(guardado, mensajes.t(idioma, clave))));
         verificacion.alRegistrar(guardado);
         return guardado;
     }
 
     @Transactional(readOnly = true)
     public Usuario buscar(Long usuarioId) {
-        return usuarios.findById(usuarioId).orElseThrow(() -> new RecursoNoEncontradoException("Cuenta no encontrada"));
+        return usuarios.findById(usuarioId)
+                .orElseThrow(() -> new RecursoNoEncontradoException("error.cuentaNoEncontrada"));
     }
 
     /**
@@ -97,7 +109,7 @@ public class UsuarioService {
         Usuario usuario = buscar(usuarioId);
         String email = Texto.normalizarEmail(form.getEmail());
         if (usuarios.existsByEmailIgnoreCaseAndIdNot(email, usuarioId)) {
-            throw new ReglaNegocioException("email", "Ya hay una cuenta con ese correo.");
+            throw new ReglaNegocioException("email", "regla.correoEnUso");
         }
         usuario.setNombre(form.getNombre().trim());
         usuario.setApellido(form.getApellido().trim());
@@ -123,6 +135,11 @@ public class UsuarioService {
         usuario.setTerminosAceptadosEn(LocalDateTime.now(reloj));
     }
 
+    /** Guarda el idioma elegido, para escribirle los correos en ese idioma. */
+    public void cambiarIdioma(Long usuarioId, Locale idioma) {
+        buscar(usuarioId).setIdioma(Idiomas.admitido(idioma).getLanguage());
+    }
+
     /** Marca el tutorial guiado como visto para no mostrarlo solo otra vez. */
     public void marcarTutorialVisto(Long usuarioId) {
         buscar(usuarioId).setTutorialVisto(true);
@@ -143,7 +160,7 @@ public class UsuarioService {
 
     private void verificarPassword(Usuario usuario, String password, String campo) {
         if (password == null || !passwordEncoder.matches(password, usuario.getPassword())) {
-            throw new ReglaNegocioException(campo, "La contraseña no es correcta.");
+            throw new ReglaNegocioException(campo, "regla.passwordIncorrecta");
         }
     }
 }

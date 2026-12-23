@@ -49,11 +49,10 @@ public class TokenApiService {
     public Creado crear(Long usuarioId, String nombre) {
         String limpio = nombre == null ? "" : nombre.strip();
         if (limpio.isEmpty() || limpio.length() > 60) {
-            throw new ReglaNegocioException("nombre", "Ponle un nombre de hasta 60 caracteres a la clave.");
+            throw new ReglaNegocioException("nombre", "regla.claveNombre");
         }
         if (tokens.countByUsuarioId(usuarioId) >= MAX_POR_CUENTA) {
-            throw new ReglaNegocioException(
-                    "nombre", "Puedes tener hasta " + MAX_POR_CUENTA + " claves. Revoca alguna que no uses.");
+            throw new ReglaNegocioException("nombre", "regla.maxClaves", MAX_POR_CUENTA);
         }
         byte[] bytes = new byte[32];
         aleatorio.nextBytes(bytes);
@@ -74,7 +73,7 @@ public class TokenApiService {
 
     public void revocar(Long usuarioId, Long tokenId) {
         TokenApi token = tokens.findByIdAndUsuarioId(tokenId, usuarioId)
-                .orElseThrow(() -> new RecursoNoEncontradoException("La clave no existe."));
+                .orElseThrow(() -> new RecursoNoEncontradoException("error.claveNoEncontrada"));
         tokens.delete(token);
     }
 

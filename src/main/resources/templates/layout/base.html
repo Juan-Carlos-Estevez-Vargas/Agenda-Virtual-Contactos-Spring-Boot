@@ -92,14 +92,14 @@
 
   <div th:fragment="mensajes" class="mensajes" role="status" aria-live="polite">
     <div class="card-panel green lighten-4 green-text text-darken-4" th:if="${msgExito}">
-      <span th:text="${msgExito}">Listo.</span>
+      <span th:text="${@mensajes.texto(msgExito)}">Listo.</span>
       <form th:if="${deshacerId}" th:action="@{/contactos/papelera/{id}/restaurar(id=${deshacerId})}" method="post"
         class="form-en-linea">
         <input type="hidden" name="volver" value="/contactos" />
         <button type="submit" class="btn-flat btn-small" th:text="#{mensajes.deshacer}">Deshacer</button>
       </form>
     </div>
-    <div class="card-panel red lighten-4 red-text text-darken-4" th:if="${msgError}" th:text="${msgError}"></div>
+    <div class="card-panel red lighten-4 red-text text-darken-4" th:if="${msgError}" th:text="${@mensajes.texto(msgError)}"></div>
   </div>
 
   <footer th:fragment="footer" class="page-footer indigo darken-1">
@@ -110,11 +110,10 @@
           <p class="grey-text text-lighten-4" th:text="#{pie.texto}">Agenda web para guardar, organizar y exportar tus contactos.</p>
           <p class="grey-text text-lighten-4">
             <span th:text="#{nav.idioma} + ':'">Idioma:</span>
-            <a class="grey-text text-lighten-3" th:href="@{''(idioma='es')}" lang="es" hreflang="es"
-              th:attr="aria-current=${#locale.language == 'es'} ? 'true' : null" th:text="#{nav.idioma.es}">Español</a>
-            ·
-            <a class="grey-text text-lighten-3" th:href="@{''(idioma='en')}" lang="en" hreflang="en"
-              th:attr="aria-current=${#locale.language == 'en'} ? 'true' : null" th:text="#{nav.idioma.en}">English</a>
+            <th:block th:each="l, i : ${T(com.estevez.agenda.web.WebConfig).IDIOMAS}"><th:block th:unless="${i.first}"> · </th:block><a
+                class="grey-text text-lighten-3" th:href="@{''(idioma=${l.language})}" th:lang="${l.language}" th:hreflang="${l.language}"
+                th:attr="aria-current=${#locale.language == l.language} ? 'true' : null"
+                th:text="${#strings.capitalize(l.getDisplayLanguage(l))}">Español</a></th:block>
           </p>
         </div>
         <div class="col l4 s12">
@@ -138,7 +137,7 @@
 
   <!--/* CAPTCHA de Cloudflare Turnstile: solo se pinta si está configurado. */-->
   <div th:fragment="captcha" th:if="${captchaSiteKey}" class="captcha">
-    <div class="cf-turnstile" th:attr="data-sitekey=${captchaSiteKey}" data-language="es" data-theme="light"></div>
+    <div class="cf-turnstile" th:attr="data-sitekey=${captchaSiteKey},data-language=${#locale.language}" data-theme="light"></div>
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   </div>
 

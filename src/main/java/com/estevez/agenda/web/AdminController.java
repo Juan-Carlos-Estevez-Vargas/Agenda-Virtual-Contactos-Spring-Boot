@@ -5,6 +5,7 @@ import com.estevez.agenda.dominio.Usuario;
 import com.estevez.agenda.seguridad.SesionesActivas;
 import com.estevez.agenda.seguridad.UsuarioAutenticado;
 import com.estevez.agenda.servicio.AdminService;
+import com.estevez.agenda.servicio.Mensajes;
 import java.util.Optional;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
@@ -60,9 +61,10 @@ public class AdminController {
                 sesiones.cerrarTodas(id);
             }
             flash.addFlashAttribute(
-                    "msgExito", (suspender ? "Suspendimos" : "Reactivamos") + " la cuenta «" + u.getUsername() + "».");
+                    "msgExito",
+                    Mensajes.de(suspender ? "aviso.cuentaSuspendida" : "aviso.cuentaReactivada", u.getUsername()));
         } catch (ReglaNegocioException e) {
-            flash.addFlashAttribute("msgError", e.getMessage());
+            flash.addFlashAttribute("msgError", Mensajes.de(e));
         }
         return "redirect:/admin";
     }
@@ -73,9 +75,9 @@ public class AdminController {
         try {
             Usuario u = admin.eliminar(yo.getId(), id);
             sesiones.cerrarTodas(id);
-            flash.addFlashAttribute("msgExito", "Borramos la cuenta «" + u.getUsername() + "» y sus datos.");
+            flash.addFlashAttribute("msgExito", Mensajes.de("aviso.cuentaBorradaAdmin", u.getUsername()));
         } catch (ReglaNegocioException e) {
-            flash.addFlashAttribute("msgError", e.getMessage());
+            flash.addFlashAttribute("msgError", Mensajes.de(e));
         }
         return "redirect:/admin";
     }

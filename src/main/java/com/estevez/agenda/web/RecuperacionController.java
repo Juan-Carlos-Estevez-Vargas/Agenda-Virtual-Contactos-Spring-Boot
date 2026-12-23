@@ -7,6 +7,7 @@ import com.estevez.agenda.seguridad.LimitadorSolicitudes;
 import com.estevez.agenda.seguridad.LimitadorSolicitudes.Accion;
 import com.estevez.agenda.seguridad.SesionesActivas;
 import com.estevez.agenda.seguridad.VerificadorCaptcha;
+import com.estevez.agenda.servicio.Mensajes;
 import com.estevez.agenda.servicio.RecuperacionService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -29,8 +30,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequestMapping("/recuperar")
 public class RecuperacionController {
 
-    static final String MSG_ENVIADO =
-            "Si ese correo tiene una cuenta, te enviamos un enlace para cambiar la contraseña. Revisa también el spam.";
+    static final String MSG_ENVIADO = "aviso.recuperacionEnviada";
 
     private final RecuperacionService recuperacion;
     private final LimitadorSolicitudes limitador;
@@ -69,20 +69,20 @@ public class RecuperacionController {
         exigirActivo();
         String ip = request.getRemoteAddr();
         if (!limitador.permitir(Accion.RECUPERACION, ip)) {
-            model.addAttribute("error", AuthController.MSG_LIMITE);
+            model.addAttribute("error", Mensajes.de(AuthController.MSG_LIMITE));
             return "recuperar/solicitar";
         }
         if (email.isBlank() || email.length() > 120) {
-            model.addAttribute("error", "Escribe el correo de tu cuenta.");
+            model.addAttribute("error", Mensajes.de("aviso.escribeCorreo"));
             return "recuperar/solicitar";
         }
         if (!captcha.verificar(tokenCaptcha, ip)) {
             model.addAttribute("email", email);
-            model.addAttribute("error", AuthController.MSG_CAPTCHA);
+            model.addAttribute("error", Mensajes.de(AuthController.MSG_CAPTCHA));
             return "recuperar/solicitar";
         }
         recuperacion.solicitar(email);
-        flash.addFlashAttribute("msgExito", MSG_ENVIADO);
+        flash.addFlashAttribute("msgExito", Mensajes.de(MSG_ENVIADO));
         return "redirect:/login";
     }
 
@@ -118,15 +118,13 @@ public class RecuperacionController {
         } catch (ReglaNegocioException e) {
             return "recuperar/invalido";
         }
-        flash.addFlashAttribute(
-                "msgExito",
-                "Listo, ya puedes entrar con tu contraseña nueva. Cerramos tu sesión en los demás dispositivos.");
+        flash.addFlashAttribute("msgExito", Mensajes.de("aviso.passwordRestablecida"));
         return "redirect:/login";
     }
 
     private void exigirActivo() {
         if (!recuperacion.activo()) {
-            throw new RecursoNoEncontradoException("Recuperación de contraseña no disponible");
+            throw new RecursoNoEncontradoException("error.recuperacionNoDisponible");
         }
     }
 }
