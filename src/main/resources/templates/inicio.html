@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 
-<head th:replace="~{layout/base :: head('Inicio', false)}"></head>
+<head th:replace="~{layout/base :: head(#{inicio.titulo}, false)}"></head>
 
 <body>
   <a th:replace="~{layout/base :: saltar}"></a>
@@ -11,42 +11,42 @@
     <div th:replace="~{layout/base :: mensajes}"></div>
 
     <div class="encabezado">
-      <h1>Hola, <span th:text="${#authentication.principal.nombre}">Ana</span></h1>
+      <h1 th:text="#{inicio.hola(${#authentication.principal.nombre})}">Hola, Ana</h1>
       <div class="acciones">
-        <a th:href="@{/contactos/nuevo}" class="btn indigo"><i class="material-icons left" aria-hidden="true">person_add</i>Nuevo contacto</a>
+        <a id="inicio-nuevo" th:href="@{/contactos/nuevo}" class="btn indigo"><i class="material-icons left" aria-hidden="true">person_add</i><span th:text="#{inicio.nuevo}">Nuevo contacto</span></a>
       </div>
     </div>
     <div class="row">
       <div class="col s12 m4">
         <a th:href="@{/contactos}" class="card-panel tarjeta-numero">
-          <span class="numero" th:text="${resumen.totalContactos}">0</span> contactos</a>
+          <span class="numero" th:text="${resumen.totalContactos}">0</span> <span th:text="#{inicio.contactos}">contactos</span></a>
       </div>
       <div class="col s12 m4">
         <a th:href="@{/contactos(favoritos=true)}" class="card-panel tarjeta-numero">
-          <span class="numero" th:text="${resumen.totalFavoritos}">0</span> favoritos</a>
+          <span class="numero" th:text="${resumen.totalFavoritos}">0</span> <span th:text="#{inicio.favoritos}">favoritos</span></a>
       </div>
       <div class="col s12 m4">
         <a th:href="@{/grupos}" class="card-panel tarjeta-numero">
-          <span class="numero" th:text="${resumen.totalGrupos}">0</span> grupos</a>
+          <span class="numero" th:text="${resumen.totalGrupos}">0</span> <span th:text="#{inicio.grupos}">grupos</span></a>
       </div>
     </div>
     <div class="row">
-      <section class="col s12 m6">
-        <h2 class="h5"><i class="material-icons left estrella" aria-hidden="true">cake</i>Cumpleaños de los próximos 30 días</h2>
-        <p th:if="${resumen.cumpleanos.isEmpty()}">No hay cumpleaños cerca. Agrega la fecha de nacimiento a tus contactos para verlos aquí.</p>
+      <section class="col s12 m6" id="inicio-cumpleanos">
+        <h2 class="h5"><i class="material-icons left estrella" aria-hidden="true">cake</i><span th:text="#{inicio.cumple.titulo}">Cumpleaños de los próximos 30 días</span></h2>
+        <p th:if="${resumen.cumpleanos.isEmpty()}" th:text="#{inicio.cumple.vacio}">No hay cumpleaños cerca.</p>
         <ul class="collection" th:unless="${resumen.cumpleanos.isEmpty()}">
           <li class="collection-item" th:each="c : ${resumen.cumpleanos}">
             <a th:href="@{/contactos/{id}(id=${c.contacto.id})}" th:text="${c.contacto.nombre}">Ana</a>
-            cumple <span th:text="${c.edad}">30</span> años
-            <span th:if="${c.dias == 0}" class="new badge amber darken-2" data-badge-caption="">¡hoy!</span>
+            <span th:text="#{inicio.cumple.cumple(${c.edad})}">cumple 30 años</span>
+            <span th:if="${c.dias == 0}" class="new badge amber darken-2" data-badge-caption="" th:text="#{inicio.cumple.hoy}">¡hoy!</span>
             <span th:if="${c.dias > 0}" class="secondary-content grey-text text-darken-2"
-              th:text="${#temporals.format(c.fecha, 'd MMM')} + ' · en ' + ${c.dias} + (${c.dias == 1} ? ' día' : ' días')">en 3 días</span>
+              th:text="${#temporals.format(c.fecha, 'd MMM')} + ' · ' + #{inicio.cumple.en(${c.dias})}">en 3 días</span>
           </li>
         </ul>
       </section>
-      <section class="col s12 m6">
-        <h2 class="h5"><i class="material-icons left estrella" aria-hidden="true">star</i>Favoritos</h2>
-        <p th:if="${resumen.favoritos.isEmpty()}">Marca contactos con la estrella para tenerlos a mano.</p>
+      <section class="col s12 m6" id="inicio-favoritos">
+        <h2 class="h5"><i class="material-icons left estrella" aria-hidden="true">star</i><span th:text="#{inicio.fav.titulo}">Favoritos</span></h2>
+        <p th:if="${resumen.favoritos.isEmpty()}" th:text="#{inicio.fav.vacio}">Marca contactos con la estrella.</p>
         <ul class="collection" th:unless="${resumen.favoritos.isEmpty()}">
           <li class="collection-item" th:each="c : ${resumen.favoritos}">
             <a th:href="@{/contactos/{id}(id=${c.id})}" th:text="${c.nombre}">Ana</a>
@@ -54,6 +54,21 @@
           </li>
         </ul>
       </section>
+    </div>
+
+    <!--/* Pasos del tutorial guiado (los muestra js/tutorial.js). */-->
+    <div id="tutorial" hidden th:attr="data-auto=${mostrarTutorial}, data-url-visto=@{/tutorial/visto},
+        data-anterior=#{tutorial.anterior}, data-siguiente=#{tutorial.siguiente}, data-terminar=#{tutorial.terminar},
+        data-saltar=#{tutorial.saltar}, data-de=#{tutorial.de}">
+      <section th:attr="data-titulo=#{tutorial.1.titulo}" th:text="#{tutorial.1.texto}"></section>
+      <section data-objetivo="#inicio-nuevo" th:attr="data-titulo=#{tutorial.2.titulo}" th:text="#{tutorial.2.texto}"></section>
+      <section data-objetivo="#nav-contactos" th:attr="data-titulo=#{tutorial.3.titulo}" th:text="#{tutorial.3.texto}"></section>
+      <section data-objetivo="#nav-grupos" th:attr="data-titulo=#{tutorial.4.titulo}" th:text="#{tutorial.4.texto}"></section>
+      <section data-objetivo="#inicio-cumpleanos" th:attr="data-titulo=#{tutorial.5.titulo}" th:text="#{tutorial.5.texto}"></section>
+      <section data-objetivo="#inicio-favoritos" th:attr="data-titulo=#{tutorial.6.titulo}" th:text="#{tutorial.6.texto}"></section>
+      <section data-objetivo="#nav-perfil" th:attr="data-titulo=#{tutorial.7.titulo}" th:text="#{tutorial.7.texto}"></section>
+      <section data-objetivo="#nav-tema" th:attr="data-titulo=#{tutorial.8.titulo}" th:text="#{tutorial.8.texto}"></section>
+      <section th:attr="data-titulo=#{tutorial.9.titulo}" th:text="#{tutorial.9.texto}"></section>
     </div>
   </main>
 

@@ -58,4 +58,10 @@
     <Class name="com.estevez.agenda.seguridad.SeguridadConfig"/>
     <Bug pattern="THROWS_METHOD_THROWS_CLAUSE_BASIC_EXCEPTION"/>
   </Match>
+
+  <!-- ?idioma= solo se usa si es uno de los idiomas admitidos (WebConfig.IDIOMAS). -->
+  <Match>
+    <Class name="com.estevez.agenda.web.WebConfig$1"/>
+    <Bug pattern="SERVLET_PARAMETER"/>
+  </Match>
 </FindBugsFilter>

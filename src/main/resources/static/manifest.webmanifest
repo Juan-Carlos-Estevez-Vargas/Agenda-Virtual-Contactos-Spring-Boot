@@ -1,0 +1,20 @@
+{
+  "name": "AgendeX · Agenda de contactos",
+  "short_name": "AgendeX",
+  "description": "Guarda, organiza y exporta tus contactos de forma privada.",
+  "lang": "es",
+  "start_url": "/inicio",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#3949ab",
+  "icons": [
+    { "src": "/images/icono-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/images/icono-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/images/icono-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Nuevo contacto", "url": "/contactos/nuevo", "icons": [{ "src": "/images/icono-192.png", "sizes": "192x192" }] },
+    { "name": "Contactos", "url": "/contactos", "icons": [{ "src": "/images/icono-192.png", "sizes": "192x192" }] }
+  ]
+}

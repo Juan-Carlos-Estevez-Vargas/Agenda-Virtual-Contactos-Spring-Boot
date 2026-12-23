@@ -123,6 +123,11 @@ public class UsuarioService {
         usuario.setTerminosAceptadosEn(LocalDateTime.now(reloj));
     }
 
+    /** Marca el tutorial guiado como visto para no mostrarlo solo otra vez. */
+    public void marcarTutorialVisto(Long usuarioId) {
+        buscar(usuarioId).setTutorialVisto(true);
+    }
+
     public void cambiarPassword(Long usuarioId, CambioPasswordForm form) {
         Usuario usuario = buscar(usuarioId);
         verificarPassword(usuario, form.getActual(), "actual");

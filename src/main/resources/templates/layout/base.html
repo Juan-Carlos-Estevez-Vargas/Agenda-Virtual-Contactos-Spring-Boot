@@ -1,75 +1,92 @@
 <!DOCTYPE html>
-<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<html lang="es" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <!--/* Fragmentos comunes. Cada página los incluye con th:replace. */-->
 
 <head th:fragment="head(titulo, indexar)">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title th:text="${titulo} + ' | AgendeX'">AgendeX</title>
-  <meta name="description"
-    content="AgendeX: agenda web para guardar, organizar y exportar tus contactos de forma privada y segura." />
+  <meta name="description" th:content="#{app.descripcion}" />
   <!--/* Las páginas privadas no se indexan. */-->
   <meta name="robots" th:content="${indexar} ? 'index, follow' : 'noindex, nofollow'" />
   <meta property="og:title" th:content="${titulo} + ' | AgendeX'" />
-  <meta property="og:description" content="Guarda, organiza y exporta tus contactos de forma privada." />
+  <meta property="og:description" th:content="#{app.descripcionCorta}" />
   <meta property="og:type" content="website" />
   <meta property="og:image" th:content="@{/images/contactos-home.png}" />
   <meta name="twitter:card" content="summary" />
   <link rel="icon" th:href="@{/images/contactos.png}" />
+  <!--/* Instalable como app (PWA). */-->
+  <link rel="manifest" th:href="@{/manifest.webmanifest}" />
+  <link rel="apple-touch-icon" th:href="@{/images/apple-touch-icon.png}" />
+  <meta name="theme-color" content="#3949ab" />
+  <!--/* Token CSRF para las peticiones desde JavaScript (tutorial). */-->
+  <meta name="_csrf" th:if="${_csrf}" th:content="${_csrf.token}" />
+  <meta name="_csrf_header" th:if="${_csrf}" th:content="${_csrf.headerName}" />
+  <!--/* Sin defer: aplica el modo oscuro antes de pintar. */-->
+  <script th:src="@{/js/tema.js}"></script>
   <link rel="stylesheet" th:href="@{/vendor/materialize/materialize.min.css}" />
   <link rel="stylesheet" th:href="@{/vendor/material-icons/material-icons.css}" />
   <link rel="stylesheet" th:href="@{/css/app.css}" />
 </head>
 
 <body>
-  <a th:fragment="saltar" class="saltar-contenido" href="#contenido">Saltar al contenido</a>
+  <a th:fragment="saltar" class="saltar-contenido" href="#contenido" th:text="#{app.saltar}">Saltar al contenido</a>
 
   <header th:fragment="navbar">
-    <nav class="indigo darken-1" aria-label="Menú principal">
+    <nav class="indigo darken-1" th:attr="aria-label=#{nav.menu}">
       <div class="nav-wrapper container">
         <a th:href="@{/}" class="brand-logo">AgendeX</a>
-        <a href="#" data-target="menu-movil" class="sidenav-trigger" aria-label="Abrir menú">
+        <a href="#" data-target="menu-movil" class="sidenav-trigger" th:attr="aria-label=#{nav.abrirMenu}">
           <i class="material-icons" aria-hidden="true">menu</i>
         </a>
         <ul class="right hide-on-med-and-down">
           <th:block sec:authorize="isAuthenticated()">
-            <li><a th:href="@{/inicio}">Inicio</a></li>
-            <li><a th:href="@{/contactos}">Contactos</a></li>
-            <li><a th:href="@{/grupos}">Grupos</a></li>
-            <li><a th:href="@{/perfil}">Perfil</a></li>
-            <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/admin}">Admin</a></li>
+            <li><a id="nav-inicio" th:href="@{/inicio}" th:text="#{nav.inicio}">Inicio</a></li>
+            <li><a id="nav-contactos" th:href="@{/contactos}" th:text="#{nav.contactos}">Contactos</a></li>
+            <li><a id="nav-grupos" th:href="@{/grupos}" th:text="#{nav.grupos}">Grupos</a></li>
+            <li><a id="nav-perfil" th:href="@{/perfil}" th:text="#{nav.perfil}">Perfil</a></li>
+            <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/admin}" th:text="#{nav.admin}">Admin</a></li>
             <li>
               <form th:action="@{/logout}" method="post" class="form-en-linea">
-                <button type="submit" class="btn-flat white-text">Salir</button>
+                <button type="submit" class="btn-flat white-text" th:text="#{nav.salir}">Salir</button>
               </form>
             </li>
           </th:block>
           <th:block sec:authorize="!isAuthenticated()">
-            <li><a th:href="@{/acerca}">Acerca de</a></li>
-            <li><a th:href="@{/login}">Inicia sesión</a></li>
-            <li><a th:href="@{/registro}" class="btn white indigo-text">Regístrate</a></li>
+            <li><a th:href="@{/acerca}" th:text="#{nav.acerca}">Acerca de</a></li>
+            <li><a th:href="@{/login}" th:text="#{nav.login}">Inicia sesión</a></li>
+            <li><a th:href="@{/registro}" class="btn white indigo-text" th:text="#{nav.registro}">Regístrate</a></li>
           </th:block>
+          <li>
+            <button type="button" id="nav-tema" class="boton-barra" data-cambiar-tema aria-pressed="false"
+              th:attr="aria-label=#{nav.tema},title=#{nav.tema}">
+              <i class="material-icons" aria-hidden="true">dark_mode</i></button>
+          </li>
         </ul>
       </div>
     </nav>
     <ul class="sidenav" id="menu-movil">
       <th:block sec:authorize="isAuthenticated()">
-        <li><a th:href="@{/inicio}"><i class="material-icons" aria-hidden="true">home</i>Inicio</a></li>
-        <li><a th:href="@{/contactos}"><i class="material-icons" aria-hidden="true">contacts</i>Contactos</a></li>
-        <li><a th:href="@{/grupos}"><i class="material-icons" aria-hidden="true">folder</i>Grupos</a></li>
-        <li><a th:href="@{/perfil}"><i class="material-icons" aria-hidden="true">person</i>Perfil</a></li>
-        <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/admin}"><i class="material-icons" aria-hidden="true">admin_panel_settings</i>Admin</a></li>
+        <li><a th:href="@{/inicio}"><i class="material-icons" aria-hidden="true">home</i><span th:text="#{nav.inicio}">Inicio</span></a></li>
+        <li><a th:href="@{/contactos}"><i class="material-icons" aria-hidden="true">contacts</i><span th:text="#{nav.contactos}">Contactos</span></a></li>
+        <li><a th:href="@{/grupos}"><i class="material-icons" aria-hidden="true">folder</i><span th:text="#{nav.grupos}">Grupos</span></a></li>
+        <li><a th:href="@{/perfil}"><i class="material-icons" aria-hidden="true">person</i><span th:text="#{nav.perfil}">Perfil</span></a></li>
+        <li sec:authorize="hasRole('ADMIN')"><a th:href="@{/admin}"><i class="material-icons" aria-hidden="true">admin_panel_settings</i><span th:text="#{nav.admin}">Admin</span></a></li>
         <li>
           <form th:action="@{/logout}" method="post">
-            <button type="submit" class="btn-flat"><i class="material-icons left" aria-hidden="true">logout</i>Salir</button>
+            <button type="submit" class="btn-flat"><i class="material-icons left" aria-hidden="true">logout</i><span th:text="#{nav.salir}">Salir</span></button>
           </form>
         </li>
       </th:block>
       <th:block sec:authorize="!isAuthenticated()">
-        <li><a th:href="@{/acerca}">Acerca de</a></li>
-        <li><a th:href="@{/login}">Inicia sesión</a></li>
-        <li><a th:href="@{/registro}">Regístrate</a></li>
+        <li><a th:href="@{/acerca}" th:text="#{nav.acerca}">Acerca de</a></li>
+        <li><a th:href="@{/login}" th:text="#{nav.login}">Inicia sesión</a></li>
+        <li><a th:href="@{/registro}" th:text="#{nav.registro}">Regístrate</a></li>
       </th:block>
+      <li>
+        <button type="button" class="btn-flat" data-cambiar-tema aria-pressed="false">
+          <i class="material-icons left" aria-hidden="true">dark_mode</i><span th:text="#{nav.tema}">Modo oscuro</span></button>
+      </li>
     </ul>
   </header>
 
@@ -79,7 +96,7 @@
       <form th:if="${deshacerId}" th:action="@{/contactos/papelera/{id}/restaurar(id=${deshacerId})}" method="post"
         class="form-en-linea">
         <input type="hidden" name="volver" value="/contactos" />
-        <button type="submit" class="btn-flat btn-small">Deshacer</button>
+        <button type="submit" class="btn-flat btn-small" th:text="#{mensajes.deshacer}">Deshacer</button>
       </form>
     </div>
     <div class="card-panel red lighten-4 red-text text-darken-4" th:if="${msgError}" th:text="${msgError}"></div>
@@ -90,23 +107,32 @@
       <div class="row">
         <div class="col l8 s12">
           <p class="white-text titulo-pie">AgendeX</p>
-          <p class="grey-text text-lighten-4">Agenda web para guardar, organizar y exportar tus contactos.
-            Tus datos son solo tuyos: nadie más puede verlos.</p>
+          <p class="grey-text text-lighten-4" th:text="#{pie.texto}">Agenda web para guardar, organizar y exportar tus contactos.</p>
+          <p class="grey-text text-lighten-4">
+            <span th:text="#{nav.idioma} + ':'">Idioma:</span>
+            <a class="grey-text text-lighten-3" th:href="@{''(idioma='es')}" lang="es" hreflang="es"
+              th:attr="aria-current=${#locale.language == 'es'} ? 'true' : null" th:text="#{nav.idioma.es}">Español</a>
+            ·
+            <a class="grey-text text-lighten-3" th:href="@{''(idioma='en')}" lang="en" hreflang="en"
+              th:attr="aria-current=${#locale.language == 'en'} ? 'true' : null" th:text="#{nav.idioma.en}">English</a>
+          </p>
         </div>
         <div class="col l4 s12">
           <ul>
-            <li><a class="grey-text text-lighten-3" th:href="@{/acerca}">Acerca de</a></li>
-            <li><a class="grey-text text-lighten-3" th:href="@{/privacidad}">Política de privacidad</a></li>
-            <li><a class="grey-text text-lighten-3" th:href="@{/terminos}">Términos de uso</a></li>
+            <li sec:authorize="isAuthenticated()"><a class="grey-text text-lighten-3" th:href="@{/inicio(tutorial=1)}"
+                th:text="#{nav.tutorial}">Ver el tutorial</a></li>
+            <li><a class="grey-text text-lighten-3" th:href="@{/acerca}" th:text="#{pie.acerca}">Acerca de</a></li>
+            <li><a class="grey-text text-lighten-3" th:href="@{/privacidad}" th:text="#{pie.privacidad}">Política de privacidad</a></li>
+            <li><a class="grey-text text-lighten-3" th:href="@{/terminos}" th:text="#{pie.terminos}">Términos de uso</a></li>
             <li><a class="grey-text text-lighten-3"
                 href="https://github.com/Juan-Carlos-Estevez-Vargas/Agenda-Virtual-Contactos-Spring-Boot"
-                rel="noopener">Código fuente</a></li>
+                rel="noopener" th:text="#{pie.codigo}">Código fuente</a></li>
           </ul>
         </div>
       </div>
     </div>
     <div class="footer-copyright">
-      <div class="container">© 2023–2026 Juan Carlos Estevez Vargas · Licencia MIT</div>
+      <div class="container">© 2023–2026 Juan Carlos Estevez Vargas · <span th:text="#{pie.licencia}">Licencia MIT</span></div>
     </div>
   </footer>
 
@@ -119,13 +145,14 @@
   <th:block th:fragment="scripts">
     <script th:src="@{/vendor/materialize/materialize.min.js}"></script>
     <script th:src="@{/js/app.js}"></script>
+    <script th:src="@{/js/tutorial.js}"></script>
   </th:block>
 
   <!--/* Paginación: necesita ${pagina} (Page) y ${urlBase}. */-->
-  <nav th:fragment="paginacion(pagina)" th:if="${pagina.totalPages > 1}" aria-label="Paginación">
+  <nav th:fragment="paginacion(pagina)" th:if="${pagina.totalPages > 1}" th:attr="aria-label=#{paginacion.nombre}">
     <ul class="pagination center">
       <li th:class="${pagina.first} ? 'disabled' : 'waves-effect'">
-        <a th:href="${pagina.first} ? null : @{${urlBase}(page=${pagina.number - 1})}" aria-label="Página anterior">
+        <a th:href="${pagina.first} ? null : @{${urlBase}(page=${pagina.number - 1})}" th:attr="aria-label=#{paginacion.anterior}">
           <i class="material-icons" aria-hidden="true">chevron_left</i></a>
       </li>
       <li th:each="i : ${#numbers.sequence(T(java.lang.Math).max(0, pagina.number - 2), T(java.lang.Math).min(pagina.totalPages - 1, pagina.number + 2))}"
@@ -134,7 +161,7 @@
           th:attr="aria-current=${i == pagina.number} ? 'page' : null">1</a>
       </li>
       <li th:class="${pagina.last} ? 'disabled' : 'waves-effect'">
-        <a th:href="${pagina.last} ? null : @{${urlBase}(page=${pagina.number + 1})}" aria-label="Página siguiente">
+        <a th:href="${pagina.last} ? null : @{${urlBase}(page=${pagina.number + 1})}" th:attr="aria-label=#{paginacion.siguiente}">
           <i class="material-icons" aria-hidden="true">chevron_right</i></a>
       </li>
     </ul>

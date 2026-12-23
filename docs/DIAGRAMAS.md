@@ -59,6 +59,7 @@ erDiagram
     varchar totp_secreto "Base32"
     boolean totp_activo
     boolean suspendido
+    boolean tutorial_visto
     varchar password "bcrypt"
     varchar nombre
     varchar apellido

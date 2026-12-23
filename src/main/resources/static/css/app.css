@@ -250,3 +250,227 @@ fieldset.datos-extra legend {
   padding: 0 0.25rem;
   color: #616161;
 }
+
+/* ------------------------------------------------------------------------
+   Modo oscuro. tema.js pone data-tema="oscuro" en <html> según la elección
+   guardada o el modo del sistema. Colores con contraste AA sobre el fondo.
+   ------------------------------------------------------------------------ */
+html[data-tema="oscuro"] {
+  color-scheme: dark;
+}
+
+html[data-tema="oscuro"] body {
+  background: #121212;
+  color: #e0e0e0;
+}
+
+html[data-tema="oscuro"] h1,
+html[data-tema="oscuro"] h2,
+html[data-tema="oscuro"] h3,
+html[data-tema="oscuro"] legend,
+html[data-tema="oscuro"] label {
+  color: #e0e0e0;
+}
+
+html[data-tema="oscuro"] a:not(.btn):not(.btn-small):not(.chip) {
+  color: #9fa8da;
+}
+
+/* La barra sigue en índigo oscuro con texto blanco. */
+html[data-tema="oscuro"] header nav.indigo {
+  background-color: #1a237e !important;
+}
+
+html[data-tema="oscuro"] header nav a:not(.btn):not(.btn-small):not(.chip),
+html[data-tema="oscuro"] header nav .boton-barra {
+  color: #fff;
+}
+
+html[data-tema="oscuro"] .card-panel,
+html[data-tema="oscuro"] .collection,
+html[data-tema="oscuro"] .collection .collection-item,
+html[data-tema="oscuro"] .sidenav,
+html[data-tema="oscuro"] .modal,
+html[data-tema="oscuro"] table.striped > tbody > tr:nth-child(odd) {
+  background-color: #1e1e1e;
+  color: #e0e0e0;
+  border-color: #333;
+}
+
+html[data-tema="oscuro"] table.striped > tbody > tr:nth-child(even) {
+  background-color: #181818;
+}
+
+html[data-tema="oscuro"] .sidenav li > a,
+html[data-tema="oscuro"] .sidenav li > a > i,
+html[data-tema="oscuro"] .sidenav form button {
+  color: #e0e0e0;
+}
+
+html[data-tema="oscuro"] input:not([type]),
+html[data-tema="oscuro"] input[type="text"],
+html[data-tema="oscuro"] input[type="email"],
+html[data-tema="oscuro"] input[type="password"],
+html[data-tema="oscuro"] input[type="tel"],
+html[data-tema="oscuro"] input[type="search"],
+html[data-tema="oscuro"] input[type="date"],
+html[data-tema="oscuro"] textarea.materialize-textarea {
+  color: #e0e0e0;
+  border-bottom-color: #757575;
+}
+
+html[data-tema="oscuro"] select.browser-default {
+  background: #1e1e1e;
+  color: #e0e0e0;
+  border-color: #555;
+}
+
+html[data-tema="oscuro"] .input-field .prefix,
+html[data-tema="oscuro"] .ayuda,
+html[data-tema="oscuro"] .helper-text,
+html[data-tema="oscuro"] .grey-text.text-darken-2 {
+  color: #bdbdbd !important;
+}
+
+html[data-tema="oscuro"] .btn-flat,
+html[data-tema="oscuro"] .boton-icono {
+  color: #9fa8da;
+}
+
+html[data-tema="oscuro"] .boton-icono.peligro,
+html[data-tema="oscuro"] .error-campo,
+html[data-tema="oscuro"] .red-text {
+  color: #ef9a9a !important;
+}
+
+html[data-tema="oscuro"] .chip {
+  background: #2c2c2c;
+  color: #e0e0e0;
+}
+
+html[data-tema="oscuro"] .chip-grupo {
+  background: #283593;
+  color: #e8eaf6;
+}
+
+html[data-tema="oscuro"] .tarjeta-numero .numero,
+html[data-tema="oscuro"] .indigo-text {
+  color: #9fa8da !important;
+}
+
+/* Avisos de color: fondo oscuro con texto claro. */
+html[data-tema="oscuro"] .card-panel.green,
+html[data-tema="oscuro"] .card-panel.lighten-4.green {
+  background-color: #1b3d1f !important;
+  color: #c8e6c9 !important;
+}
+
+html[data-tema="oscuro"] .card-panel.red {
+  background-color: #4a1c1c !important;
+  color: #ffcdd2 !important;
+}
+
+html[data-tema="oscuro"] .card-panel.orange {
+  background-color: #4a3311 !important;
+  color: #ffe0b2 !important;
+}
+
+html[data-tema="oscuro"] .page-footer {
+  background-color: #1a1f4d !important;
+}
+
+html[data-tema="oscuro"] .pagination li a {
+  color: #e0e0e0;
+}
+
+html[data-tema="oscuro"] [type="checkbox"] + span:not(.lever),
+html[data-tema="oscuro"] [type="radio"] + span {
+  color: #e0e0e0;
+}
+
+html[data-tema="oscuro"] fieldset.datos-extra {
+  border-color: #333;
+}
+
+html[data-tema="oscuro"] .saltar-contenido {
+  background: #1e1e1e;
+  color: #c5cae9;
+}
+
+/* Botón de tema e idioma en la barra. */
+.boton-barra {
+  background: none;
+  border: none;
+  color: #fff;
+  cursor: pointer;
+  height: 64px;
+  padding: 0 12px;
+}
+
+.boton-barra i {
+  vertical-align: middle;
+}
+
+/* ------------------------------------------------------------------------
+   Tutorial guiado (tutorial.js).
+   ------------------------------------------------------------------------ */
+.tutorial-fondo {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 1100;
+}
+
+.tutorial-resaltado {
+  position: relative;
+  z-index: 1101;
+  box-shadow: 0 0 0 4px #ffab00, 0 0 0 9999px rgba(0, 0, 0, 0.55);
+  border-radius: 4px;
+}
+
+.tutorial-dialogo {
+  position: fixed;
+  z-index: 1102;
+  left: 50%;
+  bottom: 1.5rem;
+  transform: translateX(-50%);
+  width: min(92vw, 420px);
+  background: #fff;
+  color: #212121;
+  border-radius: 8px;
+  padding: 1.25rem 1.5rem 1rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.tutorial-dialogo h2 {
+  font-size: 1.3rem;
+  margin: 0 0 0.5rem;
+  color: #1a237e;
+}
+
+.tutorial-dialogo .tutorial-pie {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  flex-wrap: wrap;
+}
+
+.tutorial-dialogo .tutorial-progreso {
+  color: #616161;
+  font-size: 0.85rem;
+}
+
+html[data-tema="oscuro"] .tutorial-dialogo {
+  background: #1e1e1e;
+  color: #e0e0e0;
+}
+
+html[data-tema="oscuro"] .tutorial-dialogo h2 {
+  color: #c5cae9;
+}
+
+html[data-tema="oscuro"] .tutorial-dialogo .tutorial-progreso {
+  color: #bdbdbd;
+}

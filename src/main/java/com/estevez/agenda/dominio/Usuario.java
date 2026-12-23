@@ -78,6 +78,10 @@ public class Usuario {
     @Column(nullable = false)
     private boolean suspendido;
 
+    /** Ya vio (o saltó) el tutorial guiado del inicio. */
+    @Column(name = "tutorial_visto", nullable = false)
+    private boolean tutorialVisto;
+
     @Column(name = "terminos_version", nullable = false, length = 20)
     private String terminosVersion;
 

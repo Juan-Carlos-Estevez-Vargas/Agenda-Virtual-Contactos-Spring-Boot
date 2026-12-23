@@ -70,6 +70,10 @@ Más pantallas en [`docs/capturas/`](docs/capturas/).
 | Perfil, cambio de contraseña, cerrar sesión en los demás dispositivos y borrado de cuenta | `/perfil` | Con sesión, solo la propia |
 | Verificación en dos pasos con app de códigos (TOTP) y códigos de respaldo | `/perfil/dos-pasos`, `/login/codigo` | Con sesión, solo la propia |
 | Aviso de cumpleaños por correo (el mismo día, 1, 3 o 7 días antes; si hay correo configurado) | `/perfil` | Con sesión, solo la propia |
+| Tutorial guiado la primera vez que se entra (se repite desde el pie de página) | `/inicio?tutorial=1` | Con sesión |
+| Modo oscuro (sigue al sistema o se elige con el botón de la barra) | Todas | Todas |
+| Español e inglés (enlace en el pie de página, se recuerda en una cookie) | `?idioma=es`, `?idioma=en` | Todas |
+| App instalable (PWA) con página sin conexión | `/manifest.webmanifest`, `/sw.js` | Público |
 | Panel de administración: cuentas, totales, suspender, reactivar y borrar (sin ver contactos) | `/admin` | Solo `ADMIN_USUARIOS` |
 
 ## Tecnologías
@@ -148,8 +152,11 @@ Estado de cada punto en [SEGURIDAD_OWASP.md](docs/SEGURIDAD_OWASP.md) y en
 
 Se busca WCAG 2.2 AA: enlace para saltar al contenido, foco visible, etiquetas
 en todos los campos, `alt` en las imágenes, botones con nombre accesible y
-menos animación si el sistema lo pide. La interfaz está en español
-(`<html lang="es">`). Solo se indexan la portada y las páginas informativas;
+menos animación si el sistema lo pide. Hay modo oscuro con buen contraste.
+La interfaz está en español y en inglés (`messages*.properties`, `lang` según el
+idioma elegido). La barra, el pie, la portada, el inicio de sesión, el registro,
+el inicio y el tutorial ya están traducidos; el resto de pantallas sigue en
+español por ahora. Solo se indexan la portada y las páginas informativas;
 las privadas llevan `noindex` y `robots.txt` las excluye.
 
 ## Despliegue y versiones
