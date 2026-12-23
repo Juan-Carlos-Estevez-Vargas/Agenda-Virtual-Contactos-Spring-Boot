@@ -6,6 +6,8 @@ import com.estevez.agenda.formulario.CambioPasswordForm;
 import com.estevez.agenda.formulario.PerfilForm;
 import com.estevez.agenda.seguridad.SesionesActivas;
 import com.estevez.agenda.seguridad.UsuarioAutenticado;
+import com.estevez.agenda.servicio.AvisoCumpleanosService;
+import com.estevez.agenda.servicio.DosPasosService;
 import com.estevez.agenda.servicio.UsuarioService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -33,10 +35,18 @@ public class PerfilController {
 
     private final UsuarioService usuarios;
     private final SesionesActivas sesiones;
+    private final DosPasosService dosPasos;
+    private final AvisoCumpleanosService avisos;
 
-    public PerfilController(UsuarioService usuarios, SesionesActivas sesiones) {
+    public PerfilController(
+            UsuarioService usuarios,
+            SesionesActivas sesiones,
+            DosPasosService dosPasos,
+            AvisoCumpleanosService avisos) {
         this.usuarios = usuarios;
         this.sesiones = sesiones;
+        this.dosPasos = dosPasos;
+        this.avisos = avisos;
     }
 
     @GetMapping
@@ -50,6 +60,9 @@ public class PerfilController {
         }
         model.addAttribute("usuario", usuario);
         model.addAttribute("sesionesAbiertas", sesiones.contar(yo.getId()));
+        model.addAttribute("respaldosDisponibles", dosPasos.respaldosDisponibles(yo.getId()));
+        model.addAttribute("avisoDisponible", avisos.disponible());
+        model.addAttribute("opcionesAviso", AvisoCumpleanosService.OPCIONES);
         return "perfil";
     }
 
@@ -96,6 +109,24 @@ public class PerfilController {
             }
         }
         return ver(yo, model);
+    }
+
+    @PostMapping("/cumpleanos")
+    public String avisoCumpleanos(
+            @AuthenticationPrincipal UsuarioAutenticado yo,
+            @RequestParam(name = "dias", required = false) Integer dias,
+            RedirectAttributes flash) {
+        try {
+            avisos.configurar(yo.getId(), dias);
+            flash.addFlashAttribute(
+                    "msgExito",
+                    dias == null
+                            ? "Apagamos el aviso de cumpleaños."
+                            : "Listo, te avisaremos de los cumpleaños por correo.");
+        } catch (ReglaNegocioException e) {
+            flash.addFlashAttribute("msgError", e.getMessage());
+        }
+        return "redirect:/perfil";
     }
 
     /** "Cerrar sesión en todos lados", menos en este dispositivo. */

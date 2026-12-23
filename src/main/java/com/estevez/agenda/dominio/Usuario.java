@@ -63,6 +63,21 @@ public class Usuario {
     @Column(name = "email_pendiente", length = 120)
     private String emailPendiente;
 
+    /** Días antes del cumpleaños para avisar por correo; {@code null} = sin aviso. */
+    @Column(name = "aviso_cumpleanos_dias")
+    private Integer avisoCumpleanosDias;
+
+    /** Secreto TOTP en Base32 (también mientras se configura, antes de activarlo). */
+    @Column(name = "totp_secreto", length = 64)
+    private String totpSecreto;
+
+    @Column(name = "totp_activo", nullable = false)
+    private boolean totpActivo;
+
+    /** Suspendida por un administrador: no puede iniciar sesión. */
+    @Column(nullable = false)
+    private boolean suspendido;
+
     @Column(name = "terminos_version", nullable = false, length = 20)
     private String terminosVersion;
 
@@ -83,6 +98,10 @@ public class Usuario {
     @LastModifiedDate
     @Column(name = "actualizado_en", nullable = false)
     private LocalDateTime actualizadoEn;
+
+    public boolean esAdmin() {
+        return roles.stream().anyMatch(r -> Rol.ADMIN.equals(r.getNombre()));
+    }
 
     public String getNombreCompleto() {
         return nombre + " " + apellido;

@@ -11,6 +11,7 @@ import org.springframework.security.core.session.SessionRegistryImpl;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.intercept.AuthorizationFilter;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 import org.springframework.security.web.session.HttpSessionEventPublisher;
@@ -25,6 +26,8 @@ import org.springframework.security.web.session.HttpSessionEventPublisher;
  *   <li>Cabeceras: CSP sin scripts externos ni en línea, HSTS, sin iframes,
  *       {@code Referrer-Policy} y {@code Permissions-Policy}.
  *   <li>Bloqueo temporal tras varios intentos fallidos de inicio de sesión.
+ *   <li>Verificación en dos pasos opcional: tras la contraseña, {@link FiltroSegundoPaso}
+ *       solo deja ver la página del código.
  *   <li>Registro de sesiones: al cambiar la contraseña se cierran las demás.
  *   <li>CAPTCHA opcional (Cloudflare Turnstile): solo amplía la CSP si está activo.
  * </ul>
@@ -102,12 +105,22 @@ public class SeguridadConfig {
                                 "/robots.txt",
                                 "/actuator/health")
                         .permitAll()
+                        .requestMatchers("/login/codigo")
+                        .authenticated()
                         .requestMatchers("/admin/**")
                         .hasRole("ADMIN")
                         .anyRequest()
                         .authenticated())
                 .formLogin(form -> form.loginPage("/login")
-                        .defaultSuccessUrl("/inicio", true)
+                        .successHandler((request, response, auth) -> {
+                            // Con verificación en dos pasos, falta el código de la app.
+                            if (auth.getPrincipal() instanceof UsuarioAutenticado yo && yo.isDosPasos()) {
+                                request.getSession().setAttribute(FiltroSegundoPaso.PENDIENTE, Boolean.TRUE);
+                                response.sendRedirect(request.getContextPath() + FiltroSegundoPaso.RUTA);
+                            } else {
+                                response.sendRedirect(request.getContextPath() + "/inicio");
+                            }
+                        })
                         .failureUrl("/login?error")
                         .permitAll())
                 .logout(logout -> logout.logoutUrl("/logout")
@@ -125,7 +138,8 @@ public class SeguridadConfig {
                         .permissionsPolicyHeader(p -> p.policy("camera=(), microphone=(), geolocation=(), payment=()"))
                         .httpStrictTransportSecurity(
                                 hsts -> hsts.includeSubDomains(true).maxAgeInSeconds(31_536_000)))
-                .addFilterBefore(new FiltroBloqueoLogin(intentos), UsernamePasswordAuthenticationFilter.class);
+                .addFilterBefore(new FiltroBloqueoLogin(intentos), UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(new FiltroSegundoPaso(), AuthorizationFilter.class);
 
         if (forzarHttps) {
             http.redirectToHttps(Customizer.withDefaults());

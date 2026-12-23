@@ -35,6 +35,8 @@
       <Class name="com.estevez.agenda.seguridad.FiltroBloqueoLogin"/>
       <Class name="com.estevez.agenda.web.InterceptorTerminos"/>
       <Class name="com.estevez.agenda.web.InterceptorVerificacion"/>
+      <Class name="com.estevez.agenda.seguridad.FiltroSegundoPaso"/>
+      <Class name="com.estevez.agenda.seguridad.SeguridadConfig"/>
     </Or>
     <Bug pattern="UNVALIDATED_REDIRECT"/>
   </Match>

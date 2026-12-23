@@ -68,6 +68,9 @@ Más pantallas en [`docs/capturas/`](docs/capturas/).
 | Encontrar y fusionar contactos duplicados | `/contactos/duplicados` | Con sesión, solo los propios |
 | Grupos propios: crear, renombrar y borrar | `/grupos` | Con sesión, solo los propios |
 | Perfil, cambio de contraseña, cerrar sesión en los demás dispositivos y borrado de cuenta | `/perfil` | Con sesión, solo la propia |
+| Verificación en dos pasos con app de códigos (TOTP) y códigos de respaldo | `/perfil/dos-pasos`, `/login/codigo` | Con sesión, solo la propia |
+| Aviso de cumpleaños por correo (el mismo día, 1, 3 o 7 días antes; si hay correo configurado) | `/perfil` | Con sesión, solo la propia |
+| Panel de administración: cuentas, totales, suspender, reactivar y borrar (sin ver contactos) | `/admin` | Solo `ADMIN_USUARIOS` |
 
 ## Tecnologías
 
