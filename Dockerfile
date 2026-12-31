@@ -3,7 +3,7 @@
 # Java 21 (LTS), el mismo de <java.version> en pom.xml y del CI.
 # Las pruebas no se corren aquí porque ya las corre CI en cada PR.
 
-FROM eclipse-temurin:21-jdk-noble@sha256:43151467884a80872f6b3683c08969a8d07188ce3d0c357da52bb7e931c350c1 AS compilacion
+FROM eclipse-temurin:21-jdk-noble@sha256:94b1944cddd1829ecf6adec6f7b0dd9eb8727320d91309cf053ee9429baf5630 AS compilacion
 WORKDIR /fuente
 COPY .mvn/ .mvn/
 COPY mvnw pom.xml ./
@@ -12,7 +12,7 @@ COPY src/ src/
 RUN ./mvnw -B -ntp -q -DskipTests -Dspotless.check.skip=true -Djacoco.skip=true package \
     && cp target/agenda-virtual-contactos-*.jar /fuente/app.jar
 
-FROM eclipse-temurin:21-jre-noble@sha256:d8c4be3c3bfbb003cf84ce7ad32dd73533cee8f21bd8a0a1f9a38eaddcdfd443
+FROM eclipse-temurin:21-jre-noble@sha256:24993b031606539deb2743c4623a63285995177fcabbf8f99378a241dddab5f7
 # Usuario sin privilegios: el proceso nunca corre como root.
 RUN groupadd --system agenda && useradd --system --gid agenda --no-create-home --shell /usr/sbin/nologin agenda
 WORKDIR /app
