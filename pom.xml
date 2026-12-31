@@ -7,7 +7,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.2.0</version>
+        <version>4.2.1</version>
         <relativePath/>
     </parent>
 
@@ -49,7 +49,7 @@
         <dependency>
             <groupId>io.sentry</groupId>
             <artifactId>sentry-spring-boot-4-starter</artifactId>
-            <version>8.69.0</version>
+            <version>8.69.1</version>
         </dependency>
         <!-- Anotaciones que usa la API de Sentry: sin ellas javac avisa (y -Werror falla) al usarla. -->
         <dependency>
